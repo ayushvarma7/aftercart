@@ -13,6 +13,12 @@ import type { Round } from '../lib/order'
 import { FunnelView } from '../components/placements/FunnelView'
 import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
+import {
+  DeliveryTimeline,
+  GuestPrompt,
+  OrderSummaryCard,
+  ReceiptButton,
+} from '../checkout/OrderDetails'
 import { useSession } from '../stores/session'
 import { useStore } from './Store'
 
@@ -102,7 +108,7 @@ export function Confirmation() {
   return (
     <div style={storeStyle(store)} className="min-h-screen">
       <StoreBar name={store?.name ?? ''} storeId={storeId} />
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl space-y-6 px-4 pb-28 pt-8 sm:px-6">
         <section
           aria-label="Order confirmation"
           className="rounded-2xl p-6 shadow-sm ring-1 ring-black/10"
@@ -184,6 +190,10 @@ export function Confirmation() {
           </div>
         </section>
 
+        <OrderSummaryCard snap={snap} orderId={orderId} />
+        <DeliveryTimeline snap={snap} />
+        {snap.checkout?.guest && <GuestPrompt email={snap.checkout.email} />}
+
         {snap.sessionId && (
           <FunnelView sessionId={snap.sessionId} refresh={rounds.map((r) => r.outcome).join()} />
         )}
@@ -222,6 +232,7 @@ export function Confirmation() {
             >
               Keep shopping
             </Link>
+            <ReceiptButton snap={snap} orderId={orderId} storeName={store?.name ?? storeId} />
             <Link
               to={`/s/${storeId}/orders/${orderId}`}
               data-testid="track-order"

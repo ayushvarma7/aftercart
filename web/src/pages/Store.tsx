@@ -119,7 +119,12 @@ export function Store() {
           ))}
         </ul>
       </div>
-      <CartDrawer storeId={storeId} open={open} onClose={() => setOpen(false)} />
+      <CartDrawer
+        storeId={storeId}
+        open={open}
+        vertical={store.vertical}
+        onClose={() => setOpen(false)}
+      />
     </div>
   )
 }

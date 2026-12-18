@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 import type { Page } from '@playwright/test'
 
 async function scan(page: Page) {
@@ -27,7 +28,7 @@ test('cart boost, pay perk, funnel view and order status, end to end', async ({ 
   const boost = page.getByTestId('cart-boost')
   await expect(boost).toBeVisible({ timeout: 10_000 })
   const before = await drawer
-    .getByText(/^Total/)
+    .getByText(/^Subtotal/)
     .locator('..')
     .innerText()
   if (process.env.SHOTS) await page.screenshot({ path: '../docs/img/cart-boost.png' })
@@ -36,13 +37,14 @@ test('cart boost, pay perk, funnel view and order status, end to end', async ({ 
   await expect(boost).toContainText('Added')
   expect(
     await drawer
-      .getByText(/^Total/)
+      .getByText(/^Subtotal/)
       .locator('..')
       .innerText(),
   ).not.toBe(before)
 
   // 2. Pay Perk: taking it lowers the total
   await page.getByRole('link', { name: 'Go to checkout' }).click()
+  await toPayment(page)
   const perk = page.getByTestId('pay-perk')
   await expect(perk).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('perk-discount')).toHaveCount(0)

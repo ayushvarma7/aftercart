@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 import type { Page } from '@playwright/test'
 
 async function toCheckout(page: Page) {
@@ -12,6 +13,7 @@ async function toCheckout(page: Page) {
 test('checkout completes with no offer when /decide errors', async ({ page }) => {
   await page.route('**/v1/decide', (r) => r.abort('failed'))
   await toCheckout(page)
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page).toHaveURL(/confirmation/, { timeout: 15_000 })
   await expect(page.getByText(/order/i).first()).toBeVisible()
@@ -25,6 +27,7 @@ test('checkout completes within seconds when /decide hangs', async ({ page }) =>
   })
   await toCheckout(page)
   const t0 = Date.now()
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page).toHaveURL(/confirmation/, { timeout: 15_000 })
   expect(Date.now() - t0).toBeLessThan(8_000) // hard client timeout 1.5 s plus the checkout animation
@@ -35,6 +38,7 @@ test('checkout completes when /decide returns 500', async ({ page }) => {
     r.fulfill({ status: 500, body: '{"detail":"boom"}', contentType: 'application/json' }),
   )
   await toCheckout(page)
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page).toHaveURL(/confirmation/, { timeout: 15_000 })
 })
@@ -72,5 +76,5 @@ test('a slow network still lets the store and checkout render', async ({ page })
     uploadThroughput: (200 * 1024) / 8,
   })
   await toCheckout(page)
-  await expect(page.getByTestId('pay')).toBeVisible({ timeout: 30_000 })
+  await toPayment(page)
 })

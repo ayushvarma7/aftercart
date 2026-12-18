@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 import type { Page } from '@playwright/test'
 
 async function scan(page: Page) {
@@ -39,6 +40,7 @@ test('advertiser launches a campaign and retailer turns a placement off', async 
   await page.goto('/s/stagepass')
   await page.getByTestId('add-sp_100').click()
   await page.getByRole('link', { name: 'Go to checkout' }).click()
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({
     timeout: 20_000,

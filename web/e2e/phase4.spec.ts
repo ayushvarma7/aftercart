@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 
 test('consent toggle changes the request, switches change platform flags', async ({ page }) => {
   await page.goto('/')
@@ -13,6 +14,7 @@ test('consent toggle changes the request, switches change platform flags', async
   const req = page.waitForRequest(
     (r) => r.url().endsWith('/v1/decide') && r.postDataJSON().placement === 'confirmation',
   )
+  await toPayment(page)
   await page.getByTestId('pay').click()
   expect((await req).postDataJSON().consent).toBe('contextual')
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({

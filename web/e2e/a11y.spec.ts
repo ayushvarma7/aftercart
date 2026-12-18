@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 import type { Page } from '@playwright/test'
 
 async function scan(page: Page) {
@@ -25,6 +26,7 @@ test('no critical or serious axe violations across the flow', async ({ page }) =
   await scan(page) // cart drawer open
   await page.getByRole('link', { name: 'Go to checkout' }).click()
   await scan(page)
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({
     timeout: 20_000,
@@ -48,6 +50,7 @@ test('checkout is keyboard navigable', async ({ page, isMobile }) => {
   await page.getByRole('link', { name: 'Go to checkout' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
+  await toPayment(page)
   await page.getByTestId('pay').focus()
   await expect(page.getByTestId('pay')).toBeFocused()
   await page.keyboard.press('Enter')

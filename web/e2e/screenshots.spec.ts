@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 
 // Regenerates the README screenshots: SHOTS=1 npx playwright test e2e/screenshots.spec.ts --project=desktop
 test.skip(!process.env.SHOTS, 'screenshots only on demand')
@@ -24,6 +25,7 @@ test('readme screenshots', async ({ page }) => {
   await page.waitForURL('**/checkout')
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${out}/checkout.png` })
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('latency-bar')).toBeVisible()
   await page.waitForTimeout(700)

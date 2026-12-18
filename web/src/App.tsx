@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { Cart } from './pages/Cart'
 import { Checkout } from './pages/Checkout'
 import { Confirmation } from './pages/Confirmation'
 import { Experiments } from './pages/Experiments'
@@ -26,6 +27,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="s/:storeId" element={<Store />} />
+              <Route path="s/:storeId/cart" element={<Cart />} />
               <Route path="s/:storeId/checkout" element={<Checkout />} />
               <Route path="s/:storeId/confirmation/:orderId" element={<Confirmation />} />
               <Route path="s/:storeId/orders/:orderId" element={<OrderStatus />} />

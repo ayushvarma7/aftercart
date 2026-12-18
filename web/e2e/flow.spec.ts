@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { toPayment } from './helpers'
 import type { Page } from '@playwright/test'
 
 async function newGuest(page: Page) {
@@ -11,6 +12,7 @@ async function checkout(page: Page, store = 'stagepass', product = 'sp_100') {
   await page.goto(`/s/${store}`)
   await page.getByTestId(`add-${product}`).click()
   await page.getByRole('link', { name: 'Go to checkout' }).click()
+  await toPayment(page)
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('latency-bar')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({

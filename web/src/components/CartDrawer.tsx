@@ -1,20 +1,26 @@
 import { Link } from 'react-router-dom'
+import { CartLines } from '../checkout/CartLines'
+import { computeTotals } from '../checkout/totals'
 import { CartBoost } from './placements/CartBoost'
 import { ErrorBoundary } from './ErrorBoundary'
 import { money } from '../lib/format'
-import { cartCount, cartTotal, useSession } from '../stores/session'
+import { cartCount, useSession } from '../stores/session'
 
 export function CartDrawer({
   storeId,
   open,
   onClose,
+  vertical,
 }: {
   storeId: string
   open: boolean
   onClose: () => void
+  vertical?: string
 }) {
-  const { state, dispatch } = useSession()
+  const { state } = useSession()
   const items = state.carts[storeId] ?? []
+  const t = computeTotals({ items, vertical, promoCode: state.promo?.[storeId] })
+  const sub = t.subtotal - t.promoDiscount
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Shopping cart">
@@ -39,62 +45,26 @@ export function CartDrawer({
             ✕
           </button>
         </div>
-        <ul className="flex-1 divide-y divide-current/10 overflow-auto px-4">
-          {items.length === 0 && (
-            <li className="py-10 text-center opacity-90">Your cart is empty.</li>
-          )}
-          {items.map((i) => (
-            <li key={i.product_id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <div className="font-medium">{i.name}</div>
-                <div className="text-sm opacity-90 tnum">{money(i.price)}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={`Decrease ${i.name}`}
-                  className="h-8 w-8 rounded-full border border-current/20"
-                  onClick={() =>
-                    dispatch({
-                      type: 'qty',
-                      store: storeId,
-                      product_id: i.product_id,
-                      qty: i.qty - 1,
-                    })
-                  }
-                >
-                  −
-                </button>
-                <span className="w-5 text-center tnum" aria-live="polite">
-                  {i.qty}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Increase ${i.name}`}
-                  className="h-8 w-8 rounded-full border border-current/20"
-                  onClick={() =>
-                    dispatch({
-                      type: 'qty',
-                      store: storeId,
-                      product_id: i.product_id,
-                      qty: i.qty + 1,
-                    })
-                  }
-                >
-                  +
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="flex-1 overflow-auto px-4 pb-2">
+          <CartLines storeId={storeId} vertical={vertical} />
+        </div>
         <ErrorBoundary fallback={null} label="cart boost">
           <CartBoost storeId={storeId} items={items} open={open} />
         </ErrorBoundary>
         <div className="border-t border-current/10 p-4">
           <div className="mb-3 flex justify-between text-lg font-semibold">
-            <span>Total</span>
-            <span className="tnum">{money(cartTotal(items))}</span>
+            <span>Subtotal</span>
+            <span className="tnum">{money(sub)}</span>
           </div>
+          {items.length > 0 ? (
+            <Link
+              to={`/s/${storeId}/cart`}
+              onClick={onClose}
+              className="mb-2 block rounded-xl border border-current/25 py-2 text-center text-sm font-semibold"
+            >
+              View full cart
+            </Link>
+          ) : null}
           {items.length > 0 ? (
             <Link
               to={`/s/${storeId}/checkout`}

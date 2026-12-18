@@ -10,6 +10,7 @@ import { StoreBar } from '../components/StoreBar'
 import { buildDecideRequest, loadOrder } from '../lib/order'
 import { money } from '../lib/format'
 import { storeStyle } from '../lib/theme'
+import { DeliveryTimeline, OrderSummaryCard } from '../checkout/OrderDetails'
 import { useSession } from '../stores/session'
 import { useStore } from './Store'
 
@@ -73,7 +74,7 @@ export function OrderStatus() {
   return (
     <div style={storeStyle(store)} className="min-h-screen">
       <StoreBar name={store?.name ?? ''} storeId={storeId} step="Order status" />
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-3xl space-y-6 px-4 pb-28 pt-8 sm:px-6">
         <section
           aria-label="Order status"
           className="rounded-2xl p-6 shadow-sm ring-1 ring-black/10"
@@ -101,6 +102,9 @@ export function OrderStatus() {
             ))}
           </ol>
         </section>
+
+        <DeliveryTimeline snap={snap} />
+        <OrderSummaryCard snap={snap} orderId={orderId} />
 
         {decision.data && (
           <section aria-label="While you wait" className="space-y-3">

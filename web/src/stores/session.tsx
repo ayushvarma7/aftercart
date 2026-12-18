@@ -15,6 +15,8 @@ export interface SessionState {
   consent: 'full' | 'contextual'
   clock: Clock
   carts: Record<string, CartItem[]>
+  saved: Record<string, CartItem[]>
+  promo: Record<string, string | null>
 }
 
 export type Action =
@@ -26,6 +28,10 @@ export type Action =
   | { type: 'add'; store: string; item: Omit<CartItem, 'qty'> }
   | { type: 'qty'; store: string; product_id: string; qty: number }
   | { type: 'clear'; store: string }
+  | { type: 'restore'; store: string; item: CartItem }
+  | { type: 'save'; store: string; product_id: string }
+  | { type: 'unsave'; store: string; product_id: string }
+  | { type: 'promo'; store: string; code: string | null }
 
 const KEY = 'tme:session:v1'
 
@@ -38,6 +44,8 @@ export function defaultState(): SessionState {
     consent: 'full',
     clock: { mode: 'real', hour: 20, weekday: 4 },
     carts: {},
+    saved: {},
+    promo: {},
   }
 }
 
@@ -67,8 +75,56 @@ export function reducer(s: SessionState, a: Action): SessionState {
         .filter((c) => c.qty > 0)
       return { ...s, carts: { ...s.carts, [a.store]: cart } }
     }
+    case 'restore': {
+      const cart = s.carts[a.store] ?? []
+      const found = cart.find((c) => c.product_id === a.item.product_id)
+      const next = found
+        ? cart.map((c) =>
+            c.product_id === a.item.product_id ? { ...c, qty: c.qty + a.item.qty } : c,
+          )
+        : [...cart, a.item]
+      return { ...s, carts: { ...s.carts, [a.store]: next } }
+    }
+    case 'save': {
+      const item = (s.carts[a.store] ?? []).find((c) => c.product_id === a.product_id)
+      if (!item) return s
+      const saved = [
+        ...(s.saved?.[a.store] ?? []).filter((c) => c.product_id !== a.product_id),
+        item,
+      ]
+      return {
+        ...s,
+        carts: {
+          ...s.carts,
+          [a.store]: (s.carts[a.store] ?? []).filter((c) => c.product_id !== a.product_id),
+        },
+        saved: { ...s.saved, [a.store]: saved },
+      }
+    }
+    case 'unsave': {
+      const item = (s.saved?.[a.store] ?? []).find((c) => c.product_id === a.product_id)
+      if (!item) return s
+      const cart = s.carts[a.store] ?? []
+      return {
+        ...s,
+        carts: {
+          ...s.carts,
+          [a.store]: [...cart.filter((c) => c.product_id !== a.product_id), item],
+        },
+        saved: {
+          ...s.saved,
+          [a.store]: (s.saved[a.store] ?? []).filter((c) => c.product_id !== a.product_id),
+        },
+      }
+    }
+    case 'promo':
+      return { ...s, promo: { ...(s.promo ?? {}), [a.store]: a.code } }
     case 'clear':
-      return { ...s, carts: { ...s.carts, [a.store]: [] } }
+      return {
+        ...s,
+        carts: { ...s.carts, [a.store]: [] },
+        promo: { ...(s.promo ?? {}), [a.store]: null },
+      }
   }
 }
 

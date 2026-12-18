@@ -23,6 +23,30 @@ export interface OrderSnapshot {
   rounds: Round[]
   sessionId?: string
   discount?: number
+  checkout?: CheckoutSnapshot
+}
+
+/** What the confirmation, receipt and tracking pages need to know about the checkout. */
+export interface CheckoutSnapshot {
+  email: string
+  name: string
+  address: string
+  vertical: string
+  deliveryLabel: string
+  deliveryDetail: string
+  /** ISO date the order arrives (or the event and trip date for digital goods) */
+  arrives: string
+  subtotal: number
+  promoCode?: string
+  promoDiscount: number
+  shipping: number
+  tax: number
+  /** ticketing: seats, travel: traveler, food: note */
+  extra?: string
+  eventDate?: string
+  trip?: { depart: string; back: string }
+  cardLast4: string
+  guest: boolean
 }
 
 /** One checkout session per store: cart, payment, confirmation and order status share it. */
