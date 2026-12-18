@@ -30,6 +30,7 @@ test('no critical or serious axe violations across the flow', async ({ page }) =
     timeout: 20_000,
   })
   await page.getByTestId('why-toggle').click()
+  await page.waitForTimeout(800) // let the entrance animation finish before measuring contrast
   await scan(page)
   await page.goto('/journey')
   await scan(page)

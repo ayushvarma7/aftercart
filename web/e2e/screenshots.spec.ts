@@ -13,8 +13,16 @@ test('readme screenshots', async ({ page }) => {
   await page.screenshot({ path: `${out}/home.png` })
 
   await page.goto('/s/stagepass')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: `${out}/store.png` })
+  await page.goto('/s/threadline')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: `${out}/store-light.png` })
+  await page.goto('/s/stagepass')
   await page.getByTestId('add-sp_100').click()
   await page.getByRole('link', { name: 'Go to checkout' }).click()
+  await page.waitForURL('**/checkout')
+  await page.waitForTimeout(500)
   await page.screenshot({ path: `${out}/checkout.png` })
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({

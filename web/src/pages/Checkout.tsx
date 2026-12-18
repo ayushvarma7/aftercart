@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { buildDecideRequest, saveOrder } from '../lib/order'
 import { money } from '../lib/format'
+import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
 import { cartTotal, useSession } from '../stores/session'
 import { useStore } from './Store'
@@ -66,8 +67,9 @@ export function Checkout() {
   }
 
   return (
-    <div style={storeStyle(store)} className="min-h-[80vh]">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div style={storeStyle(store)} className="min-h-screen">
+      <StoreBar name={store?.name ?? ''} storeId={storeId} step="Secure checkout (demo)" />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Link to={`/s/${storeId}`} className="text-sm opacity-90 hover:opacity-100">
           ← Back to {store?.name ?? 'store'}
         </Link>
@@ -80,7 +82,7 @@ export function Checkout() {
           >
             <div
               role="note"
-              className="rounded-xl border-2 border-dashed border-amber-500 bg-amber-50 p-3 text-sm text-amber-900"
+              className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
             >
               <strong>DEMO ONLY.</strong> These fields hold fake values. Nothing is charged and
               nothing here is stored. Please do not type real payment or personal details.

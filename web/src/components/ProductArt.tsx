@@ -39,9 +39,6 @@ export function ProductArt({
       {shapes.map((s, i) => (
         <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="var(--surface)" opacity={s.o * 0.5} />
       ))}
-      <text x="6" y="40" fontSize="9" fontWeight="700" letterSpacing="1" fill="#fff" opacity=".95">
-        {category.replace(/_/g, ' ').toUpperCase()}
-      </text>
     </svg>
   )
 }

@@ -16,7 +16,7 @@ shopper's history, and watch the model update after each click.
 |---|---|
 | ![Offer and explanation](docs/img/offer-why.png) | ![Watch it learn](docs/img/learned.png) |
 
-More screenshots: [home](docs/img/home.png), [checkout](docs/img/checkout.png), [insights](docs/img/insights.png).
+More screenshots: [storefront](docs/img/store.png), [light theme](docs/img/store-light.png), [home](docs/img/home.png), [checkout](docs/img/checkout.png), [insights](docs/img/insights.png).
 
 ## What is in it
 

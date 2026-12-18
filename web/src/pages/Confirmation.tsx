@@ -9,6 +9,7 @@ import { OfferCard } from '../components/offer/OfferCard'
 import { WEEKDAYS, hourLabel, money, titleCase } from '../lib/format'
 import { buildDecideRequest, loadOrder, saveOrder } from '../lib/order'
 import type { Round } from '../lib/order'
+import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
 import { useSession } from '../stores/session'
 import { useStore } from './Store'
@@ -95,7 +96,8 @@ export function Confirmation() {
 
   const answered = latest.outcome !== undefined
   return (
-    <div style={storeStyle(store)} className="min-h-[80vh]">
+    <div style={storeStyle(store)} className="min-h-screen">
+      <StoreBar name={store?.name ?? ''} storeId={storeId} />
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
         <section
           aria-label="Order confirmation"

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { CartDrawer } from '../components/CartDrawer'
 import { ProductArt } from '../components/ProductArt'
 import { money, titleCase } from '../lib/format'
+import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
 import { cartCount, useSession } from '../stores/session'
 
@@ -30,34 +31,28 @@ export function Store() {
   if (!store) return <div className="p-10 text-center text-slate-600">Loading store…</div>
   return (
     <div data-testid="store-root" style={storeStyle(store)} className="min-h-[80vh]">
+      <StoreBar
+        name={store.name}
+        storeId={storeId}
+        cart={{ count: cartCount(items), onOpen: () => setOpen(true) }}
+      />
       <div
-        className="border-b border-current/10 px-4 py-8 sm:px-6"
+        className="py-10 sm:py-14"
         style={{
           background:
-            'linear-gradient(rgba(0,0,0,.32), rgba(0,0,0,.32)), linear-gradient(135deg, var(--accent), var(--accent2))',
+            'linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.34)), linear-gradient(120deg, var(--accent), var(--accent2))',
           color: '#fff',
         }}
       >
-        <div className="mx-auto flex max-w-5xl items-end justify-between gap-4">
-          <div>
-            <Link to="/" className="text-sm opacity-80 hover:opacity-100">
-              ← All stores
-            </Link>
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight">{store.name}</h1>
-            <p className="opacity-90">{store.tagline}</p>
-          </div>
-          <button
-            type="button"
-            data-testid="open-cart"
-            onClick={() => setOpen(true)}
-            className="rounded-full px-5 py-2.5 font-semibold shadow-lg"
-            style={{ background: 'var(--surface)', color: 'var(--ink)' }}
-          >
-            Cart · <span className="tnum">{cartCount(items)}</span>
-          </button>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="text-sm font-semibold uppercase tracking-widest">
+            {titleCase(store.vertical)}
+          </p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-6xl">{store.name}</h1>
+          <p className="mt-3 max-w-xl text-lg sm:text-xl">{store.tagline}</p>
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           {['all', ...cats].map((c) => (
             <button
@@ -80,15 +75,20 @@ export function Store() {
           {shown.map((p) => (
             <li
               key={p.product_id}
-              className="overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/10"
+              className="group overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/10 transition duration-200 hover:-translate-y-1 hover:shadow-xl"
               style={{ background: 'var(--surface)' }}
             >
-              <ProductArt id={p.product_id} category={p.category} className="h-36 object-cover" />
-              <div className="p-4">
-                <div className="text-xs uppercase tracking-wide opacity-90">
+              <div className="relative">
+                <ProductArt id={p.product_id} category={p.category} className="h-44 object-cover" />
+                <span
+                  className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold"
+                  style={{ background: 'var(--surface)', color: 'var(--ink)' }}
+                >
                   {titleCase(p.category)}
-                </div>
-                <h2 className="font-semibold">{p.name}</h2>
+                </span>
+              </div>
+              <div className="p-4">
+                <h2 className="text-base font-semibold leading-snug">{p.name}</h2>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-lg font-bold tnum">{money(p.price)}</span>
                   <button
@@ -108,7 +108,7 @@ export function Store() {
                       })
                       setOpen(true)
                     }}
-                    className="rounded-lg px-3.5 py-1.5 text-sm font-semibold"
+                    className="rounded-full px-4 py-2 text-sm font-semibold transition hover:opacity-85"
                     style={{ background: 'var(--ink)', color: 'var(--bg)' }}
                   >
                     Add
