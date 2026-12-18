@@ -183,4 +183,4 @@ Wired in the [Makefile](Makefile) and [CI](.github/workflows/ci.yml): ruff and f
 
 ## License and data
 
-Code: MIT-style, for learning use. Data: UCI Online Retail II, CC BY 4.0 (Chen, D., 2012, UCI Machine Learning Repository). Open Bandit Dataset sample: ZOZO, Inc., CC BY 4.0.
+Code: no license file has been added yet; it is shared for learning use. Data: UCI Online Retail II, CC BY 4.0 (Chen, D., 2012, UCI Machine Learning Repository). Open Bandit Dataset sample: ZOZO, Inc., CC BY 4.0.
