@@ -9,6 +9,7 @@ export type ShopperOut = S['ShopperOut']
 export type FeedbackResponse = S['FeedbackResponse']
 export type SimJob = S['SimJob']
 export type Outcome = S['FeedbackRequest']['outcome']
+export type Placement = S['DecideRequest']['placement']
 export type Device = S['DecideRequest']['device']
 
 export interface Store {
@@ -191,4 +192,17 @@ export interface OpeReport {
     estimates: Record<string, Record<string, { mean: number; lo: number; hi: number }>>
   }
   obd?: Record<string, unknown>
+}
+
+export interface SessionFunnel {
+  session_id: string
+  order_id: string
+  retailer_id: string
+  decisions: {
+    decision_id: string
+    placement: Placement
+    offer_id: string | null
+    title: string | null
+    outcome: Outcome | null
+  }[]
 }

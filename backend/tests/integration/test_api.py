@@ -47,7 +47,7 @@ def test_health_and_catalog(client: TestClient) -> None:
     assert len(prods) == 24 and {"product_id", "name", "price", "category"} <= set(prods[0])
     assert client.get("/v1/stores/nope/products").status_code == 404
     offers = client.get("/v1/offers").json()
-    assert len(offers) == 18
+    assert len(offers) == 33
 
 
 def test_decide_feedback_flow(client: TestClient) -> None:

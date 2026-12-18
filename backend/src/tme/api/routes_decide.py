@@ -66,3 +66,27 @@ def put_flags(upd: S.FlagsUpdate, request: Request) -> dict[str, object]:
     for k, v in upd.model_dump(exclude_none=True).items():
         setattr(fl, k, v)
     return fl.as_dict()
+
+
+@router.get("/sessions/{session_id}")
+def session_funnel(session_id: str, request: Request) -> dict[str, object]:
+    """The decisions made so far in one checkout session, in order (the funnel view)."""
+    s = svc(request)
+    sess = s.engine.sessions.peek(session_id)
+    if sess is None:
+        raise HTTPException(404, "unknown session")
+    return {
+        "session_id": sess.session_id,
+        "order_id": sess.order_id,
+        "retailer_id": sess.retailer_id,
+        "decisions": [
+            {
+                "decision_id": d.decision_id,
+                "placement": d.placement,
+                "offer_id": d.offer_id,
+                "title": s.engine.offers[d.offer_id].title if d.offer_id else None,
+                "outcome": d.outcome,
+            }
+            for d in sess.decisions
+        ],
+    }

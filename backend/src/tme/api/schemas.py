@@ -7,7 +7,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 Device = Literal["mobile", "desktop", "tablet"]
-Outcome = Literal["accept", "ignore", "dismiss"]
+Outcome = Literal["accept", "ignore", "dismiss", "abandon"]
+Placement = Literal["cart", "payment", "confirmation", "order_status"]
 
 
 class Item(BaseModel):
@@ -30,6 +31,8 @@ class DecideRequest(BaseModel):
     device: Device = "desktop"
     client_time: ClientTime
     policy: str | None = None
+    placement: Placement = "confirmation"
+    session_id: str | None = Field(default=None, max_length=64)
 
     model_config = {
         "json_schema_extra": {
@@ -60,6 +63,9 @@ class OfferCard(BaseModel):
     retailer_share: float
     category: str
     premium: bool
+    kind: str = "offer"
+    price: float = 0.0
+    discount: float = 0.0
 
 
 class CandidateOut(BaseModel):
@@ -103,6 +109,8 @@ class DecideResponse(BaseModel):
     fallback_used: bool
     policy: str
     policy_version: str
+    placement: str = "confirmation"
+    session_id: str | None = None
     latency_ms: float
     timings_ms: dict[str, float] = Field(default_factory=dict)
     explanation: Explanation

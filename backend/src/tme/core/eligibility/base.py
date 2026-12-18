@@ -8,6 +8,7 @@ from typing import Protocol
 
 from tme.config import Offer, World
 from tme.core.context import DecisionContext
+from tme.core.guardrail import Guardrail
 from tme.core.state import BudgetLedger
 
 
@@ -25,6 +26,7 @@ OK = Verdict(True)
 class RuleEnv:
     world: World
     ledger: BudgetLedger
+    guardrail: Guardrail | None = None
 
 
 class EligibilityRule(Protocol):

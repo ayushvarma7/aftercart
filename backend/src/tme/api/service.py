@@ -182,6 +182,9 @@ class Service:
             retailer_share=o.retailer_share,
             category=o.category,
             premium=o.premium,
+            kind=o.kind,
+            price=o.price,
+            discount=o.discount,
         )
 
     def decide(self, req: S.DecideRequest, *, commit: bool = True) -> S.DecideResponse:
@@ -207,6 +210,8 @@ class Service:
             ts=now,
             day=utc_day(now),
             persona=row["persona"],
+            placement=req.placement,
+            session_id=req.session_id,
         )
         d = self.engine.decide(
             ctx,
@@ -252,6 +257,8 @@ class Service:
             fallback_used=d.fallback_used,
             policy=d.policy,
             policy_version=d.policy_version,
+            placement=d.ctx.placement,
+            session_id=d.ctx.session_id,
             latency_ms=round(d.latency_ms, 3),
             timings_ms=d.timings_ms,
             explanation=S.Explanation(

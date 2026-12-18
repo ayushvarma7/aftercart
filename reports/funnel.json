@@ -1,0 +1,213 @@
+{
+ "n": 10000,
+ "seeds": [
+  31,
+  32,
+  33,
+  34,
+  35
+ ],
+ "policy": "lin_ts",
+ "configs": {
+  "confirmation only (v1)": {
+   "revenue_per_session": {
+    "mean": 1.3174,
+    "ci95": 0.08221245708061914
+   },
+   "net_per_session": {
+    "mean": 1.3174,
+    "ci95": 0.08221245708061914
+   },
+   "abandon_rate": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "offers_per_session": {
+    "mean": 0.97238,
+    "ci95": 0.010257226890190008
+   },
+   "accept_cart": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_cart": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "accept_payment": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_payment": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "accept_confirmation": {
+    "mean": 0.07186267478900207,
+    "ci95": 0.00520620266209134
+   },
+   "shown_confirmation": {
+    "mean": 0.97238,
+    "ci95": 0.010257226890190008
+   },
+   "accept_order_status": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_order_status": {
+    "mean": 0.0,
+    "ci95": 0.0
+   }
+  },
+  "confirmation x3 sequence": {
+   "revenue_per_session": {
+    "mean": 1.87344,
+    "ci95": 0.11932392960819187
+   },
+   "net_per_session": {
+    "mean": 1.87344,
+    "ci95": 0.11932392960819187
+   },
+   "abandon_rate": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "offers_per_session": {
+    "mean": 2.10366,
+    "ci95": 0.05057892044421004
+   },
+   "accept_cart": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_cart": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "accept_payment": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_payment": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "accept_confirmation": {
+    "mean": 0.05113762370812043,
+    "ci95": 0.002444153442409687
+   },
+   "shown_confirmation": {
+    "mean": 2.10366,
+    "ci95": 0.05057892044421004
+   },
+   "accept_order_status": {
+    "mean": 0.0,
+    "ci95": 0.0
+   },
+   "shown_order_status": {
+    "mean": 0.0,
+    "ci95": 0.0
+   }
+  },
+  "all placements, no guardrail": {
+   "revenue_per_session": {
+    "mean": 3.67243,
+    "ci95": 0.10900582666662552
+   },
+   "net_per_session": {
+    "mean": 3.2872510239999997,
+    "ci95": 0.08652700432577212
+   },
+   "abandon_rate": {
+    "mean": 0.016999999999999998,
+    "ci95": 0.0012038379107542835
+   },
+   "offers_per_session": {
+    "mean": 3.6568599999999996,
+    "ci95": 0.03428697249703854
+   },
+   "accept_cart": {
+    "mean": 0.060146843178917,
+    "ci95": 0.0018437057681348625
+   },
+   "shown_cart": {
+    "mean": 0.89488,
+    "ci95": 0.009067293323615621
+   },
+   "accept_payment": {
+    "mean": 0.08946219772577883,
+    "ci95": 0.0018498358688690875
+   },
+   "shown_payment": {
+    "mean": 0.9460999999999998,
+    "ci95": 0.007286251079707005
+   },
+   "accept_confirmation": {
+    "mean": 0.057362010476107485,
+    "ci95": 0.0023595063056944085
+   },
+   "shown_confirmation": {
+    "mean": 1.6465600000000002,
+    "ci95": 0.02246101190358108
+   },
+   "accept_order_status": {
+    "mean": 0.020317465741782077,
+    "ci95": 0.0013871863678742648
+   },
+   "shown_order_status": {
+    "mean": 0.16932,
+    "ci95": 0.005611167394681684
+   }
+  },
+  "all placements, guardrail on": {
+   "revenue_per_session": {
+    "mean": 3.39264,
+    "ci95": 0.24672423464698465
+   },
+   "net_per_session": {
+    "mean": 3.160983576,
+    "ci95": 0.2179155295795527
+   },
+   "abandon_rate": {
+    "mean": 0.01118,
+    "ci95": 0.0019103072238931857
+   },
+   "offers_per_session": {
+    "mean": 3.35132,
+    "ci95": 0.12304706665052471
+   },
+   "accept_cart": {
+    "mean": 0.07541360123072509,
+    "ci95": 0.008441683474331343
+   },
+   "shown_cart": {
+    "mean": 0.61988,
+    "ci95": 0.09238653524544603
+   },
+   "accept_payment": {
+    "mean": 0.1014083508656742,
+    "ci95": 0.011791586206630433
+   },
+   "shown_payment": {
+    "mean": 0.62588,
+    "ci95": 0.08870750366573689
+   },
+   "accept_confirmation": {
+    "mean": 0.053749302359127046,
+    "ci95": 0.003478267741552478
+   },
+   "shown_confirmation": {
+    "mean": 1.8534199999999998,
+    "ci95": 0.04172244163142314
+   },
+   "accept_order_status": {
+    "mean": 0.017944670200628322,
+    "ci95": 0.0004313799833774529
+   },
+   "shown_order_status": {
+    "mean": 0.25214000000000003,
+    "ci95": 0.02858357989340566
+   }
+  }
+ }
+}

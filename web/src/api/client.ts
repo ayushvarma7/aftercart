@@ -13,6 +13,7 @@ import type {
   ShopperOut,
   SimEvent,
   SimJob,
+  SessionFunnel,
   Store,
   Summary,
 } from './types'
@@ -57,6 +58,7 @@ export const api = {
   resetData: (id: string) =>
     http<{ reset: boolean }>(`/v1/shoppers/${id}/data`, { method: 'DELETE' }),
   decide: (req: DecideRequest) => post<DecideResponse>('/v1/decide', req),
+  session: (sid: string) => http<SessionFunnel>(`/v1/sessions/${sid}`),
   whatif: (req: DecideRequest) => post<DecideResponse>('/v1/whatif', req),
   feedback: (decision_id: string, outcome: Outcome) =>
     post<FeedbackResponse>('/v1/feedback', { decision_id, outcome }),

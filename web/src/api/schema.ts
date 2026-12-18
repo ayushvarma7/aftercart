@@ -246,6 +246,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/sessions/{session_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Session Funnel
+     * @description The decisions made so far in one checkout session, in order (the funnel view).
+     */
+    get: operations['session_funnel_v1_sessions__session_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/shoppers': {
     parameters: {
       query?: never
@@ -590,10 +610,18 @@ export interface components {
       device: 'mobile' | 'desktop' | 'tablet'
       /** Items */
       items: components['schemas']['Item'][]
+      /**
+       * Placement
+       * @default confirmation
+       * @enum {string}
+       */
+      placement: 'cart' | 'payment' | 'confirmation' | 'order_status'
       /** Policy */
       policy?: string | null
       /** Retailer Id */
       retailer_id: string
+      /** Session Id */
+      session_id?: string | null
       /** Shopper Id */
       shopper_id: string
     }
@@ -617,12 +645,19 @@ export interface components {
       p_accept: number
       /** P Std */
       p_std: number
+      /**
+       * Placement
+       * @default confirmation
+       */
+      placement: string
       /** Policy */
       policy: string
       /** Policy Version */
       policy_version: string
       /** Propensity */
       propensity: number
+      /** Session Id */
+      session_id?: string | null
       /** Timings Ms */
       timings_ms?: {
         [key: string]: number
@@ -657,7 +692,7 @@ export interface components {
        * Outcome
        * @enum {string}
        */
-      outcome: 'accept' | 'ignore' | 'dismiss'
+      outcome: 'accept' | 'ignore' | 'dismiss' | 'abandon'
     }
     /** FeedbackResponse */
     FeedbackResponse: {
@@ -713,14 +748,29 @@ export interface components {
       category: string
       /** Cta */
       cta: string
+      /**
+       * Discount
+       * @default 0
+       */
+      discount: number
       /** Icon */
       icon: string
+      /**
+       * Kind
+       * @default offer
+       */
+      kind: string
       /** Offer Id */
       offer_id: string
       /** Payout */
       payout: number
       /** Premium */
       premium: boolean
+      /**
+       * Price
+       * @default 0
+       */
+      price: number
       /** Retailer Share */
       retailer_share: number
       /** Title */
@@ -1242,6 +1292,39 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  session_funnel_v1_sessions__session_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        session_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
         }
       }
       /** @description Validation Error */

@@ -1,4 +1,12 @@
-import type { CartItem, DecideRequest, DecideResponse, Device, Diff, Outcome } from '../api/types'
+import type {
+  Placement,
+  CartItem,
+  DecideRequest,
+  DecideResponse,
+  Device,
+  Diff,
+  Outcome,
+} from '../api/types'
 
 export interface Round {
   id: string
@@ -13,6 +21,22 @@ export interface OrderSnapshot {
   items: CartItem[]
   total: number
   rounds: Round[]
+  sessionId?: string
+  discount?: number
+}
+
+/** One checkout session per store: cart, payment, confirmation and order status share it. */
+const sidKey = (store: string) => `tme:sid:${store}`
+export function getSessionId(store: string): string {
+  let sid = sessionStorage.getItem(sidKey(store))
+  if (!sid) {
+    sid = `ses_${Math.random().toString(36).slice(2, 12)}`
+    sessionStorage.setItem(sidKey(store), sid)
+  }
+  return sid
+}
+export function endSession(store: string): void {
+  sessionStorage.removeItem(sidKey(store))
 }
 
 export function buildDecideRequest(p: {
@@ -24,6 +48,8 @@ export function buildDecideRequest(p: {
   weekday: number
   travel: boolean
   policy: string
+  placement?: Placement
+  sessionId?: string
 }): DecideRequest {
   return {
     shopper_id: p.shopperId,
@@ -37,6 +63,8 @@ export function buildDecideRequest(p: {
     device: p.device,
     client_time: { local_hour: p.hour, weekday: p.weekday, time_travel: p.travel },
     policy: p.policy,
+    placement: p.placement ?? 'confirmation',
+    session_id: p.sessionId ?? null,
   }
 }
 

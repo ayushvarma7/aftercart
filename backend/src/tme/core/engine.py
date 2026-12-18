@@ -21,12 +21,14 @@ from tme.core.context import DecisionContext
 from tme.core.eligibility import EligibilityChain, RuleEnv
 from tme.core.explain import signals_used, top_contributions
 from tme.core.features import FeatureSpace, Vec
+from tme.core.guardrail import Guardrail
 from tme.core.personalization import ShopperLayer, adjust_prob
+from tme.core.session import SessionDecision, SessionStore
 from tme.core.sink import DecisionSink, NullSink
 from tme.core.state import BudgetLedger, ShopperState
 from tme.policies.base import Choice, Policy, Scores
 
-OUTCOMES = ("accept", "ignore", "dismiss")
+OUTCOMES = ("accept", "ignore", "dismiss", "abandon")
 
 
 @dataclass
@@ -121,11 +123,14 @@ class Engine:
         self.features = features or FeatureSpace(world)
         self.state = state or ShopperState()
         self.ledger = ledger or BudgetLedger()
+        self.guardrail = Guardrail()
+        self.sessions = SessionStore()
+        self._orders_seen: OrderedDict[str, None] = OrderedDict()
         self.sink: DecisionSink = sink or NullSink()
         self.rng = np.random.default_rng(seed)
         self.layer = ShopperLayer()
         self.chain = EligibilityChain.from_names(
-            list(world.eligibility_rules), RuleEnv(world, self.ledger)
+            list(world.eligibility_rules), RuleEnv(world, self.ledger, self.guardrail)
         )
         self.offers: dict[str, Offer] = dict(world.offers)
         self.pending: OrderedDict[str, Pending] = OrderedDict()
@@ -156,10 +161,19 @@ class Engine:
         day: str,
         segment: str | None = None,
         persona: str | None = None,
+        placement: str = "confirmation",
+        session_id: str | None = None,
     ) -> DecisionContext:
         r = self.world.retailers[retailer_id]
         hist = self.state.history(shopper_id, ts, r.vertical)
         seg = segment or ("new" if hist.n_orders == 0 else "returning")
+        shown: frozenset[str] = frozenset()
+        taken: frozenset[str] = frozenset()
+        if session_id:
+            sess = self.sessions.peek(session_id)
+            if sess is not None:
+                shown = sess.shown
+                taken = frozenset(sess.accepted_categories)
         return DecisionContext(
             shopper_id=shopper_id,
             retailer_id=retailer_id,
@@ -175,6 +189,10 @@ class Engine:
             segment=seg,
             persona=persona,
             history=hist,
+            placement=placement,
+            session_id=session_id,
+            session_shown=shown,
+            session_accepted_categories=taken,
         )
 
     # ------------------------------------------------------------------ decide
@@ -237,6 +255,8 @@ class Engine:
         eligible: list[Offer] = []
         for cand_offer in self.offers.values():
             v = self.chain.evaluate(ctx, cand_offer)
+            if v.code in ("placement", "placement_off"):
+                continue  # not a candidate for this placement at all
             cands.append(Candidate(cand_offer.id, v.eligible, v.code, v.reason))
             if v.eligible:
                 eligible.append(cand_offer)
@@ -289,6 +309,11 @@ class Engine:
             is_random = pname == "random" or policy.name == "random"
             # the floor tests the policy's own P(accept); the shopper layer only re-ranks
             mask = np.ones(len(eligible), dtype=bool) if is_random else scores.p >= floor
+            pen = self.guardrail.penalty(ctx.retailer_id, ctx.placement, ctx.basket_value)
+            if pen > 0 and not is_random:
+                mask = mask & (ev_dec > pen)  # not worth the checkout risk
+                ev = ev - pen
+                ev_dec = ev_dec - pen
             if fallback_used:
                 mask = np.ones(len(eligible), dtype=bool)
                 choice = Choice(int(np.argmax(ev_dec)), 1.0, False)
@@ -330,6 +355,10 @@ class Engine:
                 )
 
         decision_id = f"dec_{uuid.uuid4().hex[:12]}"
+        sess = None
+        if ctx.session_id and commit:
+            sess = self.sessions.get_or_create(ctx.session_id, ctx.shopper_id, ctx.retailer_id)
+            order_id = order_id or sess.order_id
         order_id = order_id or f"ord_{uuid.uuid4().hex[:12]}"
         latency_ms = (time.perf_counter() - t0) * 1000.0
         d = Decision(
@@ -364,7 +393,22 @@ class Engine:
             return d
 
         # 7. side effects: order + exposure + pending feedback + log
-        self.state.record_order(ctx.shopper_id, ctx.vertical)
+        with self._mu:
+            first_for_order = order_id not in self._orders_seen
+            self._orders_seen[order_id] = None
+            while len(self._orders_seen) > 20000:
+                self._orders_seen.popitem(last=False)
+        if first_for_order:
+            self.state.record_order(ctx.shopper_id, ctx.vertical)
+        if sess is not None:
+            self.sessions.add_decision(
+                sess,
+                SessionDecision(
+                    decision_id, ctx.placement, offer.id if offer else None, None, ctx.ts
+                ),
+            )
+        if offer is not None:
+            self.guardrail.record_shown(ctx.retailer_id, ctx.placement)
         if offer is not None and chosen_idx is not None and scores is not None:
             self.state.record_exposure(ctx.shopper_id, offer.id, ctx.ts)
             ranking = sorted(
@@ -455,6 +499,8 @@ class Engine:
                 "device": ctx.device,
                 "vertical": ctx.vertical,
                 "local_hour": ctx.local_hour,
+                "placement": ctx.placement,
+                "session_id": ctx.session_id,
             }
         )
 
@@ -484,6 +530,14 @@ class Engine:
         before_aff = {k: ctx.history.affinity.get(k, 0.0) for k in (f"offer:{offer.id}",)}
         policy = self.policies[pend.policy]
         accepted = outcome == "accept"
+        if outcome == "abandon":
+            self.guardrail.record_abandon(ctx.retailer_id, ctx.placement)
+        if ctx.session_id:
+            self.sessions.set_outcome(ctx.session_id, decision_id, outcome)
+            sess2 = self.sessions.peek(ctx.session_id)
+            if accepted and sess2 is not None:
+                sess2.accepted_tags.update(offer.tags)
+                sess2.accepted_categories.add(offer.category)
         # global learning
         if policy.learns:
             policy.update(pend.x, offer, accepted)
@@ -494,7 +548,10 @@ class Engine:
             self.policies["popularity"].update(pend.x, offer, accepted)
         # per-shopper learning
         self.state.add_affinity(
-            ctx.shopper_id, ShopperLayer.update_deltas(offer, outcome, pend.p_shown)
+            ctx.shopper_id,
+            ShopperLayer.update_deltas(
+                offer, "ignore" if outcome == "abandon" else outcome, pend.p_shown
+            ),
         )
         if accepted:
             self.state.record_accept(ctx.shopper_id, offer.id, offer.tags, ts)

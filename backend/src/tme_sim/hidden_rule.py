@@ -34,7 +34,18 @@ BASE_LOGIT = {
     "charity": -2.3,
     "connectivity": -3.6,
     "care": -3.6,
+    "accessory": -3.5,
+    "lounge": -3.7,
+    "snack": -3.4,
 }
+
+# Where in the checkout the offer appears shifts willingness (logit). Confirmation is the
+# reference; the payment page is a harder sell, order status is a cold re-visit.
+PLACEMENT_SHIFT = {"cart": 0.0, "payment": -0.2, "confirmation": 0.0, "order_status": -0.6}
+PERK_LIFT_PER_DOLLAR = 0.3  # a perk's discount makes it more attractive (logit per $)
+ADDON_PRICE_DRAG = 0.8  # an add-on costing a large share of the basket sells worse
+ABANDON_BASE = {"cart": 0.001, "payment": 0.003}
+ABANDON_IRRELEVANT = {"cart": 0.007, "payment": 0.02}  # extra, when the offer is a poor fit
 VERTICAL_MEDIAN = {
     "ticketing": 95.0,
     "apparel": 75.0,
@@ -59,6 +70,7 @@ class Situation:
     exposures_7d: int = 0  # of the candidate offer
     already_converted: bool = False  # candidate offer accepted before
     sibling_converted: bool = False  # accepted an offer sharing a tag
+    placement: str = "confirmation"
 
 
 def _hash_normal(key: str) -> float:
@@ -158,7 +170,19 @@ class HiddenRule:
         if o.category == "parking" and s.persona == "concertgoer":
             zi += 0.4
 
+        if o.category == "accessory" and s.vertical == "electronics":
+            zi += 0.8
+        if o.category == "lounge" and s.vertical == "travel":
+            zi += 1.0 + (0.6 if s.persona == "business_traveler" else 0.0)
+        if o.category == "snack" and s.vertical in ("ticketing", "food"):
+            zi += 0.7
+
         z += CONTEXT_GAIN * zi
+        z += PLACEMENT_SHIFT.get(s.placement, 0.0)
+        if o.kind == "perk":
+            z += PERK_LIFT_PER_DOLLAR * o.discount
+        elif o.kind == "addon":
+            z -= ADDON_PRICE_DRAG * min(1.0, o.price / max(s.basket_value, 1.0))
 
         z += self.offer_lift.get(o.id, 0.0)
         # per-shopper random effects
@@ -189,3 +213,14 @@ class HiddenRule:
             return "accept"
         p_dismiss = 0.05 + 0.25 * (1.0 - min(1.0, p / 0.15))
         return "dismiss" if u_dismiss < p_dismiss else "ignore"
+
+    def abandon_prob(self, s: Situation, p_accept: float | None) -> float:
+        """Chance the shopper leaves the checkout because of what was shown on the way to paying.
+
+        ``p_accept`` is the noise-free acceptance probability of the shown offer; a poor fit is a
+        distraction and drives most of the abandonment. Nothing shown, nothing to abandon over.
+        """
+        if p_accept is None or s.placement not in ABANDON_BASE:
+            return 0.0
+        poor_fit = 1.0 - min(1.0, p_accept / 0.12)
+        return ABANDON_BASE[s.placement] + ABANDON_IRRELEVANT[s.placement] * poor_fit

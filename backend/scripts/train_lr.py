@@ -2,7 +2,8 @@
 
     python scripts/train_lr.py --seed 21 --n-train 30000
 
-Training traffic: first N crowd contexts served by the RANDOM policy (uniform exploration),
+Training traffic: first N crowd contexts walked through every placement (cart, payment,
+confirmation x2, order status) by the RANDOM policy (uniform exploration),
 outcomes from the hidden rule (rule_v1). Evaluation traffic for the policy comparison is a
 later, disjoint block of contexts.
 """
@@ -20,6 +21,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 from tme.config import data_dir, load_world, repo_root
 from tme.core.engine import Engine
 from tme.measurement.metrics import brier, ece, reliability
+from tme_sim.funnel import FunnelConfig, FunnelRunner
 from tme_sim.hidden_rule import HiddenRule
 from tme_sim.runner import CrowdRunner, load_crowd, make_engine
 
@@ -41,7 +43,10 @@ def collect(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         return orig(decision_id, outcome, **kw)
 
     eng.feedback = capture  # type: ignore[method-assign]
-    runner.run(contexts, "random")
+    # funnel traffic: every placement, two confirmation slots, uniform exploration
+    FunnelRunner(runner, FunnelConfig(confirmation_slots=2, policy="random", guardrail=False)).run(
+        contexts
+    )
     return np.vstack(xs), np.array(ys)
 
 
@@ -103,7 +108,7 @@ def main() -> None:
         "",
         f"Command: `python backend/scripts/train_lr.py --seed {a.seed} --n-train {a.n_train}`",
         "",
-        f"Training traffic: {a.n_train} crowd contexts under the random policy, hidden rule_v1. "
+        f"Training traffic: {a.n_train} crowd sessions across all placements under the random policy, hidden rule_v1. "
         f"Chronological split: {cut} train / {n - cut} validation. Regularization C chosen on "
         f"validation log loss "
         f"(grid: {', '.join(f'{k}: {v:.4f}' for k, v in grid.items())}).",

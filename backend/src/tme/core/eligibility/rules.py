@@ -10,6 +10,57 @@ CONVERSION_COOLDOWN_DAYS = 30
 PACING_OVERSPEND = 1.5  # allowed fraction of budget by hour h is min(1, (h+1)/24 * 1.5)
 
 
+class PlacementMatch:
+    name = "placement_match"
+
+    def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
+        if ctx.placement not in offer.placements:
+            return Verdict(False, "placement", f"not a {ctx.placement} offer")
+        r = env.world.retailers[ctx.retailer_id]
+        if ctx.placement not in r.placements_enabled:
+            return Verdict(False, "placement_off", f"{r.name} has {ctx.placement} placements off")
+        return OK
+
+
+class SessionRepeat:
+    name = "session_repeat"
+
+    def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
+        if offer.id in ctx.session_shown:
+            return Verdict(False, "session_repeat", "already shown in this session")
+        if offer.category in ctx.session_accepted_categories:
+            return Verdict(
+                False, "session_repeat", f"already took a {offer.category} offer this session"
+            )
+        return OK
+
+
+class SessionCap:
+    name = "session_cap"
+
+    def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
+        cap = env.world.retailers[ctx.retailer_id].max_offers_per_session
+        if len(ctx.session_shown) >= cap:
+            return Verdict(False, "session_cap", f"session cap ({cap} offers)")
+        return OK
+
+
+class CheckoutGuardrail:
+    name = "checkout_guardrail"
+
+    def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
+        r = env.world.retailers[ctx.retailer_id]
+        if env.guardrail is not None and env.guardrail.suppressed(
+            r.id, ctx.placement, r.max_abandon_rate
+        ):
+            return Verdict(
+                False,
+                "guardrail",
+                f"checkout guardrail: abandon rate above {r.max_abandon_rate:.1%}",
+            )
+        return OK
+
+
 class ActiveOffer:
     name = "active_offer"
 
@@ -82,6 +133,10 @@ class Pacing:
 
 
 for _cls in (
+    PlacementMatch,
+    SessionRepeat,
+    SessionCap,
+    CheckoutGuardrail,
     ActiveOffer,
     VerticalMatch,
     RetailerExclusion,

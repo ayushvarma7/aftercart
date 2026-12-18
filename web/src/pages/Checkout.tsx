@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { LatencyBar } from '../components/offer/LatencyBar'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
-import { buildDecideRequest, saveOrder } from '../lib/order'
+import { buildDecideRequest, endSession, getSessionId, saveOrder } from '../lib/order'
+import { PayPerk, usePayPerk } from '../components/placements/PayPerk'
 import { money } from '../lib/format'
 import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
@@ -29,7 +30,12 @@ export function Checkout() {
   const nav = useNavigate()
   const qc = useQueryClient()
   const items = state.carts[storeId] ?? []
-  const total = cartTotal(items)
+  const sid = getSessionId(storeId)
+  const [perkTaken, setPerkTaken] = useState(false)
+  const perk = usePayPerk(storeId, items, true)
+  const perkOffer = perk.data?.offer ?? null
+  const discount = perkTaken && perkOffer ? Math.min(perkOffer.discount, cartTotal(items)) : 0
+  const total = cartTotal(items) - discount
   const [step, setStep] = useState<number | null>(null)
   const [timings, setTimings] = useState<Record<string, number> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -49,9 +55,12 @@ export function Checkout() {
       weekday,
       travel,
       policy: state.policy,
+      sessionId: sid,
     })
     const timers = [setTimeout(() => setStep(1), 450), setTimeout(() => setStep(2), 900)]
     try {
+      if (perk.data?.offer)
+        await api.feedback(perk.data.decision_id, perkTaken ? 'accept' : 'ignore')
       const [res] = await Promise.all([api.decide(req), new Promise((r) => setTimeout(r, 1300))])
       setTimings(res.timings_ms ?? null)
       setStep(3)
@@ -61,7 +70,10 @@ export function Checkout() {
         items,
         total,
         rounds: [{ id: res.decision_id, label: 'Your order', req, res }],
+        sessionId: sid,
+        discount,
       })
+      endSession(storeId)
       dispatch({ type: 'clear', store: storeId })
       void qc.invalidateQueries({ queryKey: ['shoppers'] })
       nav(`/s/${storeId}/confirmation/${res.order_id}`)
@@ -77,7 +89,15 @@ export function Checkout() {
     <div style={storeStyle(store)} className="min-h-screen">
       <StoreBar name={store?.name ?? ''} storeId={storeId} step="Secure checkout (demo)" />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Link to={`/s/${storeId}`} className="text-sm opacity-90 hover:opacity-100">
+        <Link
+          to={`/s/${storeId}`}
+          className="text-sm opacity-90 hover:opacity-100"
+          onClick={() => {
+            // leaving with a perk on screen counts as an abandon for the placement guardrail
+            if (perk.data?.offer && step === null)
+              void api.feedback(perk.data.decision_id, 'abandon')
+          }}
+        >
           ← Back to {store?.name ?? 'store'}
         </Link>
         <h1 className="mb-6 mt-2 text-3xl font-extrabold">Checkout</h1>
@@ -162,6 +182,7 @@ export function Checkout() {
                 />
               </label>
             </div>
+            {perk.data && <PayPerk res={perk.data} taken={perkTaken} onToggle={setPerkTaken} />}
             {error && (
               <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 {error}
@@ -197,6 +218,15 @@ export function Checkout() {
                 </li>
               ))}
             </ul>
+            {discount > 0 && (
+              <div
+                className="mt-2 flex justify-between text-sm font-semibold"
+                data-testid="perk-discount"
+              >
+                <span>Pay Perk discount</span>
+                <span className="tnum">−{money(discount)}</span>
+              </div>
+            )}
             <div className="mt-3 flex justify-between border-t border-current/10 pt-3 text-lg font-bold">
               <span>Total</span>
               <span className="tnum">{money(total)}</span>

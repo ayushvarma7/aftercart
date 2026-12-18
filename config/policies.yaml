@@ -1,7 +1,7 @@
 default_policy: lin_ts
 relevance_floor: 0.01
 decision_timeout_ms: 40
-eligibility_rules: [active_offer, vertical_match, retailer_exclusion, already_converted, frequency_cap, budget, pacing]
+eligibility_rules: [placement_match, session_repeat, session_cap, checkout_guardrail, active_offer, vertical_match, retailer_exclusion, already_converted, frequency_cap, budget, pacing]
 per_offer_frequency_window_days: 7
 policies:
   random: {class: tme.policies.random_policy:RandomPolicy, params: {}}

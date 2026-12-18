@@ -264,6 +264,12 @@
             "title": "Items",
             "type": "array"
           },
+          "placement": {
+            "default": "confirmation",
+            "enum": ["cart", "payment", "confirmation", "order_status"],
+            "title": "Placement",
+            "type": "string"
+          },
           "policy": {
             "anyOf": [
               {
@@ -278,6 +284,18 @@
           "retailer_id": {
             "title": "Retailer Id",
             "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
           },
           "shopper_id": {
             "title": "Shopper Id",
@@ -335,6 +353,11 @@
             "title": "P Std",
             "type": "number"
           },
+          "placement": {
+            "default": "confirmation",
+            "title": "Placement",
+            "type": "string"
+          },
           "policy": {
             "title": "Policy",
             "type": "string"
@@ -346,6 +369,17 @@
           "propensity": {
             "title": "Propensity",
             "type": "number"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
           },
           "timings_ms": {
             "additionalProperties": {
@@ -427,7 +461,7 @@
             "type": "string"
           },
           "outcome": {
-            "enum": ["accept", "ignore", "dismiss"],
+            "enum": ["accept", "ignore", "dismiss", "abandon"],
             "title": "Outcome",
             "type": "string"
           }
@@ -573,8 +607,18 @@
             "title": "Cta",
             "type": "string"
           },
+          "discount": {
+            "default": 0.0,
+            "title": "Discount",
+            "type": "number"
+          },
           "icon": {
             "title": "Icon",
+            "type": "string"
+          },
+          "kind": {
+            "default": "offer",
+            "title": "Kind",
             "type": "string"
           },
           "offer_id": {
@@ -588,6 +632,11 @@
           "premium": {
             "title": "Premium",
             "type": "boolean"
+          },
+          "price": {
+            "default": 0.0,
+            "title": "Price",
+            "type": "number"
           },
           "retailer_share": {
             "title": "Retailer Share",
@@ -1358,6 +1407,49 @@
         },
         "summary": "Report",
         "tags": ["metrics"]
+      }
+    },
+    "/v1/sessions/{session_id}": {
+      "get": {
+        "description": "The decisions made so far in one checkout session, in order (the funnel view).",
+        "operationId": "session_funnel_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Session Funnel V1 Sessions  Session Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Session Funnel",
+        "tags": ["decide"]
       }
     },
     "/v1/shoppers": {

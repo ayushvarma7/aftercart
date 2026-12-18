@@ -25,6 +25,9 @@ def data_dir() -> Path:
     return Path(os.environ.get("TME_DATA_DIR", repo_root() / "data"))
 
 
+PLACEMENTS = ("cart", "payment", "confirmation", "order_status")
+
+
 @dataclass(frozen=True)
 class Retailer:
     id: str
@@ -35,6 +38,9 @@ class Retailer:
     typical_basket: float
     excluded_categories: tuple[str, ...]
     excluded_advertisers: tuple[str, ...]
+    max_offers_per_session: int = 4
+    placements_enabled: tuple[str, ...] = PLACEMENTS
+    max_abandon_rate: float = 0.02  # checkout guardrail for cart and payment placements
 
 
 @dataclass(frozen=True)
@@ -60,6 +66,10 @@ class Offer:
     competitor_category: str | None
     icon: str
     frequency_cap: int = 3
+    placements: tuple[str, ...] = ("confirmation", "order_status")
+    kind: str = "offer"  # offer | addon (adds an item to the cart) | perk (discount on this order)
+    price: float = 0.0  # addon: price added to the order if accepted
+    discount: float = 0.0  # perk: amount taken off the order, funded from the advertiser payout
     launched_at: float = 0.0  # unix seconds; cold-start offers are added at runtime
 
 
@@ -137,6 +147,9 @@ def load_world(cfg: Path | None = None) -> World:
             typical_basket=float(x["typical_basket"]),
             excluded_categories=tuple(x.get("excluded_categories", [])),
             excluded_advertisers=tuple(x.get("excluded_advertisers", [])),
+            max_offers_per_session=int(x.get("max_offers_per_session", 4)),
+            placements_enabled=tuple(x.get("placements_enabled", PLACEMENTS)),
+            max_abandon_rate=float(x.get("max_abandon_rate", 0.02)),
         )
         for x in r
     }
@@ -160,6 +173,10 @@ def load_world(cfg: Path | None = None) -> World:
             competitor_category=x.get("competitor_category"),
             icon=x.get("icon", "*"),
             frequency_cap=int(x.get("frequency_cap", 3)),
+            placements=tuple(x.get("placements", ["confirmation", "order_status"])),
+            kind=str(x.get("kind", "offer")),
+            price=float(x.get("price", 0.0)),
+            discount=float(x.get("discount", 0.0)),
         )
     policies = {
         k: PolicyCfg(k, v["class"], dict(v.get("params", {}))) for k, v in p["policies"].items()

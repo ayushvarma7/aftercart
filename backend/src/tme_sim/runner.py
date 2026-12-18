@@ -82,9 +82,12 @@ class CrowdRunner:
             already_converted=offer.id in h.converted,
             sibling_converted=bool(set(offer.tags) & h.accepted_tags)
             and offer.id not in h.converted,
+            placement=ctx.placement,
         )
 
-    def context_for(self, row_: Any) -> Any:
+    def context_for(
+        self, row_: Any, placement: str = "confirmation", session_id: str | None = None
+    ) -> Any:
         row: Any = row_
         ts = float(row.ts)
         persona = None if (row.persona is None or row.persona != row.persona) else str(row.persona)
@@ -101,6 +104,8 @@ class CrowdRunner:
             day=day_of(ts),
             segment=row.segment,
             persona=persona,
+            placement=placement,
+            session_id=session_id,
         )
 
     def step(self, row_: Any, policy: str, with_diff: bool = False) -> tuple[StepResult, Any]:

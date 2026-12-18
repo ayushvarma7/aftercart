@@ -44,6 +44,10 @@ class DecisionContext:
     segment: str  # new | returning
     persona: str | None
     history: ShopperHistory = field(default_factory=ShopperHistory)
+    placement: str = "confirmation"
+    session_id: str | None = None
+    session_shown: frozenset[str] = frozenset()  # offers already shown in this session
+    session_accepted_categories: frozenset[str] = frozenset()  # already bought in this session
 
     @property
     def hour_bucket(self) -> str:

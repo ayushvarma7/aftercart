@@ -18,6 +18,8 @@ BUCKETS = ("morning", "afternoon", "evening", "night")
 SEGMENTS = ("new", "returning")
 PERSONAS = ("student", "family", "business_traveler", "concertgoer", "bargain_hunter", "none")
 BANDS = ("low", "mid", "high")
+PLACEMENTS = ("cart", "payment", "confirmation", "order_status")
+KINDS = ("offer", "addon", "perk")
 SPARE_OFFER_SLOTS = 8  # for offers launched at runtime (cold start)
 
 
@@ -47,6 +49,10 @@ class FeatureSpace:
         names += [f"persona={p}" for p in PERSONAS]
         names += [f"oc={c}" for c in cats]
         names += [f"tag={t}" for t in tags]
+        names += [f"pl={p}" for p in PLACEMENTS] + [f"kind={k}" for k in KINDS]
+        names += ["addon_price_ratio", "perk_discount_ratio"]
+        names += [f"pl={p}|oc={c}" for p in PLACEMENTS for c in cats]
+        names += [f"pl={p}|dev={d}" for p in PLACEMENTS for d in DEVICES]
         names += [f"oid={o.id}" for o in world.offer_list]
         names += [f"oid=_new{i}" for i in range(SPARE_OFFER_SLOTS)]
         for v in verticals:
@@ -138,6 +144,15 @@ class FeatureSpace:
         for t in offer.tags:
             f[f"tag={t}"] = 1.0
             f[f"seg={seg}|tag={t}"] = 1.0
+        pl = ctx.placement
+        f[f"pl={pl}"] = 1.0
+        f[f"kind={offer.kind}"] = 1.0
+        f[f"pl={pl}|oc={oc}"] = 1.0
+        f[f"pl={pl}|dev={dev}"] = 1.0
+        if offer.kind == "addon":
+            f["addon_price_ratio"] = offer.price / max(ctx.basket_value, 1.0)
+        if offer.kind == "perk":
+            f["perk_discount_ratio"] = offer.discount / max(ctx.basket_value, 1.0) * 10.0
         oid = self._oid_name(offer.id)
         if oid:
             f[oid] = 1.0

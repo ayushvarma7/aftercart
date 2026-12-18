@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS decisions(
   chosen_offer_id TEXT, p_accept REAL, p_std REAL, expected_value REAL, propensity REAL,
   explore INTEGER, fallback_used INTEGER, candidates TEXT, latency_ms REAL, source TEXT,
   rule_version TEXT, n_eligible INTEGER, segment TEXT, device TEXT, vertical TEXT,
-  local_hour INTEGER, created_at REAL, seq INTEGER, logged_at REAL);
+  local_hour INTEGER, created_at REAL, seq INTEGER, logged_at REAL,
+  placement TEXT DEFAULT 'confirmation', session_id TEXT);
 CREATE INDEX IF NOT EXISTS ix_dec_logged ON decisions(logged_at);
 CREATE INDEX IF NOT EXISTS ix_dec_time ON decisions(created_at);
 CREATE INDEX IF NOT EXISTS ix_dec_shopper ON decisions(shopper_id, created_at);
@@ -58,6 +59,12 @@ class Database:
                 self.conn.execute("PRAGMA journal_mode=WAL")
                 self.conn.execute("PRAGMA synchronous=NORMAL")
             self.conn.executescript(SCHEMA)
+            cols = {r[1] for r in self.conn.execute("PRAGMA table_info(decisions)")}
+            if "placement" not in cols:  # migrate databases created before placements
+                self.conn.execute(
+                    "ALTER TABLE decisions ADD COLUMN placement TEXT DEFAULT 'confirmation'"
+                )
+                self.conn.execute("ALTER TABLE decisions ADD COLUMN session_id TEXT")
             self.conn.commit()
         self._seq = 0
 
@@ -126,8 +133,8 @@ class SqliteSink:
                 "INSERT OR IGNORE INTO decisions(decision_id, order_id, shopper_id, policy,"
                 " policy_version, chosen_offer_id, p_accept, p_std, expected_value, propensity,"
                 " explore, fallback_used, candidates, latency_ms, source, rule_version, n_eligible,"
-                " segment, device, vertical, local_hour, created_at, seq, logged_at)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " segment, device, vertical, local_hour, created_at, seq, logged_at, placement, session_id)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     row["decision_id"],
                     row["order_id"],
@@ -153,6 +160,8 @@ class SqliteSink:
                     row["ts"],
                     self.db.next_seq(),
                     time.time(),
+                    row.get("placement", "confirmation"),
+                    row.get("session_id"),
                 ),
             )
         ]

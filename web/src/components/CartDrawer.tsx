@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { CartBoost } from './placements/CartBoost'
 import { money } from '../lib/format'
 import { cartCount, cartTotal, useSession } from '../stores/session'
 
@@ -85,6 +86,7 @@ export function CartDrawer({
             </li>
           ))}
         </ul>
+        <CartBoost storeId={storeId} items={items} open={open} />
         <div className="border-t border-current/10 p-4">
           <div className="mb-3 flex justify-between text-lg font-semibold">
             <span>Total</span>

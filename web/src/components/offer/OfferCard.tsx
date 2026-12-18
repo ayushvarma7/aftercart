@@ -5,6 +5,7 @@ const OUTCOME_COPY: Record<Outcome, string> = {
   accept: 'You accepted this offer.',
   ignore: 'You declined. The system noted a mild “no”.',
   dismiss: 'Marked not relevant. The system noted a strong “no”.',
+  abandon: 'You left checkout. The system counts this against the placement.',
 }
 
 export function OfferCard({

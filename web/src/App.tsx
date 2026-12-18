@@ -5,6 +5,7 @@ import { Checkout } from './pages/Checkout'
 import { Confirmation } from './pages/Confirmation'
 import { Home } from './pages/Home'
 import { Insights } from './pages/Insights'
+import { OrderStatus } from './pages/OrderStatus'
 import { Journey } from './pages/Journey'
 import { Store } from './pages/Store'
 import { SessionProvider } from './stores/session'
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="s/:storeId" element={<Store />} />
               <Route path="s/:storeId/checkout" element={<Checkout />} />
               <Route path="s/:storeId/confirmation/:orderId" element={<Confirmation />} />
+              <Route path="s/:storeId/orders/:orderId" element={<OrderStatus />} />
               <Route path="journey" element={<Journey />} />
               <Route path="insights" element={<Insights />} />
               <Route

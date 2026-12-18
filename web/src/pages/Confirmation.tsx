@@ -9,6 +9,7 @@ import { OfferCard } from '../components/offer/OfferCard'
 import { WEEKDAYS, hourLabel, money, titleCase } from '../lib/format'
 import { buildDecideRequest, loadOrder, saveOrder } from '../lib/order'
 import type { Round } from '../lib/order'
+import { FunnelView } from '../components/placements/FunnelView'
 import { StoreBar } from '../components/StoreBar'
 import { storeStyle } from '../lib/theme'
 import { useSession } from '../stores/session'
@@ -47,6 +48,7 @@ export function Confirmation() {
         weekday,
         travel: p.hour !== undefined ? true : travel,
         policy: state.policy,
+        sessionId: snap.sessionId,
       })
       const res = await api.decide(req)
       return { id: res.decision_id, label: p.label, req, res } satisfies Round
@@ -118,6 +120,11 @@ export function Confirmation() {
                 {store?.name ?? storeId} ·{' '}
                 {snap.items.map((i) => `${i.qty} × ${i.name}`).join(', ')} ·{' '}
                 <span className="tnum font-semibold">{money(snap.total)}</span>
+                {snap.discount ? (
+                  <span className="ml-2 font-semibold">
+                    (Pay Perk saved {money(snap.discount)})
+                  </span>
+                ) : null}
               </p>
               <p className="mt-1 text-xs opacity-90 tnum">
                 Order {orderId} · demo only, nothing was charged
@@ -173,6 +180,10 @@ export function Confirmation() {
           </div>
         </section>
 
+        {snap.sessionId && (
+          <FunnelView sessionId={snap.sessionId} refresh={rounds.map((r) => r.outcome).join()} />
+        )}
+
         {answered && latest.diff && (
           <LearnDiff diff={latest.diff} offers={offers.data ?? []} req={latest.req} />
         )}
@@ -206,6 +217,13 @@ export function Confirmation() {
               className="rounded-xl border border-current/30 px-4 py-2.5 font-semibold"
             >
               Keep shopping
+            </Link>
+            <Link
+              to={`/s/${storeId}/orders/${orderId}`}
+              data-testid="track-order"
+              className="rounded-xl border border-current/30 px-4 py-2.5 font-semibold"
+            >
+              Track your order
             </Link>
             <Link to="/journey" className="rounded-xl px-4 py-2.5 font-semibold underline">
               See my journey
