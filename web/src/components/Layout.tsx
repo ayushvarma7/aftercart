@@ -1,3 +1,5 @@
+import { ErrorBoundary } from './ErrorBoundary'
+import { OfflineBanner } from './OfflineBanner'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { DemoPanel } from './controls/DemoPanel'
 import { ControlsBar } from './controls/ControlsBar'
@@ -8,7 +10,8 @@ const link = ({ isActive }: { isActive: boolean }) =>
   `rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'}`
 
 export function Layout() {
-  const isStore = useLocation().pathname.startsWith('/s/')
+  const { pathname } = useLocation()
+  const isStore = pathname.startsWith('/s/')
   const [theme, toggleTheme] = useTheme()
   return (
     <div className="flex min-h-screen flex-col">
@@ -75,8 +78,11 @@ export function Layout() {
           <ControlsBar />
         </header>
       )}
+      <OfflineBanner />
       <main id="main" className="flex-1">
-        <Outlet />
+        <ErrorBoundary label="page" key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       {isStore && <DemoPanel />}
     </div>

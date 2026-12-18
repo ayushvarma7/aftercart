@@ -5,7 +5,7 @@ API_PORT ?= 8000
 LOAD_PORT ?= 8010
 LOAD_DB := /tmp/tme-load-$(shell date +%s).db
 
-.PHONY: setup data train train-gbm abtest test gates lint typecheck imports gate-model gate-perf gate-web \
+.PHONY: setup data train train-gbm abtest results chaos soak test gates lint typecheck imports gate-model gate-perf gate-web \
         experiments ope openapi serve web web-install load e2e docker
 
 setup:
@@ -26,6 +26,12 @@ train-gbm:
 abtest:
 	cd backend && $(BIN)/python scripts/run_abtest.py --n-max 8000
 
+results:
+	cd backend && $(BIN)/python scripts/run_funnel.py --n 10000 --seeds 31 32 33 34 35 --policy lin_ts
+	cd backend && $(BIN)/python scripts/run_phase4.py --n 10000
+	$(MAKE) abtest
+	cd backend && $(BIN)/python scripts/build_results.py
+
 lint:
 	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check .
 
@@ -35,16 +41,22 @@ typecheck:
 imports:
 	cd backend && $(BIN)/lint-imports
 
-test:
-	cd backend && $(BIN)/pytest -q -m "not gate" --cov
+chaos:
+	cd backend && $(BIN)/pytest -q -m chaos tests/chaos
 
-# Fixed-seed 20k crowd sim: learned policies must beat random and popularity (non-overlapping CIs)
+soak:
+	cd backend && SOAK_SECONDS=600 $(BIN)/pytest -q -m soak tests/soak
+
+test:
+	cd backend && $(BIN)/pytest -q -m "not gate and not chaos and not soak" --cov
+
+# Fixed-seed 20k crowd sim: learned policies must beat random and popularity (paired 95% CI excludes zero)
 gate-model:
 	cd backend && $(BIN)/pytest -q -m gate tests/gates
 
 # 200 RPS x 30 s against a throwaway server; p95 /v1/decide must be <= 50 ms
 gate-perf:
-	@TME_DB=$(LOAD_DB) $(PY) -m uvicorn tme_server.main:build_app --factory \
+	@TME_DB=$(LOAD_DB) TME_RATE_SHOPPER=500 TME_BURST_SHOPPER=1000 $(PY) -m uvicorn tme_server.main:build_app --factory \
 	  --port $(LOAD_PORT) --app-dir backend/src > /tmp/tme-load-server.log 2>&1 & echo $$! > /tmp/tme-load.pid
 	@for i in $$(seq 1 40); do curl -sf http://127.0.0.1:$(LOAD_PORT)/v1/health >/dev/null && break; sleep 0.5; done
 	@$(PY) load/loadtest.py --url http://127.0.0.1:$(LOAD_PORT) --rps 200 --seconds 30 --p95-ms 50 \

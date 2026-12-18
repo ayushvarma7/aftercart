@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import type { ExperimentsReport, OpeReport, ResultsReport } from '../api/types'
 import { LineCard } from '../components/charts/LineCard'
 import { colorFor } from '../components/charts/colors'
+import { Drift } from '../components/insights/Drift'
 import { Switches } from '../components/insights/Switches'
 import { CrowdPanel } from '../components/insights/CrowdPanel'
 import { money, num, pct, titleCase } from '../lib/format'
@@ -33,7 +34,7 @@ function Missing({ what, cmd }: { what: string; cmd: string }) {
 }
 
 export function Insights() {
-  const { latest: s, history, connected } = useMetricsStream(600)
+  const { latest: s, history, status } = useMetricsStream(600)
   const policies = useQuery({
     queryKey: ['policy-table'],
     queryFn: api.policyTable,
@@ -107,10 +108,15 @@ export function Insights() {
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${connected ? 'bg-green-100 text-green-800' : 'bg-line text-muted'}`}
+          className={`inline-block min-w-36 rounded-full px-3 py-1 text-center text-xs font-semibold ${status === 'live' ? 'bg-green-100 text-green-800' : status === 'reconnecting' ? 'bg-amber-100 text-amber-900' : 'bg-line text-muted'}`}
           role="status"
+          data-testid="stream-status"
         >
-          {connected ? '● live (SSE)' : '○ connecting…'}
+          {status === 'live'
+            ? '● live (SSE)'
+            : status === 'reconnecting'
+              ? '↻ reconnecting…'
+              : '○ connecting…'}
         </span>
       </header>
 
@@ -147,6 +153,7 @@ export function Insights() {
       </section>
 
       <Switches />
+      <Drift />
 
       <CrowdPanel />
 

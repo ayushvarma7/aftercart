@@ -1,4 +1,13 @@
+import {
+  DECIDE_TIMEOUT_MS,
+  LOCAL_PREFIX,
+  backoffMs,
+  fallbackDecision,
+  sleep,
+  timeoutSignal,
+} from '../lib/resilience'
 import type {
+  DriftReport,
   Campaign,
   CampaignCreate,
   MoneyFlow,
@@ -31,9 +40,38 @@ export class ApiError extends Error {
   }
 }
 
-async function http<T>(path: string, init?: RequestInit): Promise<T> {
+const DEFAULT_TIMEOUT_MS = 8000
+
+/** Network failures and 502 to 504 are worth retrying; 4xx never are. */
+const retryable = (e: unknown) =>
+  e instanceof TypeError || (e instanceof ApiError && e.status >= 502 && e.status <= 504)
+
+/** Reads retry with backoff (they are idempotent); writes are tried once. */
+async function http<T>(
+  path: string,
+  init?: RequestInit,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<T> {
+  const reads = !init?.method || init.method === 'GET'
+  const attempts = reads ? 3 : 1
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await httpOnce<T>(path, init, timeoutMs)
+    } catch (e) {
+      if (attempt + 1 >= attempts || !retryable(e)) throw e
+      await sleep(backoffMs(attempt))
+    }
+  }
+}
+
+async function httpOnce<T>(
+  path: string,
+  init: RequestInit | undefined,
+  timeoutMs: number,
+): Promise<T> {
   const res = await fetch(path, {
     headers: { 'Content-Type': 'application/json' },
+    signal: timeoutSignal(timeoutMs, init?.signal),
     ...init,
   })
   if (!res.ok) {
@@ -49,8 +87,8 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T
 }
 
-const post = <T>(path: string, body: unknown) =>
-  http<T>(path, { method: 'POST', body: JSON.stringify(body) })
+const post = <T>(path: string, body: unknown, timeoutMs?: number) =>
+  http<T>(path, { method: 'POST', body: JSON.stringify(body) }, timeoutMs)
 
 export const api = {
   stores: () => http<Store[]>('/v1/stores'),
@@ -63,10 +101,26 @@ export const api = {
   resetData: (id: string) =>
     http<{ reset: boolean }>(`/v1/shoppers/${id}/data`, { method: 'DELETE' }),
   decide: (req: DecideRequest) => post<DecideResponse>('/v1/decide', req),
+  /** Never throws: on timeout, error or no network the page gets "no offer" and carries on. */
+  decideSafe: async (req: DecideRequest): Promise<DecideResponse> => {
+    try {
+      return await post<DecideResponse>('/v1/decide', req, DECIDE_TIMEOUT_MS)
+    } catch {
+      return fallbackDecision(req)
+    }
+  },
   session: (sid: string) => http<SessionFunnel>(`/v1/sessions/${sid}`),
   whatif: (req: DecideRequest) => post<DecideResponse>('/v1/whatif', req),
-  feedback: (decision_id: string, outcome: Outcome) =>
-    post<FeedbackResponse>('/v1/feedback', { decision_id, outcome }),
+  feedback: async (decision_id: string, outcome: Outcome): Promise<FeedbackResponse> => {
+    if (decision_id.startsWith(LOCAL_PREFIX))
+      return { recorded: false, duplicate: false, learned: false }
+    // idempotent: a retry of the same decision and outcome cannot be counted twice
+    return post<FeedbackResponse>(
+      '/v1/feedback',
+      { decision_id, outcome, idempotency_key: `web-${decision_id}-${outcome}` },
+      4000,
+    ).catch(() => ({ recorded: false, duplicate: false, learned: false }))
+  },
   campaigns: () => http<Campaign[]>('/v1/campaigns'),
   createCampaign: (b: CampaignCreate) => post<Campaign>('/v1/campaigns', b),
   patchCampaign: (id: string, b: Partial<{ paused: boolean; bid: number; daily_budget: number }>) =>
@@ -102,6 +156,7 @@ export const api = {
   curves: (bucket = 100) => http<Curves>(`/v1/metrics/curves?bucket=${bucket}`),
   segments: () => http<Record<string, SegmentRow[]>>('/v1/metrics/segments'),
   events: () => http<SimEvent[]>('/v1/metrics/events'),
+  drift: () => http<DriftReport>('/v1/metrics/drift'),
   coldStart: (offerId: string) =>
     http<{ offer_id: string; opportunities: number[]; mean_rank: number[]; share_shown: number[] }>(
       `/v1/metrics/cold-start/${offerId}`,

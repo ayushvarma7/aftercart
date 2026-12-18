@@ -139,6 +139,8 @@ class Engine:
         self.sessions = SessionStore()
         self.quality = QualityTracker()
         self.breakers: dict[str, CircuitBreaker] = {}
+        self._deferred: dict[int, list[tuple[Vec, Offer, bool]]] = {}
+        self.deferred_updates = 0
         self.creatives = CreativeBandit(seed or 0)
         self._silos: dict[str, dict[str, Policy]] = {}
         self._orders_seen: OrderedDict[str, None] = OrderedDict()
@@ -632,7 +634,13 @@ class Engine:
 
     # ------------------------------------------------------------------ feedback
     def feedback(
-        self, decision_id: str, outcome: str, *, ts: float | None = None, with_diff: bool = True
+        self,
+        decision_id: str,
+        outcome: str,
+        *,
+        ts: float | None = None,
+        with_diff: bool = True,
+        learn: bool = True,
     ) -> dict[str, Any] | None:
         if outcome not in OUTCOMES:
             raise ValueError(f"outcome must be one of {OUTCOMES}")
@@ -657,9 +665,14 @@ class Engine:
         before_aff = {k: ctx.history.affinity.get(k, 0.0) for k in (f"offer:{offer.id}",)}
         policy = self.pol(pend.policy, ctx.retailer_id)
         accepted = outcome == "accept"
-        if outcome in ("accept", "ignore", "dismiss") and self.world.flags.creative_optimization:
+        if (
+            learn
+            and outcome in ("accept", "ignore", "dismiss")
+            and self.world.flags.creative_optimization
+        ):
             self.creatives.update(ctx.device, (pend.creative, pend.layout), accepted)
-        self.quality.record(offer.id, outcome)
+        if learn:
+            self.quality.record(offer.id, outcome)
         if outcome == "abandon":
             self.guardrail.record_abandon(ctx.retailer_id, ctx.placement)
         if ctx.session_id:
@@ -669,18 +682,18 @@ class Engine:
                 sess2.accepted_tags.update(offer.tags)
                 sess2.accepted_categories.add(offer.category)
         # global learning
-        if policy.learns:
+        if policy.learns and learn:
             try:
-                policy.update(pend.x, offer, accepted)
+                self._learn(policy, pend.x, offer, accepted)
             except Exception:  # a broken learner must not break feedback handling
                 self.breaker(pend.policy).failure()
         elif pend.policy == "random":
             pass
         # also keep the shared popularity prior fresh for the fallback
-        if pend.policy != "popularity" and "popularity" in self.policies:
+        if learn and pend.policy != "popularity" and "popularity" in self.policies:
             self.policies["popularity"].update(pend.x, offer, accepted)
         # per-shopper learning (not under contextual consent)
-        if ctx.consent == "full":
+        if ctx.consent == "full" and learn:
             self.state.add_affinity(
                 ctx.shopper_id,
                 ShopperLayer.update_deltas(
@@ -691,12 +704,40 @@ class Engine:
             self.state.record_accept(ctx.shopper_id, offer.id, offer.tags, ts)
             if not had_hold:  # hold expired or never placed: still count the spend
                 self.ledger.book(offer.advertiser, ctx.day, offer.payout, offer.id)
-        if not with_diff:
+        if not with_diff or self.breaker(pend.policy).state != "closed":
+            # the learning view re-scores with the model; skip it while the model is unhealthy
             return {"offer_id": offer.id}
         try:
             return self._diff(pend, outcome, before_aff)
         except Exception:  # the learning view is optional; the feedback itself is already recorded
             return {"offer_id": offer.id}
+
+    UPDATE_LOCK_WAIT_S = 0.05
+    MAX_DEFERRED_UPDATES = 5000
+
+    def _learn(self, policy: Policy, x: Vec, offer: Offer, accepted: bool) -> None:
+        """Apply a model update without ever stalling on a busy (slow or stuck) scorer.
+
+        If the policy lock cannot be taken within a few ms the update is queued and applied,
+        in order, by the next update that does get the lock.
+        """
+        key = id(policy)
+        with self._mu:
+            queue = self._deferred.setdefault(key, [])
+        if not policy.lock.acquire(timeout=self.UPDATE_LOCK_WAIT_S):
+            with self._mu:
+                if len(queue) < self.MAX_DEFERRED_UPDATES:
+                    queue.append((x, offer, accepted))
+            self.deferred_updates += 1
+            return
+        try:
+            with self._mu:
+                backlog, queue[:] = list(queue), []
+            for bx, bo, ba in backlog:
+                policy.update(bx, bo, ba)
+            policy.update(x, offer, accepted)
+        finally:
+            policy.lock.release()
 
     def _diff(self, pend: Pending, outcome: str, before_aff: dict[str, float]) -> dict[str, Any]:
         ctx, offer = pend.ctx, pend.offer
@@ -704,8 +745,12 @@ class Engine:
         hist = self.state.history(ctx.shopper_id, ctx.ts, ctx.vertical)
         x = pend.x[None, :]
         rng = np.random.default_rng(0)
-        with policy.lock:
+        if not policy.lock.acquire(timeout=self.UPDATE_LOCK_WAIT_S):
+            return {"offer_id": offer.id}  # scorer busy: the learning view is optional
+        try:
             sc = policy.score(x, [offer], rng)
+        finally:
+            policy.lock.release()
         after_aff = hist.affinity.get(f"offer:{offer.id}", 0.0)
         tag_aff = {t: round(hist.affinity.get(f"tag:{t}", 0.0), 3) for t in offer.tags}
         capped = (

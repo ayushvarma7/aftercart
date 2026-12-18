@@ -271,3 +271,21 @@ export interface MoneyFlow {
   total: number
   links: { source: string; target: string; value: number }[]
 }
+
+export type DriftReport =
+  | { ready: false; needed: number; have: number }
+  | {
+      ready: true
+      psi: number
+      psi_level: 'ok' | 'warn' | 'alert'
+      ece_level: 'ok' | 'warn' | 'alert'
+      degraded_share: number
+      n_reference: number
+      n_current: number
+      calibration: {
+        ece: number
+        n: number
+        bins: { predicted: number; observed: number; n: number }[]
+      }
+      thresholds: { psi: number[]; ece: number[] }
+    }

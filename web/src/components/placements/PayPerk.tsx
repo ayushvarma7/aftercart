@@ -16,7 +16,7 @@ export function usePayPerk(storeId: string, items: CartItem[], enabled: boolean)
     gcTime: Infinity,
     retry: false,
     queryFn: () =>
-      api.decide(
+      api.decideSafe(
         buildDecideRequest({
           shopperId: state.shopperId,
           storeId,

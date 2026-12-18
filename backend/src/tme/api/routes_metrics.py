@@ -6,12 +6,13 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from tme.api.routes_decide import svc
 from tme.config import repo_root
-from tme.measurement import live
+from tme.measurement import drift, live
 
 router = APIRouter(prefix="/v1", tags=["metrics"])
 
@@ -43,6 +44,30 @@ def segments(request: Request, source: str | None = "crowd") -> dict[str, Any]:
     return live.segments(svc(request).db, source)
 
 
+@router.get("/metrics/drift")
+def drift_report(
+    request: Request, source: str | None = "crowd", window: int = 6000
+) -> dict[str, Any]:
+    """PSI of predicted scores (recent half vs earlier half) and live calibration."""
+    db = svc(request).db
+    where, args = ("AND d.source=?", [source]) if source else ("", [])
+    rows = db.query(
+        "SELECT d.p_accept AS p, d.tier AS tier, f.outcome AS outcome FROM decisions d"
+        " LEFT JOIN feedback f ON f.decision_id=d.decision_id"
+        f" WHERE d.chosen_offer_id IS NOT NULL {where} ORDER BY d.seq DESC LIMIT ?",
+        [*args, max(200, min(window, 50_000))],
+    )[::-1]
+    scores = np.array([r["p"] for r in rows], dtype=float)
+    half = len(rows) // 2
+    paired = [r for r in rows[half:] if r["outcome"] is not None]
+    return drift.report(
+        scores,
+        np.array([r["p"] for r in paired], dtype=float),
+        np.array([1.0 if r["outcome"] == "accept" else 0.0 for r in paired]),
+        [r["tier"] or "primary" for r in rows[half:]],
+    )
+
+
 @router.get("/metrics/events")
 def events(request: Request) -> list[dict[str, Any]]:
     return live.events(svc(request).db)
@@ -62,8 +87,11 @@ async def stream(request: Request, window: int = 600) -> StreamingResponse:
         while True:
             if await request.is_disconnected():
                 break
-            snap = await asyncio.to_thread(live.summary, s.db, offers, float(window), None)
-            yield f"data: {json.dumps(snap)}\n\n"
+            try:
+                snap = await asyncio.to_thread(live.summary, s.db, offers, float(window), None)
+                yield f"data: {json.dumps(snap)}\n\n"
+            except Exception:  # a failing query must not end the stream; clients see a comment
+                yield ": degraded\n\n"
             await asyncio.sleep(1.0)
 
     return StreamingResponse(

@@ -13,8 +13,20 @@ def svc(request: Request) -> Service:
     return s
 
 
+def per_shopper_limit(request: Request, shopper_id: str) -> None:
+    lim = request.app.state.shopper_limit
+    if lim is None:
+        return
+    wait = lim.take(shopper_id)
+    if wait > 0:
+        raise HTTPException(
+            429, "too many requests for this shopper", headers={"Retry-After": str(int(wait) + 1)}
+        )
+
+
 @router.post("/decide", response_model=S.DecideResponse)
 def decide(req: S.DecideRequest, request: Request) -> S.DecideResponse:
+    per_shopper_limit(request, req.shopper_id)
     try:
         return svc(request).decide(req)
     except KeyError as exc:

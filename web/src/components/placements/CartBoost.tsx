@@ -28,7 +28,7 @@ export function CartBoost({
     gcTime: Infinity,
     retry: false,
     queryFn: () =>
-      api.decide(
+      api.decideSafe(
         buildDecideRequest({
           shopperId: state.shopperId,
           storeId,

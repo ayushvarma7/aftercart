@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 import threading
 import time
+from collections import deque
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -71,17 +73,66 @@ MIGRATIONS: list[tuple[int, list[str]]] = [
 
 
 class Database:
+    BUSY_MS = 100
+    _retry_at: float = 0.0
+    RETRY_AFTER_S = 1.0  # after a failed write, skip the disk for this long (writes are deferred)
+
+    def write_or_defer(self, stmts: Iterable[tuple[str, Sequence[Any]]]) -> bool:
+        """Apply log writes; if the database is locked or unavailable keep them in a bounded
+        in-memory backlog and replay them (oldest first) on the next successful write.
+        Returns True when everything, including earlier backlog, is on disk."""
+        batch = list(stmts)
+        with self.lock:
+            backlog = list(self.pending)
+            if backlog and time.monotonic() < self._retry_at and batch:
+                self._defer(batch)
+                return False
+            try:
+                for sql, params in [*backlog, *batch]:
+                    self.conn.execute(sql, params)
+                self.conn.commit()
+                self.pending.clear()
+                return True
+            except sqlite3.OperationalError:  # locked, disk full, file gone: try again later
+                self._rollback()
+                self._retry_at = time.monotonic() + self.RETRY_AFTER_S
+                self._defer(batch)
+                return False
+            except sqlite3.Error:  # a statement that can never succeed must not block the rest
+                self._rollback()
+                self.dropped_total += len(batch)
+                return False
+
+    def _rollback(self) -> None:
+        with contextlib.suppress(sqlite3.Error):
+            self.conn.rollback()
+
+    def _defer(self, batch: list[tuple[str, Sequence[Any]]]) -> None:
+        for item in batch:
+            if len(self.pending) == self.pending.maxlen:
+                self.dropped_total += 1
+            self.pending.append(item)
+        self.deferred_total += len(batch)
+
+    def flush_pending(self) -> bool:
+        return self.write_or_defer([])
+
     def __init__(self, path: str = ":memory:") -> None:
         self.path = path
-        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.conn = sqlite3.connect(path, check_same_thread=False, timeout=5.0)
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.RLock()
+        self.pending: deque[tuple[str, Sequence[Any]]] = deque(maxlen=50_000)
+        self.deferred_total = 0  # writes that could not be applied immediately
+        self.dropped_total = 0  # writes lost because the backlog overflowed
         with self.lock:
             if path != ":memory:":
                 self.conn.execute("PRAGMA journal_mode=WAL")
                 self.conn.execute("PRAGMA synchronous=NORMAL")
             self.conn.executescript(SCHEMA)
             self._migrate()
+            # a locked database must not stall checkout: fail fast and defer the write instead
+            self.conn.execute(f"PRAGMA busy_timeout={self.BUSY_MS}")
         self._seq = 0
 
     def _migrate(self) -> None:
@@ -145,7 +196,15 @@ class SqliteSink:
         self.db = db
 
     def log_order(self, row: dict[str, Any]) -> None:
-        self.db.exec(
+        self.db.write_or_defer(
+            [
+                self._order_stmt(row),
+            ]
+        )
+
+    @staticmethod
+    def _order_stmt(row: dict[str, Any]) -> tuple[str, Sequence[Any]]:
+        return (
             "INSERT OR IGNORE INTO orders(order_id, shopper_id, retailer_id, vertical, basket_value,"
             " n_items, item_categories, device, local_hour, weekday, is_time_travel, source, segment,"
             " created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -213,18 +272,28 @@ class SqliteSink:
                     (row["shopper_id"], row["chosen_offer_id"], row["ts"]),
                 )
             )
-        self.db.execmany(stmts)
+        self.db.write_or_defer(stmts)
 
     def log_feedback(self, row: dict[str, Any]) -> None:
-        self.db.exec(
-            "INSERT OR IGNORE INTO feedback(decision_id, outcome, reward, offer_id, created_at)"
-            " VALUES(?,?,?,?,?)",
-            (row["decision_id"], row["outcome"], row["reward"], row.get("offer_id"), row["ts"]),
+        self.db.write_or_defer(
+            [
+                (
+                    "INSERT OR IGNORE INTO feedback(decision_id, outcome, reward, offer_id, created_at)"
+                    " VALUES(?,?,?,?,?)",
+                    (
+                        row["decision_id"],
+                        row["outcome"],
+                        row["reward"],
+                        row.get("offer_id"),
+                        row["ts"],
+                    ),
+                )
+            ]
         )
 
     # ---- extra writes used by the service layer
     def save_affinity(self, shopper_id: str, aff: dict[str, float]) -> None:
-        self.db.execmany(
+        self.db.write_or_defer(
             (
                 "INSERT INTO shopper_affinity(shopper_id, key, value) VALUES(?,?,?)"
                 " ON CONFLICT(shopper_id, key) DO UPDATE SET value=excluded.value",
@@ -234,14 +303,22 @@ class SqliteSink:
         )
 
     def book_spend(self, advertiser: str, day: str, budget: float, spent: float) -> None:
-        self.db.exec(
-            "INSERT INTO advertiser_budget(advertiser_id, day, budget, spent) VALUES(?,?,?,?)"
-            " ON CONFLICT(advertiser_id, day) DO UPDATE SET spent=excluded.spent",
-            (advertiser, day, budget, spent),
+        self.db.write_or_defer(
+            [
+                (
+                    "INSERT INTO advertiser_budget(advertiser_id, day, budget, spent) VALUES(?,?,?,?)"
+                    " ON CONFLICT(advertiser_id, day) DO UPDATE SET spent=excluded.spent",
+                    (advertiser, day, budget, spent),
+                )
+            ]
         )
 
     def event(self, kind: str, payload: dict[str, Any]) -> None:
-        self.db.exec(
-            "INSERT INTO events(kind, payload, created_at, seq) VALUES(?,?,?,?)",
-            (kind, json.dumps(payload), time.time(), self.db.next_seq()),
+        self.db.write_or_defer(
+            [
+                (
+                    "INSERT INTO events(kind, payload, created_at, seq) VALUES(?,?,?,?)",
+                    (kind, json.dumps(payload), time.time(), self.db.next_seq()),
+                )
+            ]
         )

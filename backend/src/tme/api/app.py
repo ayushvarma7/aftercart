@@ -8,9 +8,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
 from tme.api import routes_decide, routes_metrics, routes_partner, routes_shoppers, routes_sim
+from tme.api.hardening import METRICS, Hardening, cors_origin_regex, limits_from_env
 from tme.api.service import Service
 from tme.config import data_dir, repo_root
 
@@ -31,9 +32,32 @@ def create_app(service: Service | None = None, db_path: str | None = None) -> Fa
         lifespan=lifespan,
     )
     app.add_middleware(
-        CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
+        CORSMiddleware,
+        allow_origin_regex=cors_origin_regex(),
+        allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],
+        allow_headers=["content-type", "x-request-id"],
+        expose_headers=["x-request-id", "retry-after"],
     )
+    ip_limit, shopper_limit = limits_from_env()
+    app.add_middleware(Hardening, ip_limit=ip_limit, shopper_limit=shopper_limit)
     app.state.service = svc
+    app.state.shopper_limit = shopper_limit
+
+    @app.get("/healthz", include_in_schema=False)
+    def healthz() -> dict[str, str]:
+        """Liveness: the process is up and serving."""
+        return {"status": "ok"}
+
+    @app.get("/readyz", include_in_schema=False)
+    def readyz() -> JSONResponse:
+        """Readiness: database reachable and at least one scoring policy usable."""
+        checks = svc.readiness()
+        return JSONResponse(checks, status_code=200 if checks["ready"] else 503)
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics() -> PlainTextResponse:
+        METRICS.inc("tme_scrapes_total")
+        return PlainTextResponse(svc.prometheus() + METRICS.render())
 
     @app.get("/sdk/tme.js", include_in_schema=False)
     def sdk() -> FileResponse:

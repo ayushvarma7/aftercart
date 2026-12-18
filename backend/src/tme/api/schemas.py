@@ -11,31 +11,38 @@ Outcome = Literal["accept", "ignore", "dismiss", "abandon"]
 Placement = Literal["cart", "payment", "confirmation", "order_status"]
 
 
-class Item(BaseModel):
-    product_id: str
-    category: str
-    price: float = Field(gt=0)
+class Strict(BaseModel):
+    """Requests reject unknown fields so typos fail loudly instead of being ignored."""
+
+    model_config = {"extra": "forbid"}
+
+
+class Item(Strict):
+    product_id: str = Field(min_length=1, max_length=64)
+    category: str = Field(min_length=1, max_length=48)
+    price: float = Field(gt=0, lt=100_000)
     qty: int = Field(default=1, ge=1, le=99)
 
 
-class ClientTime(BaseModel):
+class ClientTime(Strict):
     local_hour: int = Field(ge=0, le=23)
     weekday: int = Field(ge=0, le=6)
     time_travel: bool = False
 
 
-class DecideRequest(BaseModel):
-    shopper_id: str
-    retailer_id: str
-    items: list[Item] = Field(min_length=1)
+class DecideRequest(Strict):
+    shopper_id: str = Field(min_length=1, max_length=64)
+    retailer_id: str = Field(min_length=1, max_length=48)
+    items: list[Item] = Field(min_length=1, max_length=50)
     device: Device = "desktop"
     client_time: ClientTime
-    policy: str | None = None
+    policy: str | None = Field(default=None, max_length=32)
     placement: Placement = "confirmation"
     session_id: str | None = Field(default=None, max_length=64)
     consent: Literal["full", "contextual"] = "full"
 
     model_config = {
+        "extra": "forbid",
         "json_schema_extra": {
             "examples": [
                 {
@@ -49,7 +56,7 @@ class DecideRequest(BaseModel):
                     "policy": "lin_ts",
                 }
             ]
-        }
+        },
     }
 
 
@@ -121,7 +128,7 @@ class DecideResponse(BaseModel):
     explanation: Explanation
 
 
-class FeedbackRequest(BaseModel):
+class FeedbackRequest(Strict):
     decision_id: str = Field(max_length=64)
     outcome: Outcome
     idempotency_key: str | None = Field(default=None, max_length=64)

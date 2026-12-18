@@ -6,6 +6,7 @@ import type { Outcome } from '../api/types'
 import { ExplainPanel } from '../components/explain/ExplainPanel'
 import { LearnDiff } from '../components/explain/LearnDiff'
 import { OfferCard } from '../components/offer/OfferCard'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { WEEKDAYS, hourLabel, money, titleCase } from '../lib/format'
 import { buildDecideRequest, loadOrder, saveOrder } from '../lib/order'
 import type { Round } from '../lib/order'
@@ -51,7 +52,7 @@ export function Confirmation() {
         consent: state.consent,
         sessionId: snap.sessionId,
       })
-      const res = await api.decide(req)
+      const res = await api.decideSafe(req)
       return { id: res.decision_id, label: p.label, req, res } satisfies Round
     },
     onSuccess: (r) => {
@@ -146,12 +147,14 @@ export function Confirmation() {
               {latest.req.client_time.time_travel ? ' (time travel)' : ''}
             </span>
           </div>
-          <OfferCard
-            res={latest.res}
-            outcome={latest.outcome}
-            busy={respond.isPending}
-            onRespond={(o) => respond.mutate(o)}
-          />
+          <ErrorBoundary fallback={null} label="offer">
+            <OfferCard
+              res={latest.res}
+              outcome={latest.outcome}
+              busy={respond.isPending}
+              onRespond={(o) => respond.mutate(o)}
+            />
+          </ErrorBoundary>
           {respond.isError && (
             <p role="alert" className="text-sm text-red-700">
               {(respond.error as Error).message}

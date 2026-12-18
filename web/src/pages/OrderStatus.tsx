@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { DecideResponse, Outcome } from '../api/types'
 import { OfferCard } from '../components/offer/OfferCard'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { FunnelView } from '../components/placements/FunnelView'
 import { StoreBar } from '../components/StoreBar'
 import { buildDecideRequest, loadOrder } from '../lib/order'
@@ -34,7 +35,7 @@ export function OrderStatus() {
     gcTime: Infinity,
     retry: false,
     queryFn: () =>
-      api.decide(
+      api.decideSafe(
         buildDecideRequest({
           shopperId: state.shopperId,
           storeId,
@@ -106,12 +107,14 @@ export function OrderStatus() {
             <h2 className="text-sm font-semibold uppercase tracking-widest opacity-90">
               While you wait
             </h2>
-            <OfferCard
-              res={decision.data}
-              outcome={outcome}
-              busy={respond.isPending}
-              onRespond={(o) => respond.mutate(o)}
-            />
+            <ErrorBoundary fallback={null} label="offer">
+              <OfferCard
+                res={decision.data}
+                outcome={outcome}
+                busy={respond.isPending}
+                onRespond={(o) => respond.mutate(o)}
+              />
+            </ErrorBoundary>
           </section>
         )}
 

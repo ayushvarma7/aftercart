@@ -162,6 +162,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/metrics/drift': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Drift Report
+     * @description PSI of predicted scores (recent half vs earlier half) and live calibration.
+     */
+    get: operations['drift_report_v1_metrics_drift_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/metrics/events': {
     parameters: {
       query?: never
@@ -1387,6 +1407,40 @@ export interface operations {
       query?: {
         bucket?: number
         source?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  drift_report_v1_metrics_drift_get: {
+    parameters: {
+      query?: {
+        source?: string | null
+        window?: number
       }
       header?: never
       path?: never

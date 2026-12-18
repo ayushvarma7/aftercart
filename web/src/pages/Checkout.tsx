@@ -6,6 +6,7 @@ import { LatencyBar } from '../components/offer/LatencyBar'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { buildDecideRequest, endSession, getSessionId, saveOrder } from '../lib/order'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { PayPerk, usePayPerk } from '../components/placements/PayPerk'
 import { money } from '../lib/format'
 import { StoreBar } from '../components/StoreBar'
@@ -62,7 +63,10 @@ export function Checkout() {
     try {
       if (perk.data?.offer)
         await api.feedback(perk.data.decision_id, perkTaken ? 'accept' : 'ignore')
-      const [res] = await Promise.all([api.decide(req), new Promise((r) => setTimeout(r, 1300))])
+      const [res] = await Promise.all([
+        api.decideSafe(req),
+        new Promise((r) => setTimeout(r, 1300)),
+      ])
       setTimings(res.timings_ms ?? null)
       setStep(3)
       await new Promise((r) => setTimeout(r, 1500))
@@ -183,7 +187,11 @@ export function Checkout() {
                 />
               </label>
             </div>
-            {perk.data && <PayPerk res={perk.data} taken={perkTaken} onToggle={setPerkTaken} />}
+            {perk.data && (
+              <ErrorBoundary fallback={null} label="perk">
+                <PayPerk res={perk.data} taken={perkTaken} onToggle={setPerkTaken} />
+              </ErrorBoundary>
+            )}
             {error && (
               <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 {error}

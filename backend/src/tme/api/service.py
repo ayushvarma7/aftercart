@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import json
+import sqlite3
 import time
 import uuid
 from pathlib import Path
@@ -14,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from tme.api import schemas as S
+from tme.api.hardening import TokenBuckets
 from tme.config import Offer, World, data_dir, load_world
 from tme.core.engine import Decision, Engine
 from tme.core.features import FeatureSpace
@@ -44,6 +46,10 @@ def utc_day(ts: float) -> str:
 class Service:
     def __init__(self, db_path: str = ":memory:", world: World | None = None) -> None:
         self.world = world or load_world()
+        self._burst = TokenBuckets(2.0, 20.0)
+        self._shopper_cache: dict[str, dict[str, Any]] = {}
+        self.bot_filtered = 0
+        self.checkpoint_failures = 0
         self.db = Database(db_path)
         self.sink = SqliteSink(self.db)
         fs = FeatureSpace(self.world)
@@ -111,7 +117,17 @@ class Service:
 
     # ------------------------------------------------------------ shoppers
     def shopper_row(self, shopper_id: str) -> dict[str, Any] | None:
-        return self.db.one("SELECT * FROM shoppers WHERE shopper_id=?", (shopper_id,))
+        """Shopper profile. If the database is unreachable, serve the last known copy so
+        checkout keeps working (profiles are small and change rarely)."""
+        try:
+            row = self.db.one("SELECT * FROM shoppers WHERE shopper_id=?", (shopper_id,))
+        except sqlite3.Error:
+            return self._shopper_cache.get(shopper_id)
+        if row:
+            self._shopper_cache[shopper_id] = row
+        else:
+            self._shopper_cache.pop(shopper_id, None)
+        return row
 
     def shopper_out(self, row: dict[str, Any]) -> S.ShopperOut:
         sid = row["shopper_id"]
@@ -282,36 +298,105 @@ class Service:
 
     ATTRIBUTION_WINDOW_S = 1800.0
 
+    def readiness(self) -> dict[str, Any]:
+        """Dependency checks for /readyz. Not ready means: do not route traffic here."""
+        try:
+            self.db.one("SELECT 1 AS ok")
+            db_ok = True
+        except Exception:
+            db_ok = False
+        models = {
+            n: getattr(p, "load_error", None) is None
+            for n, p in self.engine.policies.items()
+            if hasattr(p, "load_error")
+        }
+        usable = [
+            n for n, p in self.engine.policies.items() if getattr(p, "load_error", None) is None
+        ]
+        return {
+            "ready": db_ok and bool(usable),
+            "database": db_ok,
+            "log_backlog": len(self.db.pending),
+            "models": models,
+            "open_breakers": [n for n, b in self.engine.breakers.items() if (b.state == "open")],
+        }
+
+    def prometheus(self) -> str:
+        e = self.engine
+        lines = [
+            "# TYPE tme_decisions_total counter",
+            f"tme_decisions_total {(self.db.one('SELECT COUNT(*) AS c FROM decisions') or {'c': 0})['c']}",
+            "# TYPE tme_bot_filtered_total counter",
+            f"tme_bot_filtered_total {self.bot_filtered}",
+            "# TYPE tme_log_backlog gauge",
+            f"tme_log_backlog {len(self.db.pending)}",
+            "# TYPE tme_log_deferred_total counter",
+            f"tme_log_deferred_total {self.db.deferred_total}",
+            "# TYPE tme_log_dropped_total counter",
+            f"tme_log_dropped_total {self.db.dropped_total}",
+            "# TYPE tme_breaker_open gauge",
+        ]
+        for n, b in e.breakers.items():
+            lines.append(f'tme_breaker_open{{policy="{n}"}} {int(b.state == "open")}')
+        return "\n".join(lines) + "\n"
+
+    def _safe_one(self, sql: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
+        """A read on the feedback path; an unreachable database reads as "not found" so the
+        in-memory state still decides (the outcome is logged once the database is back)."""
+        try:
+            return self.db.one(sql, params)
+        except sqlite3.Error:
+            return None
+
     def feedback(self, req: S.FeedbackRequest) -> S.FeedbackResponse:
         if req.idempotency_key:
-            row = self.db.one(
+            row = self._safe_one(
                 "SELECT response FROM idempotency WHERE key=?", (req.idempotency_key,)
             )
             if row:  # a retry of a request we already handled: same answer, nothing re-applied
                 prev = json.loads(row["response"])
                 return S.FeedbackResponse(**{**prev, "duplicate": True, "diff": None})
-        dec = self.db.one(
+        dec = self._safe_one(
             "SELECT shopper_id, policy, chosen_offer_id, created_at FROM decisions"
             " WHERE decision_id=?",
             (req.decision_id,),
         )
         if not dec:
-            raise KeyError(req.decision_id)
-        if self.db.one("SELECT 1 FROM feedback WHERE decision_id=?", (req.decision_id,)):
+            # the decision's log write may still be in the backlog (database was locked)
+            with self.engine._mu:
+                pend = self.engine.pending.get(req.decision_id)
+            if pend is None:
+                raise KeyError(req.decision_id)
+            dec = {
+                "shopper_id": pend.ctx.shopper_id,
+                "policy": pend.policy,
+                "chosen_offer_id": pend.offer.id,
+                "created_at": pend.ctx.ts,
+            }
+        if self._safe_one("SELECT 1 FROM feedback WHERE decision_id=?", (req.decision_id,)):
             return S.FeedbackResponse(recorded=False, duplicate=True, learned=False)
         if not dec["chosen_offer_id"]:
             raise ValueError("no offer was shown for this decision")
         if time.time() - float(dec["created_at"]) > self.ATTRIBUTION_WINDOW_S:
             raise ValueError("attribution window expired for this decision")
-        diff = self.engine.feedback(req.decision_id, req.outcome, ts=time.time())
+        # bot-burst filter: a shopper sending feedback faster than a person can is served and
+        # recorded, but excluded from learning so scripted traffic cannot steer the models
+        burst = self._burst.take(str(dec["shopper_id"])) > 0
+        if burst:
+            self.bot_filtered += 1
+        diff = self.engine.feedback(req.decision_id, req.outcome, ts=time.time(), learn=not burst)
         self.persist_after_feedback(
             dec["shopper_id"], dec["policy"], req.outcome, dec["chosen_offer_id"]
         )
-        resp = S.FeedbackResponse(recorded=True, diff=diff, learned=diff is not None)
+        resp = S.FeedbackResponse(recorded=True, diff=diff, learned=diff is not None and not burst)
         if req.idempotency_key:
-            self.db.exec(
-                "INSERT OR IGNORE INTO idempotency(key, response, created_at) VALUES(?,?,?)",
-                (req.idempotency_key, resp.model_dump_json(exclude={"diff"}), time.time()),
+            self.db.write_or_defer(
+                [
+                    (
+                        "INSERT OR IGNORE INTO idempotency(key, response, created_at) VALUES(?,?,?)",
+                        (req.idempotency_key, resp.model_dump_json(exclude={"diff"}), time.time()),
+                    )
+                ]
             )
         return resp
 
@@ -330,14 +415,22 @@ class Service:
         for name in {policy, "popularity"}:
             n = self._since_ckpt.get(name, 0) + 1
             if n >= CHECKPOINT_EVERY:
-                save_policy(self.db, self.engine.policies[name])
-                n = 0
+                try:
+                    save_policy(self.db, self.engine.policies[name])
+                    n = 0
+                except sqlite3.Error:  # best effort: try again after the next feedback
+                    self.checkpoint_failures += 1
             self._since_ckpt[name] = n
 
     def checkpoint_all(self) -> None:
+        """Shutdown: replay any backlogged log writes, then save learned model state."""
+        self.db.flush_pending()
         for p in self.engine.policies.values():
             if p.learns:
-                save_policy(self.db, p)
+                try:
+                    save_policy(self.db, p)
+                except sqlite3.Error:
+                    self.checkpoint_failures += 1
 
     # ------------------------------------------------------------ config
     def _apply_retailer_overrides(self) -> None:

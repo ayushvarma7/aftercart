@@ -129,11 +129,20 @@ class World:
 
 
 def _load(path: Path) -> dict[str, Any]:
-    with path.open() as f:
-        data = yaml.safe_load(f)
+    try:
+        with path.open() as f:
+            data = yaml.safe_load(f)
+    except FileNotFoundError as exc:
+        raise ConfigError(f"{path.name}: file not found in {path.parent}") from exc
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"{path.name}: invalid YAML: {exc}") from exc
     if not isinstance(data, dict):
-        raise ValueError(f"{path} must contain a mapping")
+        raise ConfigError(f"{path.name}: must contain a mapping at the top level")
     return data
+
+
+from tme.config_schema import ConfigError  # noqa: E402
+from tme.config_schema import validate as validate_rows  # noqa: E402
 
 
 def load_world(cfg: Path | None = None) -> World:
@@ -143,6 +152,16 @@ def load_world(cfg: Path | None = None) -> World:
     o = _load(cfg / "offers.yaml")["offers"]
     p = _load(cfg / "policies.yaml")
     fl = _load(cfg / "flags.yaml")
+    validate_rows(r, a, o)
+    for key in ("default_policy", "relevance_floor", "decision_timeout_ms", "policies"):
+        if key not in p:
+            raise ConfigError(f"policies.yaml: missing required key '{key}'")
+    if p["default_policy"] not in p["policies"]:
+        raise ConfigError(f"policies.yaml: default_policy '{p['default_policy']}' is not defined")
+    try:
+        Flags(**fl)
+    except TypeError as exc:
+        raise ConfigError(f"flags.yaml: {exc}") from exc
 
     retailers = {
         x["id"]: Retailer(
@@ -164,7 +183,9 @@ def load_world(cfg: Path | None = None) -> World:
     offers: dict[str, Offer] = {}
     for x in o:
         if x["advertiser"] not in advertisers:
-            raise ValueError(f"offer {x['id']} references unknown advertiser {x['advertiser']}")
+            raise ConfigError(
+                f"offers.yaml: offer '{x['id']}' references unknown advertiser '{x['advertiser']}'"
+            )
         offers[x["id"]] = Offer(
             id=x["id"],
             advertiser=x["advertiser"],

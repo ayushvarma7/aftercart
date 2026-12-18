@@ -90,31 +90,133 @@ What is real and what is made up: the shopper population, order counts, repeat c
 
 ## Results
 
-All numbers come from the commands shown (Apple M4, 10 cores, macOS 26.6, Python 3.12, scikit-learn 1.10, seeds fixed). Raw outputs are in [`reports/`](../reports). Traffic: crowd contexts 60,000 to 100,000 (the logistic model trains on contexts before 60,000), hidden rule v1, 40,000 checkouts, identical contexts and random draws for every policy. RPT is revenue per transaction (mean advertiser payout per checkout, show-nothing counts as 0). CIs are 95% bootstrap.
+All numbers come from the commands shown (Apple M4, 10 cores, macOS 26.6, Python 3.12, scikit-learn 1.10, seeds fixed). Raw outputs are in [`reports/`](../reports). Traffic: held-out crowd contexts (the models train on contexts before 60,000), hidden rule v1, identical contexts and random draws for every policy within a seed. Tables with ± are the mean and 95% t-interval over 5 seeds (31 to 35); tuning used a separate seed set. RPT is revenue per transaction (mean advertiser payout per checkout, show-nothing counts as 0). CIs are 95% bootstrap.
 
-### Policy comparison
+<!-- BEGIN GENERATED (backend/scripts/build_results.py) -->
 
-`python backend/scripts/run_comparison.py --policies random popularity logistic eps_greedy lin_ts lin_ts_cold lin_ts_discounted --n 40000 --offset 60000 --seed 31`
+### Models, network learning, consent, creative optimization
 
-| Policy | Accept rate | RPT (95% CI) | Lift vs random (95% CI) | Show-nothing | Mean regret | p95 engine ms |
-|---|---|---|---|---|---|---|
-| random | 2.9% | 0.415 (0.389 to 0.441) | baseline | 1.0% | 1.396 | 0.11 |
-| popularity | 4.9% | 1.058 (1.009 to 1.105) | +155% (+138% to +171%) | 18.0% | 0.339 | 0.11 |
-| logistic (frozen) | 6.5% | 1.248 (1.195 to 1.297) | +201% (+182% to +220%) | 3.9% | 0.132 | 0.13 |
-| eps_greedy | 6.0% | 1.128 (1.078 to 1.178) | +172% (+154% to +190%) | 8.7% | 0.280 | 0.13 |
-| lin_ts (warm start) | 6.5% | 1.246 (1.192 to 1.297) | +200% (+182% to +220%) | 4.5% | 0.141 | 2.22 |
-| lin_ts_cold | 6.2% | 1.205 (1.153 to 1.253) | +190% (+173% to +209%) | 3.6% | 0.192 | 2.20 |
-| lin_ts_discounted | 6.4% | 1.220 (1.169 to 1.269) | +194% (+176% to +213%) | 5.6% | 0.163 | 2.22 |
+Command: `python backend/scripts/run_phase4.py --n 10000 --seeds 31 32 33 34 35`
 
-The oracle (best eligible offer under the hidden rule) earns 2.269 RPT on the earlier baseline sample ([`reports/baselines_m1.json`](../reports/baselines_m1.json)), so the best policies capture roughly half of the available value. Thompson sampling does **not** beat the frozen logistic model here: with a warm start from that model and a world that is stationary within a run, there is little left to learn. Its value shows up in cold start and drift, below.
+10000 held-out crowd checkouts per run (confirmation placement), 5 seeds. Mean ± 95% t-interval across seeds. Paired = per-seed difference to the first row.
+
+#### Models (revenue per checkout)
+
+| Configuration | RPT | Accept rate | Paired RPT diff |
+|---|---|---|---|
+| popularity | 1.335 ± 0.099 | 0.0646 ± 0.0032 | baseline |
+| logistic regression | 1.575 ± 0.062 | 0.0803 ± 0.0032 | +0.240 ± 0.100 |
+| gradient boosting | 1.602 ± 0.070 | 0.0819 ± 0.0040 | +0.268 ± 0.050 |
+| Thompson sampling (lin_ts) | 1.558 ± 0.077 | 0.0810 ± 0.0038 | +0.223 ± 0.125 |
+
+#### Network learning (cold-start Thompson sampling)
+
+| Configuration | RPT | Accept rate | Paired RPT diff |
+|---|---|---|---|
+| network on (shared model) | 1.454 ± 0.083 | 0.0742 ± 0.0044 | baseline |
+| network off (one model per retailer) | 1.411 ± 0.101 | 0.0719 ± 0.0055 | -0.043 ± 0.043 |
+
+#### Consent (lin_ts)
+
+| Configuration | RPT | Accept rate | Paired RPT diff |
+|---|---|---|---|
+| everyone consents | 1.558 ± 0.077 | 0.0810 ± 0.0038 | baseline |
+| half contextual | 1.523 ± 0.105 | 0.0757 ± 0.0041 | -0.035 ± 0.046 |
+| all contextual | 1.490 ± 0.081 | 0.0722 ± 0.0032 | -0.068 ± 0.062 |
+
+#### Creative and layout optimization (lin_ts)
+
+| Configuration | RPT | Accept rate | Paired RPT diff |
+|---|---|---|---|
+| fixed plain card | 1.357 ± 0.056 | 0.0705 ± 0.0035 | baseline |
+| optimized | 1.558 ± 0.077 | 0.0810 ± 0.0038 | +0.201 ± 0.059 |
+
+Most shown treatments for mobile shoppers (all seeds): urgency+compact (11965), urgency+banner (3048), plain+compact (2577)
+
+### Funnel: placements, sequencing, abandonment guardrail
+
+Command: `python backend/scripts/run_funnel.py --n 10000 --seeds 31 32 33 34 35 --policy lin_ts`
+
+10000 crowd sessions per seed, 5 seeds, mean and 95% t-interval across seeds. Net = offer revenue minus the retailer margin lost on abandoned checkouts (12% of basket).
+
+| Configuration | Offer revenue / session | Net / session | Abandon rate | Offers shown |
+|---|---|---|---|---|
+| confirmation only (v1) | 1.543 ± 0.091 | 1.543 ± 0.091 | 0.0000 ± 0.0000 | 0.98 ± 0.01 |
+| confirmation x3 sequence | 2.276 ± 0.136 | 2.276 ± 0.136 | 0.0000 ± 0.0000 | 2.18 ± 0.05 |
+| all placements, no guardrail | 4.490 ± 0.113 | 4.139 ± 0.121 | 0.0157 ± 0.0009 | 3.73 ± 0.04 |
+| all placements, guardrail on | 4.310 ± 0.199 | 4.087 ± 0.183 | 0.0105 ± 0.0024 | 3.50 ± 0.11 |
+
+#### Accept rate by placement (per offer shown)
+
+| Configuration | Cart | Payment | Confirmation | Order status |
+|---|---|---|---|---|
+| confirmation only (v1) | 0.0000 | 0.0000 | 0.0822 | 0.0000 |
+| confirmation x3 sequence | 0.0000 | 0.0000 | 0.0599 | 0.0000 |
+| all placements, no guardrail | 0.0747 | 0.1097 | 0.0685 | 0.0230 |
+| all placements, guardrail on | 0.0892 | 0.1266 | 0.0644 | 0.0222 |
+
+### Sequential A/B tests
+
+`python backend/scripts/run_abtest.py --n-max 8000`. Two engines see the same
+shoppers and learn from their own traffic. The mSPRT p-value is always valid, so the test
+is checked every 250 checkouts and stops early; guardrails (dismiss rate, show-nothing rate,
+p95 latency) can veto a win. Max sample per run: 8,000 checkouts.
+
+| Scenario | Verdicts over 5 seeds | Median stop (checkouts) |
+|---|---|---|
+| Thompson sampling vs popularity | ship x5 | 1,250 |
+| Random offers vs Thompson sampling (harm) | do_not_ship x5 | 250 |
+| A/A: Thompson sampling vs itself | no_effect x5 | 8,000 |
+| Creative optimization on vs off | ship x5 | 2,750 |
+
+### GBM against logistic regression
+
+Command: `python backend/scripts/train_gbm.py --seed 21 --n-train 60000`
+
+174819 train / 43705 validation rows from random-exploration funnel traffic.
+
+| Model | AUC | Log loss | Brier | ECE |
+|---|---|---|---|---|
+| Logistic regression | 0.7731 | 0.1696 | 0.04295 | 0.00221 |
+| GBM + isotonic | 0.7711 | 0.1701 | 0.04301 | 0.00229 |
 
 ### Logistic model calibration
 
-`python backend/scripts/train_lr.py --seed 21 --n-train 60000` ([report](../reports/lr_calibration.md))
+Command: `python backend/scripts/train_lr.py --seed 21 --n-train 60000`
 
-AUC 0.760, Brier 0.02396 (constant base rate: 0.02570), ECE 0.0043 on a chronological validation split.
+Training traffic: 60000 crowd sessions across all placements under the random policy, hidden rule_v1. Chronological split: 174819 train / 43705 validation. Regularization C chosen on validation log loss (grid: 0.03: 0.1697, 0.1: 0.1696, 0.3: 0.1697, 1.0: 0.1697, 3.0: 0.1697).
 
-### Learning curves, cold start, drift, shopper layer
+| Metric | Value |
+|---|---|
+| AUC | 0.7731 |
+| Log loss | 0.1696 |
+| Brier | 0.04295 |
+| Brier of constant base rate | 0.04695 |
+| ECE (10 equal-count bins) | 0.00221 |
+| Train base accept rate | 0.0576 |
+
+#### Reliability (equal-count bins, validation)
+
+| Bin | Mean predicted | Observed | n |
+|---|---|---|---|
+| 1 | 0.0064 | 0.0050 | 4371 |
+| 2 | 0.0112 | 0.0089 | 4371 |
+| 3 | 0.0157 | 0.0151 | 4371 |
+| 4 | 0.0203 | 0.0204 | 4371 |
+| 5 | 0.0263 | 0.0302 | 4371 |
+| 6 | 0.0325 | 0.0387 | 4370 |
+| 7 | 0.0412 | 0.0416 | 4370 |
+| 8 | 0.0545 | 0.0597 | 4370 |
+| 9 | 0.0779 | 0.0764 | 4370 |
+| 10 | 0.1975 | 0.1970 | 4370 |
+
+<!-- END GENERATED -->
+
+### Earlier single-seed studies (v1 engine)
+
+These sections were measured on a single seed with the v1 engine and model. They have not been regenerated for v2; `make experiments ope` reruns them. The tables above (5 seeds) take precedence where they overlap.
+
+#### Learning curves, cold start, drift, shopper layer
 
 `python backend/scripts/run_experiments.py --seed 41 --n 40000 --offset 60000` ([full report](../reports/experiments.md))
 
@@ -147,7 +249,7 @@ Per-shopper affinity and fatigue layer, paired on identical traffic:
 | taste_sd=0.5 | 1.266 | 1.267 | +0.0% (-1.0% to +1.0%) |
 | taste_sd=0.9 | 1.388 | 1.404 | +1.1% (-0.0% to +2.4%) |
 
-### Off-policy evaluation
+#### Off-policy evaluation
 
 Logging policy: uniform random over eligible offers. Targets: the logistic and popularity policies (deterministic). `python backend/scripts/run_ope.py --n 40000 --offset 60000 --seed 51` ([ope.json](../reports/ope.json)). Truth is the target's expected revenue per checkout under the hidden rule on the same state trajectory. DR uses the model's own P(accept) times payout as the reward model.
 
@@ -160,11 +262,11 @@ All CIs cover the truth. Point estimates sit 6 to 10% above it in this single ru
 
 Open Bandit Dataset check, `PYTHONPATH=src python scripts/ope_obd.py` in a separate venv with `obp==0.4.1`: on the 10,000-row "men" sample with the random logging policy and a Bernoulli Thompson sampling target, our IPS, SNIPS and DR match obp's own estimators to 1e-6 (the script asserts it). The estimates (CTR 0.0045 for all three) have CIs of about 0.0024 to 0.0070 and just cover the target policy's logged CTR of 0.0069, so the sample is too small to say more. Data: Open Bandit Dataset, ZOZO, Inc., CC BY 4.0; obp is Apache-2.0.
 
-### A/B harness
+#### A/B harness
 
 `ab_test` runs a Welch z-test on per-checkout revenue and reports the minimum detectable effect at the achieved sample size. Demo (popularity vs logistic, 20,000 checkouts per arm, disjoint random halves of the traffic): difference +0.218 RPT (95% CI +0.106 to +0.331), p = 0.0001, MDE 0.161. Per-checkout revenue has a standard deviation of 5.75 against a mean near 1.3, so detecting a 10% lift needs about 34,600 checkouts per arm.
 
-### Performance
+#### Performance
 
 `make gate-perf`: open-loop load, 200 requests per second for 30 seconds against `POST /v1/decide` (default policy, Thompson sampling), single uvicorn worker, same machine as the load client: 6,000 of 6,000 succeeded, p50 2.35 ms, p95 3.57 ms, p99 6.79 ms, max 13.6 ms ([reports/load.json](../reports/load.json)). The gate is p95 at most 50 ms.
 

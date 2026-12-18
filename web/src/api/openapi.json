@@ -260,6 +260,7 @@
         "type": "object"
       },
       "ClientTime": {
+        "additionalProperties": false,
         "properties": {
           "local_hour": {
             "maximum": 23.0,
@@ -361,6 +362,7 @@
         "type": "object"
       },
       "DecideRequest": {
+        "additionalProperties": false,
         "examples": [
           {
             "client_time": {
@@ -402,6 +404,7 @@
             "items": {
               "$ref": "#/components/schemas/Item"
             },
+            "maxItems": 50,
             "minItems": 1,
             "title": "Items",
             "type": "array"
@@ -415,6 +418,7 @@
           "policy": {
             "anyOf": [
               {
+                "maxLength": 32,
                 "type": "string"
               },
               {
@@ -424,6 +428,8 @@
             "title": "Policy"
           },
           "retailer_id": {
+            "maxLength": 48,
+            "minLength": 1,
             "title": "Retailer Id",
             "type": "string"
           },
@@ -440,6 +446,8 @@
             "title": "Session Id"
           },
           "shopper_id": {
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Shopper Id",
             "type": "string"
           }
@@ -602,6 +610,7 @@
         "type": "object"
       },
       "FeedbackRequest": {
+        "additionalProperties": false,
         "properties": {
           "decision_id": {
             "maxLength": 64,
@@ -750,17 +759,23 @@
         "type": "object"
       },
       "Item": {
+        "additionalProperties": false,
         "properties": {
           "category": {
+            "maxLength": 48,
+            "minLength": 1,
             "title": "Category",
             "type": "string"
           },
           "price": {
+            "exclusiveMaximum": 100000.0,
             "exclusiveMinimum": 0.0,
             "title": "Price",
             "type": "number"
           },
           "product_id": {
+            "maxLength": 64,
+            "minLength": 1,
             "title": "Product Id",
             "type": "string"
           },
@@ -1491,6 +1506,67 @@
           }
         },
         "summary": "Curves",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/drift": {
+      "get": {
+        "description": "PSI of predicted scores (recent half vs earlier half) and live calibration.",
+        "operationId": "drift_report_v1_metrics_drift_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "crowd",
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 6000,
+              "title": "Window",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Drift Report V1 Metrics Drift Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drift Report",
         "tags": ["metrics"]
       }
     },
