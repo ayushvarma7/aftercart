@@ -456,8 +456,8 @@ export function Insights() {
           {ope.data ? (
             <>
               <p className="mb-3 text-xs text-slate-600">
-                Logged from an ε-greedy behavior policy with recorded propensities; target = the
-                logistic policy. Truth is from the hidden rule.
+                Logged from a uniform-random behavior policy with recorded propensities; targets are
+                the logistic and popularity policies. Truth is from the hidden rule.
               </p>
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase tracking-wide text-slate-600">
