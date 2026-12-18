@@ -1,4 +1,4 @@
-FROM node:22.14-alpine3.21 AS build
+FROM node:25.2-alpine3.21 AS build
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
