@@ -45,7 +45,9 @@ def frame(path: Path) -> Image.Image:
     # cover the area above the caption bar, anchored at the top
     area_h = H - BAR
     scale = max(W / img.width, area_h / img.height)
-    img = img.resize((round(img.width * scale), round(img.height * scale)), Image.Resampling.LANCZOS)
+    img = img.resize(
+        (round(img.width * scale), round(img.height * scale)), Image.Resampling.LANCZOS
+    )
     img = img.crop((0, 0, W, area_h))
     canvas = Image.new("RGB", (W, H), (15, 23, 42))
     canvas.paste(img, (0, 0))
