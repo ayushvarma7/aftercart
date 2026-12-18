@@ -1,31 +1,81 @@
 # Transaction Moment Engine
 
-A small, working version of a **post-purchase offer engine**: the moment right after a shopper clicks "Pay", the system picks **one** extra offer to show (a free trial, parking near the venue, trip insurance), learns from whether the shopper accepts or declines, and explains why it chose it.
+A working, end-to-end version of a **post-purchase offer platform**: the moment after a shopper clicks "Pay", the system picks the one extra offer most likely to be useful (a free trial, parking near the venue, trip cover), learns from whether the shopper accepts, explains its choice, and never gets in the way of checkout.
 
-> Independent learning project. Inspired by the publicly described "Transaction Moment" model of e-commerce offers (popularized by companies such as Rokt). It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional.
+> Independent learning project. Inspired by the publicly described "Transaction Moment" model of e-commerce offers ([Rokt's site](https://www.rokt.com/), [overview](https://en.wikipedia.org/wiki/Rokt)). It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional, and no real payment or personal data is collected.
 
 ![Offer, explanation and learning](docs/img/learned.png)
 
 ## The idea
 
-Right after paying, a shopper's attention and trust are at their peak. The page used to earn nothing. A platform can use it to show one relevant offer, and everyone gains if it is the *right* one:
+Right after paying, a shopper's attention and trust are at their peak. A platform can use that moment to show a relevant offer, and everyone gains if it is the right one:
 
 - **Shopper**: sees one useful thing instead of generic ads.
-- **Retailer**: earns a revenue share, so wants relevance, not spam.
-- **Advertiser**: pays only when the shopper accepts.
+- **Retailer**: earns a revenue share, so wants relevance, not spam, and can cap how much it is allowed to disturb checkout.
+- **Advertiser**: pays only when the shopper accepts, within a daily budget.
 
-Picking the right offer in milliseconds is a learning problem. For every checkout the engine:
+Choosing in milliseconds is a learning problem. For every placement the engine filters what is not allowed, scores the rest with a model, picks by expected revenue (probability x payout x quality), reserves the advertiser's budget, and updates itself from the shopper's answer.
 
-1. filters offers that are not allowed (wrong store type, already bought, shown too often, budget used up),
-2. scores the rest with a model that predicts the chance of acceptance,
-3. shows the offer with the best expected revenue, or nothing if none is relevant enough,
-4. updates itself from the shopper's click, immediately.
+## What is in it
 
-## Try it
+| Area | What you can do |
+|---|---|
+| **Checkout placements** | Offers at four moments: Cart Boost (add-on in the cart), Pay Perk (discount at payment), the confirmation page (with a follow-up offer after an accept) and the order status page. One session shares caps and avoids repeats. |
+| **Explain and learn** | "Why this offer?" lists every candidate, filters and score contributions. "Watch it learn" shows how one answer moved the model. A latency bar shows real per-stage timings. |
+| **Models** | Popularity, logistic regression, gradient boosting, epsilon-greedy and Thompson sampling. Creative and layout variants are chosen per device by a bandit. Privacy mode ("contextual") uses no shopper history. |
+| **Campaign Studio** | Advertisers create offers with a bid and daily budget. Ranking uses bid x probability x quality. Hold-and-settle budgets never overspend. |
+| **Partner Console** | Retailers pick placements, caps and a maximum abandonment rate, see revenue and a money-flow diagram. |
+| **Experiments** | Paired A/B tests on identical shoppers with an always-valid sequential test (mSPRT), a confidence sequence, guardrails and a ship / do not ship verdict. |
+| **Model health** | Score drift (PSI) and live calibration on the Insights page, with alert levels. |
+| **SDK** | `tme.js`, a drop-in script for any plain HTML store ([example](examples/static-store)). It renders nothing if the API is slow or down. |
+| **Reliability** | Tiered fallback (model, logistic, popularity, nothing), circuit breaker, deferred log writes during database faults, rate limits, strict validation, health and Prometheus endpoints. See the [runbook](docs/RUNBOOK.md). |
 
-The website is a fake shop you can actually check out from. Add something to the cart, pay with the pre-filled fake card, and an offer appears. Open **Why this offer?** to see every candidate and what pushed the score. Accept or decline, and **Watch it learn** shows how the shopper's scores and the global model moved. Use **Demo controls** to switch shopper, time of day and device, and replay the same order to see the offer change.
+| Placements and sequencing | Campaign Studio | Experiments |
+|---|---|---|
+| ![Cart Boost](docs/img/cart-boost.png) | ![Studio](docs/img/studio.png) | ![Experiments](docs/img/experiments.png) |
 
-The **Insights** page runs a simulated crowd of shoppers and shows live metrics: acceptance, revenue per checkout, regret, and how fast each policy adapts to a brand-new offer or a change in shopper tastes.
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[React website]
+    S[tme.js on any page]
+  end
+  W & S -->|POST /v1/decide, /v1/feedback| API[FastAPI service]
+  subgraph Service
+    API --> E[Eligibility rules]
+    E --> F[Feature space]
+    F --> T{{Tiered scoring}}
+    T -->|primary| P[Thompson sampling or GBM]
+    T -->|fallback| L[Logistic] --> PO[Popularity] --> N[Show nothing]
+    P & L & PO --> R[EV ranking x quality x guardrail]
+    R --> B[Budget hold]
+    B --> C[Creative bandit]
+  end
+  API --> DB[(SQLite, WAL)]
+  SIM[Simulator and hidden rule] -.->|only for experiments| API
+```
+
+`tme` (the service) never imports `tme_sim` (the simulator that holds the hidden acceptance rule); an import-linter contract enforces it.
+
+## Results, measured
+
+Acceptance is simulated, so these numbers show how well the engine **learns a known hidden world**, not real-world lift. All tables below are the mean over 5 seeds with a 95% interval, regenerated by `make results`. Method and limits: [docs/RESULTS.md](docs/RESULTS.md).
+
+| Question | Measured (revenue per checkout unless stated) |
+|---|---|
+| Learned model vs popularity | logistic +0.24 ± 0.10, gradient boosting +0.27 ± 0.05, Thompson sampling +0.22 ± 0.13 (popularity 1.34) |
+| GBM vs logistic offline | no gain: AUC 0.771 vs 0.773 ([report](reports/gbm_vs_lr.md)) |
+| Creative and layout optimization | +0.20 ± 0.06 over a fixed plain card |
+| Network learning (shared model, cold start) | +0.04 ± 0.04 vs one model per retailer (not significant) |
+| Cost of privacy mode | -0.07 ± 0.06 when everyone is contextual (about 4% of revenue; borderline) |
+| Sequencing three offers on confirmation | 2.28 vs 1.54 per session (more offers, lower accept rate each) |
+| Abandonment guardrail | abandon rate 1.57% to 1.05%; net per session 4.14 to 4.09, so at a 12% margin the guardrail costs a little revenue |
+| Sequential test false positives | 0.014 over 1,000 simulated A/A streams peeking at every step (nominal 0.05) |
+| Decision latency | p95 4.2 ms at 200 requests per second (SLO 50 ms) |
+| Chaos drills | 0 failed checkouts in all 10 drills; fallback tier recorded per decision |
+| 10 minute soak | 51,782 requests, 0 failures, memory flat, p95 5.6 ms to 7.4 ms |
 
 ## Install and run
 
@@ -44,36 +94,47 @@ In a second terminal:
 cd transaction-moment-engine/web && npm install && npm run dev    # website on http://127.0.0.1:5173
 ```
 
-Or with Docker, one command (first start downloads the data and trains the model, a few minutes):
+Or with Docker (first start downloads the data and trains the model, a few minutes; the images run as a non-root user):
 
 ```bash
 docker compose up          # website on http://localhost:8080
 ```
 
-## How it works, in short
+Try the plain-HTML store with the SDK (API must be running):
 
-- **Real shoppers, simulated reactions.** Shopper histories come from the public UCI Online Retail II dataset. Whether a shopper accepts an offer comes from a hidden rule the service never sees, so the engine has to learn it, as it would in real life.
-- **Several ways to choose**: random, popularity, a logistic regression model, epsilon-greedy and Thompson sampling (which keeps learning online and handles brand-new offers).
-- **Measured, not claimed**: policies are compared on identical simulated traffic with confidence intervals; off-policy evaluation and an A/B test harness are included. Best learned policies earn roughly 3x the revenue per checkout of random.
+```bash
+python3 -m http.server 8090 --directory examples/static-store    # http://127.0.0.1:8090
+```
 
-Full numbers, method and an honest list of limitations (acceptance is simulated, so results show learning ability, not real-world lift) are in [docs/RESULTS.md](docs/RESULTS.md).
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make test` | unit, integration, property and fuzz tests |
+| `make gates` | lint, types, import rules, tests, model-quality gate, load test, web checks |
+| `make e2e` | browser tests (desktop and mobile, accessibility, resilience) |
+| `make chaos` | fault injection drills (writes `reports/chaos.json`) |
+| `make soak` | 10 minute stability run (writes `reports/soak.json`) |
+| `make results` | rerun the 5-seed experiments and rebuild the tables in `docs/RESULTS.md` |
 
 ## Project layout
 
 ```
-backend/src/tme        the service: decision engine, policies, FastAPI API
+backend/src/tme        the service: engine, policies, API, measurement
 backend/src/tme_sim    the simulator and its hidden rule (never imported by tme)
 backend/src/tme_data   dataset download, cleaning and mapping
-web/                   React + TypeScript website
-config/                stores, advertisers, offers, policy settings (YAML)
+web/                   React + TypeScript website and tests
+sdk/tme.js             the embeddable script
+examples/static-store  a plain HTML store using the SDK
+config/                stores, advertisers, offers, policy settings (YAML, validated at startup)
 reports/               results from real runs
-docs/                  spec, data card, results
+docs/                  spec, data card, results, runbook, roadmap
 ```
 
-## Checks
+## Sources
 
-`make test` runs the unit and integration tests. `make gates` adds linting, type checks, the model-quality gate and a load test (200 requests per second, p95 under 50 ms). `make e2e` runs the browser tests.
+Industry context is from public material only: the company site and overview linked above. Methods: Thompson sampling for linear payoffs ([Agrawal and Goyal](https://arxiv.org/abs/1209.3352)), always-valid sequential testing ([Johari et al.](https://arxiv.org/abs/1512.04922)), off-policy evaluation checked against the Open Bandit Pipeline ([Saito et al.](https://arxiv.org/abs/2008.07146), data from [ZOZO Research](https://research.zozo.com/data.html)).
 
 ## Data and license
 
-Data: UCI Online Retail II, CC BY 4.0 (Chen, D., 2012). No license file is included yet; the code is shared for learning.
+Shopper histories: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), CC BY 4.0 (Chen, D., 2012). No license file is included yet; the code is shared for learning.
