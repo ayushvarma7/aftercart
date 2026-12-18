@@ -1,0 +1,103 @@
+import type {
+  Curves,
+  DecideRequest,
+  DecideResponse,
+  Device,
+  FeedbackResponse,
+  Journey,
+  OfferStat,
+  Outcome,
+  PolicyRow,
+  Product,
+  SegmentRow,
+  ShopperOut,
+  SimEvent,
+  SimJob,
+  Store,
+  Summary,
+} from './types'
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function http<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  })
+  if (!res.ok) {
+    let detail = res.statusText
+    try {
+      const body = (await res.json()) as { detail?: unknown }
+      if (typeof body.detail === 'string') detail = body.detail
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ApiError(res.status, detail)
+  }
+  return (await res.json()) as T
+}
+
+const post = <T>(path: string, body: unknown) =>
+  http<T>(path, { method: 'POST', body: JSON.stringify(body) })
+
+export const api = {
+  stores: () => http<Store[]>('/v1/stores'),
+  products: (id: string) => http<Product[]>(`/v1/stores/${id}/products`),
+  shoppers: () => http<ShopperOut[]>('/v1/shoppers'),
+  shopper: (id: string) => http<ShopperOut>(`/v1/shoppers/${id}`),
+  createShopper: (name: string, device: Device) =>
+    post<ShopperOut>('/v1/shoppers', { name, device }),
+  journey: (id: string) => http<Journey>(`/v1/shoppers/${id}/journey`),
+  resetData: (id: string) =>
+    http<{ reset: boolean }>(`/v1/shoppers/${id}/data`, { method: 'DELETE' }),
+  decide: (req: DecideRequest) => post<DecideResponse>('/v1/decide', req),
+  feedback: (decision_id: string, outcome: Outcome) =>
+    post<FeedbackResponse>('/v1/feedback', { decision_id, outcome }),
+  offers: () => http<OfferStat[]>('/v1/offers'),
+  policies: () =>
+    http<{ name: string; version: string; learns: boolean; n_updates: number }[]>('/v1/policies'),
+  health: () =>
+    http<{
+      status: string
+      policies: Record<string, string>
+      sim_available: boolean
+      data_source: string
+    }>('/v1/health'),
+  flags: () => http<Record<string, unknown>>('/v1/flags'),
+  putFlags: (f: Record<string, unknown>) =>
+    http<Record<string, unknown>>('/v1/flags', { method: 'PUT', body: JSON.stringify(f) }),
+  summary: (window = 3600) => http<Summary>(`/v1/metrics/summary?window=${window}`),
+  policyTable: () => http<PolicyRow[]>('/v1/metrics/policies'),
+  curves: (bucket = 100) => http<Curves>(`/v1/metrics/curves?bucket=${bucket}`),
+  segments: () => http<Record<string, SegmentRow[]>>('/v1/metrics/segments'),
+  events: () => http<SimEvent[]>('/v1/metrics/events'),
+  coldStart: (offerId: string) =>
+    http<{ offer_id: string; opportunities: number[]; mean_rank: number[]; share_shown: number[] }>(
+      `/v1/metrics/cold-start/${offerId}`,
+    ),
+  report: <T>(name: string) => http<T>(`/v1/reports/${name}`),
+  simStatus: () =>
+    http<{
+      available: boolean
+      rule_version?: string
+      running_jobs?: number
+      new_offers?: string[]
+    }>('/v1/sim/status'),
+  simCrowd: (n: number, policy: string) => post<SimJob>('/v1/sim/crowd', { n, policy }),
+  simJob: (id: string) => http<SimJob>(`/v1/sim/jobs/${id}`),
+  simDrift: (rule_version: string) =>
+    post<{ rule_version: string }>('/v1/sim/drift', { rule_version }),
+  simColdStart: (title: string, payout: number, template = 'stream_30') =>
+    post<{ offer_id: string; title: string }>('/v1/sim/cold-start', {
+      template_offer_id: template,
+      title,
+      payout,
+    }),
+  simReset: () => post<{ reset: boolean }>('/v1/sim/reset', {}),
+}

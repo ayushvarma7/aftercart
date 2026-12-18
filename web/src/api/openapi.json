@@ -1,1925 +1,1812 @@
 {
- "components": {
-  "schemas": {
-   "CandidateOut": {
-    "properties": {
-     "eligible": {
-      "title": "Eligible",
-      "type": "boolean"
-     },
-     "ev": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Ev"
-     },
-     "filter_code": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Filter Code"
-     },
-     "filter_reason": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Filter Reason"
-     },
-     "layer_delta": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Layer Delta"
-     },
-     "offer_id": {
-      "title": "Offer Id",
-      "type": "string"
-     },
-     "p": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "P"
-     },
-     "passes_floor": {
-      "anyOf": [
-       {
-        "type": "boolean"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Passes Floor"
-     },
-     "payout": {
-      "title": "Payout",
-      "type": "number"
-     },
-     "rank": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Rank"
-     },
-     "std": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Std"
-     },
-     "title": {
-      "title": "Title",
-      "type": "string"
-     }
-    },
-    "required": [
-     "offer_id",
-     "title",
-     "payout",
-     "eligible"
-    ],
-    "title": "CandidateOut",
-    "type": "object"
-   },
-   "ClientTime": {
-    "properties": {
-     "local_hour": {
-      "maximum": 23.0,
-      "minimum": 0.0,
-      "title": "Local Hour",
-      "type": "integer"
-     },
-     "time_travel": {
-      "default": false,
-      "title": "Time Travel",
-      "type": "boolean"
-     },
-     "weekday": {
-      "maximum": 6.0,
-      "minimum": 0.0,
-      "title": "Weekday",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "local_hour",
-     "weekday"
-    ],
-    "title": "ClientTime",
-    "type": "object"
-   },
-   "ColdStartRequest": {
-    "properties": {
-     "category": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Category"
-     },
-     "payout": {
-      "default": 14.0,
-      "exclusiveMinimum": 0.0,
-      "title": "Payout",
-      "type": "number"
-     },
-     "template_offer_id": {
-      "default": "stream_30",
-      "title": "Template Offer Id",
-      "type": "string"
-     },
-     "title": {
-      "default": "Cinema Pass, first month free",
-      "title": "Title",
-      "type": "string"
-     }
-    },
-    "title": "ColdStartRequest",
-    "type": "object"
-   },
-   "Contribution": {
-    "properties": {
-     "feature": {
-      "title": "Feature",
-      "type": "string"
-     },
-     "value": {
-      "title": "Value",
-      "type": "number"
-     }
-    },
-    "required": [
-     "feature",
-     "value"
-    ],
-    "title": "Contribution",
-    "type": "object"
-   },
-   "CrowdRequest": {
-    "properties": {
-     "n": {
-      "default": 200,
-      "maximum": 20000.0,
-      "minimum": 1.0,
-      "title": "N",
-      "type": "integer"
-     },
-     "policy": {
-      "default": "lin_ts",
-      "title": "Policy",
-      "type": "string"
-     },
-     "rule_version": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Rule Version"
-     }
-    },
-    "title": "CrowdRequest",
-    "type": "object"
-   },
-   "DecideRequest": {
-    "examples": [
-     {
-      "client_time": {
-       "local_hour": 20,
-       "time_travel": false,
-       "weekday": 4
-      },
-      "device": "mobile",
-      "items": [
-       {
-        "category": "concert",
-        "price": 89.0,
-        "product_id": "sp_104",
-        "qty": 2
-       }
-      ],
-      "policy": "lin_ts",
-      "retailer_id": "stagepass",
-      "shopper_id": "shp_demo_maya"
-     }
-    ],
-    "properties": {
-     "client_time": {
-      "$ref": "#/components/schemas/ClientTime"
-     },
-     "device": {
-      "default": "desktop",
-      "enum": [
-       "mobile",
-       "desktop",
-       "tablet"
-      ],
-      "title": "Device",
-      "type": "string"
-     },
-     "items": {
-      "items": {
-       "$ref": "#/components/schemas/Item"
-      },
-      "minItems": 1,
-      "title": "Items",
-      "type": "array"
-     },
-     "policy": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Policy"
-     },
-     "retailer_id": {
-      "title": "Retailer Id",
-      "type": "string"
-     },
-     "shopper_id": {
-      "title": "Shopper Id",
-      "type": "string"
-     }
-    },
-    "required": [
-     "shopper_id",
-     "retailer_id",
-     "items",
-     "client_time"
-    ],
-    "title": "DecideRequest",
-    "type": "object"
-   },
-   "DecideResponse": {
-    "properties": {
-     "decision_id": {
-      "title": "Decision Id",
-      "type": "string"
-     },
-     "expected_value": {
-      "title": "Expected Value",
-      "type": "number"
-     },
-     "explanation": {
-      "$ref": "#/components/schemas/Explanation"
-     },
-     "explore": {
-      "title": "Explore",
-      "type": "boolean"
-     },
-     "fallback_used": {
-      "title": "Fallback Used",
-      "type": "boolean"
-     },
-     "latency_ms": {
-      "title": "Latency Ms",
-      "type": "number"
-     },
-     "offer": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/OfferCard"
-       },
-       {
-        "type": "null"
-       }
-      ]
-     },
-     "order_id": {
-      "title": "Order Id",
-      "type": "string"
-     },
-     "p_accept": {
-      "title": "P Accept",
-      "type": "number"
-     },
-     "p_std": {
-      "title": "P Std",
-      "type": "number"
-     },
-     "policy": {
-      "title": "Policy",
-      "type": "string"
-     },
-     "policy_version": {
-      "title": "Policy Version",
-      "type": "string"
-     },
-     "propensity": {
-      "title": "Propensity",
-      "type": "number"
-     }
-    },
-    "required": [
-     "decision_id",
-     "order_id",
-     "offer",
-     "p_accept",
-     "p_std",
-     "expected_value",
-     "propensity",
-     "explore",
-     "fallback_used",
-     "policy",
-     "policy_version",
-     "latency_ms",
-     "explanation"
-    ],
-    "title": "DecideResponse",
-    "type": "object"
-   },
-   "DriftRequest": {
-    "properties": {
-     "rule_version": {
-      "default": "rule_v2",
-      "title": "Rule Version",
-      "type": "string"
-     }
-    },
-    "title": "DriftRequest",
-    "type": "object"
-   },
-   "Explanation": {
-    "properties": {
-     "candidates": {
-      "items": {
-       "$ref": "#/components/schemas/CandidateOut"
-      },
-      "title": "Candidates",
-      "type": "array"
-     },
-     "contributions": {
-      "items": {
-       "$ref": "#/components/schemas/Contribution"
-      },
-      "title": "Contributions",
-      "type": "array"
-     },
-     "mode": {
-      "title": "Mode",
-      "type": "string"
-     },
-     "relevance_floor": {
-      "title": "Relevance Floor",
-      "type": "number"
-     },
-     "signals_used": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Signals Used",
-      "type": "array"
-     }
-    },
-    "required": [
-     "candidates",
-     "contributions",
-     "signals_used",
-     "relevance_floor",
-     "mode"
-    ],
-    "title": "Explanation",
-    "type": "object"
-   },
-   "FeedbackRequest": {
-    "properties": {
-     "decision_id": {
-      "title": "Decision Id",
-      "type": "string"
-     },
-     "outcome": {
-      "enum": [
-       "accept",
-       "ignore",
-       "dismiss"
-      ],
-      "title": "Outcome",
-      "type": "string"
-     }
-    },
-    "required": [
-     "decision_id",
-     "outcome"
-    ],
-    "title": "FeedbackRequest",
-    "type": "object"
-   },
-   "FeedbackResponse": {
-    "properties": {
-     "diff": {
-      "anyOf": [
-       {
-        "additionalProperties": true,
+  "components": {
+    "schemas": {
+      "CandidateOut": {
+        "properties": {
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "ev": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ev"
+          },
+          "filter_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Code"
+          },
+          "filter_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Reason"
+          },
+          "layer_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer Delta"
+          },
+          "offer_id": {
+            "title": "Offer Id",
+            "type": "string"
+          },
+          "p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P"
+          },
+          "passes_floor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passes Floor"
+          },
+          "payout": {
+            "title": "Payout",
+            "type": "number"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "std": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Std"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": ["offer_id", "title", "payout", "eligible"],
+        "title": "CandidateOut",
         "type": "object"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Diff"
-     },
-     "duplicate": {
-      "default": false,
-      "title": "Duplicate",
-      "type": "boolean"
-     },
-     "recorded": {
-      "title": "Recorded",
-      "type": "boolean"
-     },
-     "second_offer_decision_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Second Offer Decision Id"
-     }
-    },
-    "required": [
-     "recorded"
-    ],
-    "title": "FeedbackResponse",
-    "type": "object"
-   },
-   "FlagsUpdate": {
-    "properties": {
-     "explainer_detail": {
-      "anyOf": [
-       {
-        "enum": [
-         "full",
-         "summary"
+      },
+      "ClientTime": {
+        "properties": {
+          "local_hour": {
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Local Hour",
+            "type": "integer"
+          },
+          "time_travel": {
+            "default": false,
+            "title": "Time Travel",
+            "type": "boolean"
+          },
+          "weekday": {
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": ["local_hour", "weekday"],
+        "title": "ClientTime",
+        "type": "object"
+      },
+      "ColdStartRequest": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "payout": {
+            "default": 14.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Payout",
+            "type": "number"
+          },
+          "template_offer_id": {
+            "default": "stream_30",
+            "title": "Template Offer Id",
+            "type": "string"
+          },
+          "title": {
+            "default": "Cinema Pass, first month free",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "ColdStartRequest",
+        "type": "object"
+      },
+      "Contribution": {
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": ["feature", "value"],
+        "title": "Contribution",
+        "type": "object"
+      },
+      "CrowdRequest": {
+        "properties": {
+          "n": {
+            "default": 200,
+            "maximum": 20000.0,
+            "minimum": 1.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "policy": {
+            "default": "lin_ts",
+            "title": "Policy",
+            "type": "string"
+          },
+          "rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Version"
+          }
+        },
+        "title": "CrowdRequest",
+        "type": "object"
+      },
+      "DecideRequest": {
+        "examples": [
+          {
+            "client_time": {
+              "local_hour": 20,
+              "time_travel": false,
+              "weekday": 4
+            },
+            "device": "mobile",
+            "items": [
+              {
+                "category": "concert",
+                "price": 89.0,
+                "product_id": "sp_104",
+                "qty": 2
+              }
+            ],
+            "policy": "lin_ts",
+            "retailer_id": "stagepass",
+            "shopper_id": "shp_demo_maya"
+          }
         ],
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Explainer Detail"
-     },
-     "offer_sequence": {
-      "anyOf": [
-       {
-        "type": "boolean"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Offer Sequence"
-     },
-     "per_shopper_layer": {
-      "anyOf": [
-       {
-        "type": "boolean"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Per Shopper Layer"
-     }
-    },
-    "title": "FlagsUpdate",
-    "type": "object"
-   },
-   "HTTPValidationError": {
-    "properties": {
-     "detail": {
-      "items": {
-       "$ref": "#/components/schemas/ValidationError"
-      },
-      "title": "Detail",
-      "type": "array"
-     }
-    },
-    "title": "HTTPValidationError",
-    "type": "object"
-   },
-   "Item": {
-    "properties": {
-     "category": {
-      "title": "Category",
-      "type": "string"
-     },
-     "price": {
-      "exclusiveMinimum": 0.0,
-      "title": "Price",
-      "type": "number"
-     },
-     "product_id": {
-      "title": "Product Id",
-      "type": "string"
-     },
-     "qty": {
-      "default": 1,
-      "maximum": 99.0,
-      "minimum": 1.0,
-      "title": "Qty",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "product_id",
-     "category",
-     "price"
-    ],
-    "title": "Item",
-    "type": "object"
-   },
-   "OfferCard": {
-    "properties": {
-     "advertiser": {
-      "title": "Advertiser",
-      "type": "string"
-     },
-     "body": {
-      "title": "Body",
-      "type": "string"
-     },
-     "category": {
-      "title": "Category",
-      "type": "string"
-     },
-     "cta": {
-      "title": "Cta",
-      "type": "string"
-     },
-     "icon": {
-      "title": "Icon",
-      "type": "string"
-     },
-     "offer_id": {
-      "title": "Offer Id",
-      "type": "string"
-     },
-     "payout": {
-      "title": "Payout",
-      "type": "number"
-     },
-     "premium": {
-      "title": "Premium",
-      "type": "boolean"
-     },
-     "retailer_share": {
-      "title": "Retailer Share",
-      "type": "number"
-     },
-     "title": {
-      "title": "Title",
-      "type": "string"
-     }
-    },
-    "required": [
-     "offer_id",
-     "title",
-     "body",
-     "cta",
-     "advertiser",
-     "icon",
-     "payout",
-     "retailer_share",
-     "category",
-     "premium"
-    ],
-    "title": "OfferCard",
-    "type": "object"
-   },
-   "ShopperCreate": {
-    "properties": {
-     "device": {
-      "default": "desktop",
-      "enum": [
-       "mobile",
-       "desktop",
-       "tablet"
-      ],
-      "title": "Device",
-      "type": "string"
-     },
-     "name": {
-      "default": "Guest",
-      "maxLength": 40,
-      "title": "Name",
-      "type": "string"
-     }
-    },
-    "title": "ShopperCreate",
-    "type": "object"
-   },
-   "ShopperOut": {
-    "properties": {
-     "affinity": {
-      "additionalProperties": {
-       "type": "number"
-      },
-      "title": "Affinity",
-      "type": "object"
-     },
-     "device_pref": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Device Pref"
-     },
-     "is_persona": {
-      "title": "Is Persona",
-      "type": "boolean"
-     },
-     "n_orders": {
-      "title": "N Orders",
-      "type": "integer"
-     },
-     "name": {
-      "title": "Name",
-      "type": "string"
-     },
-     "persona": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Persona"
-     },
-     "segment": {
-      "title": "Segment",
-      "type": "string"
-     },
-     "shopper_id": {
-      "title": "Shopper Id",
-      "type": "string"
-     },
-     "signals": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Signals",
-      "type": "array"
-     }
-    },
-    "required": [
-     "shopper_id",
-     "name",
-     "persona",
-     "segment",
-     "n_orders",
-     "device_pref",
-     "is_persona",
-     "signals",
-     "affinity"
-    ],
-    "title": "ShopperOut",
-    "type": "object"
-   },
-   "SimJob": {
-    "properties": {
-     "done": {
-      "default": 0,
-      "title": "Done",
-      "type": "integer"
-     },
-     "job_id": {
-      "title": "Job Id",
-      "type": "string"
-     },
-     "message": {
-      "default": "",
-      "title": "Message",
-      "type": "string"
-     },
-     "policy": {
-      "default": "",
-      "title": "Policy",
-      "type": "string"
-     },
-     "status": {
-      "enum": [
-       "running",
-       "done",
-       "error"
-      ],
-      "title": "Status",
-      "type": "string"
-     },
-     "total": {
-      "default": 0,
-      "title": "Total",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "job_id",
-     "status"
-    ],
-    "title": "SimJob",
-    "type": "object"
-   },
-   "ValidationError": {
-    "properties": {
-     "ctx": {
-      "title": "Context",
-      "type": "object"
-     },
-     "input": {
-      "title": "Input"
-     },
-     "loc": {
-      "items": {
-       "anyOf": [
-        {
-         "type": "string"
+        "properties": {
+          "client_time": {
+            "$ref": "#/components/schemas/ClientTime"
+          },
+          "device": {
+            "default": "desktop",
+            "enum": ["mobile", "desktop", "tablet"],
+            "title": "Device",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "retailer_id": {
+            "title": "Retailer Id",
+            "type": "string"
+          },
+          "shopper_id": {
+            "title": "Shopper Id",
+            "type": "string"
+          }
         },
-        {
-         "type": "integer"
-        }
-       ]
+        "required": ["shopper_id", "retailer_id", "items", "client_time"],
+        "title": "DecideRequest",
+        "type": "object"
       },
-      "title": "Location",
-      "type": "array"
-     },
-     "msg": {
-      "title": "Message",
-      "type": "string"
-     },
-     "type": {
-      "title": "Error Type",
-      "type": "string"
-     }
+      "DecideResponse": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "expected_value": {
+            "title": "Expected Value",
+            "type": "number"
+          },
+          "explanation": {
+            "$ref": "#/components/schemas/Explanation"
+          },
+          "explore": {
+            "title": "Explore",
+            "type": "boolean"
+          },
+          "fallback_used": {
+            "title": "Fallback Used",
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfferCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "p_accept": {
+            "title": "P Accept",
+            "type": "number"
+          },
+          "p_std": {
+            "title": "P Std",
+            "type": "number"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "propensity": {
+            "title": "Propensity",
+            "type": "number"
+          }
+        },
+        "required": [
+          "decision_id",
+          "order_id",
+          "offer",
+          "p_accept",
+          "p_std",
+          "expected_value",
+          "propensity",
+          "explore",
+          "fallback_used",
+          "policy",
+          "policy_version",
+          "latency_ms",
+          "explanation"
+        ],
+        "title": "DecideResponse",
+        "type": "object"
+      },
+      "DriftRequest": {
+        "properties": {
+          "rule_version": {
+            "default": "rule_v2",
+            "title": "Rule Version",
+            "type": "string"
+          }
+        },
+        "title": "DriftRequest",
+        "type": "object"
+      },
+      "Explanation": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/Contribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "relevance_floor": {
+            "title": "Relevance Floor",
+            "type": "number"
+          },
+          "signals_used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signals Used",
+            "type": "array"
+          }
+        },
+        "required": ["candidates", "contributions", "signals_used", "relevance_floor", "mode"],
+        "title": "Explanation",
+        "type": "object"
+      },
+      "FeedbackRequest": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": ["accept", "ignore", "dismiss"],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": ["decision_id", "outcome"],
+        "title": "FeedbackRequest",
+        "type": "object"
+      },
+      "FeedbackResponse": {
+        "properties": {
+          "diff": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff"
+          },
+          "duplicate": {
+            "default": false,
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "boolean"
+          },
+          "second_offer_decision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second Offer Decision Id"
+          }
+        },
+        "required": ["recorded"],
+        "title": "FeedbackResponse",
+        "type": "object"
+      },
+      "FlagsUpdate": {
+        "properties": {
+          "explainer_detail": {
+            "anyOf": [
+              {
+                "enum": ["full", "summary"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explainer Detail"
+          },
+          "offer_sequence": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offer Sequence"
+          },
+          "per_shopper_layer": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Shopper Layer"
+          }
+        },
+        "title": "FlagsUpdate",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Item": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "price": {
+            "exclusiveMinimum": 0.0,
+            "title": "Price",
+            "type": "number"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "qty": {
+            "default": 1,
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": ["product_id", "category", "price"],
+        "title": "Item",
+        "type": "object"
+      },
+      "OfferCard": {
+        "properties": {
+          "advertiser": {
+            "title": "Advertiser",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "cta": {
+            "title": "Cta",
+            "type": "string"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "offer_id": {
+            "title": "Offer Id",
+            "type": "string"
+          },
+          "payout": {
+            "title": "Payout",
+            "type": "number"
+          },
+          "premium": {
+            "title": "Premium",
+            "type": "boolean"
+          },
+          "retailer_share": {
+            "title": "Retailer Share",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offer_id",
+          "title",
+          "body",
+          "cta",
+          "advertiser",
+          "icon",
+          "payout",
+          "retailer_share",
+          "category",
+          "premium"
+        ],
+        "title": "OfferCard",
+        "type": "object"
+      },
+      "ShopperCreate": {
+        "properties": {
+          "device": {
+            "default": "desktop",
+            "enum": ["mobile", "desktop", "tablet"],
+            "title": "Device",
+            "type": "string"
+          },
+          "name": {
+            "default": "Guest",
+            "maxLength": 40,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "ShopperCreate",
+        "type": "object"
+      },
+      "ShopperOut": {
+        "properties": {
+          "affinity": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Affinity",
+            "type": "object"
+          },
+          "device_pref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Pref"
+          },
+          "is_persona": {
+            "title": "Is Persona",
+            "type": "boolean"
+          },
+          "n_orders": {
+            "title": "N Orders",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persona"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "shopper_id": {
+            "title": "Shopper Id",
+            "type": "string"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shopper_id",
+          "name",
+          "persona",
+          "segment",
+          "n_orders",
+          "device_pref",
+          "is_persona",
+          "signals",
+          "affinity"
+        ],
+        "title": "ShopperOut",
+        "type": "object"
+      },
+      "SimJob": {
+        "properties": {
+          "done": {
+            "default": 0,
+            "title": "Done",
+            "type": "integer"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "policy": {
+            "default": "",
+            "title": "Policy",
+            "type": "string"
+          },
+          "status": {
+            "enum": ["running", "done", "error"],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": ["job_id", "status"],
+        "title": "SimJob",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Fictional real-time post-purchase offer decisioning. Not affiliated with any company.",
+    "title": "Transaction Moment Engine",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/decide": {
+      "post": {
+        "operationId": "decide_v1_decide_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": ["decide"]
+      }
     },
-    "required": [
-     "loc",
-     "msg",
-     "type"
-    ],
-    "title": "ValidationError",
-    "type": "object"
-   }
+    "/v1/feedback": {
+      "post": {
+        "operationId": "feedback_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Feedback",
+        "tags": ["decide"]
+      }
+    },
+    "/v1/flags": {
+      "get": {
+        "operationId": "get_flags_v1_flags_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Flags V1 Flags Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Flags",
+        "tags": ["decide"]
+      },
+      "put": {
+        "operationId": "put_flags_v1_flags_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Flags V1 Flags Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Flags",
+        "tags": ["decide"]
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "health_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health V1 Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/metrics/cold-start/{offer_id}": {
+      "get": {
+        "operationId": "cold_start_v1_metrics_cold_start__offer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cold Start V1 Metrics Cold Start  Offer Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cold Start",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/curves": {
+      "get": {
+        "operationId": "curves_v1_metrics_curves_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bucket",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Bucket",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "crowd",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Curves V1 Metrics Curves Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Curves",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/events": {
+      "get": {
+        "operationId": "events_v1_metrics_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Events V1 Metrics Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Events",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/policies": {
+      "get": {
+        "operationId": "policies_v1_metrics_policies_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "crowd",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Policies V1 Metrics Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Policies",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/segments": {
+      "get": {
+        "operationId": "segments_v1_metrics_segments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "crowd",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Segments V1 Metrics Segments Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Segments",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/stream": {
+      "get": {
+        "operationId": "stream_v1_metrics_stream_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 600,
+              "title": "Window",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/metrics/summary": {
+      "get": {
+        "operationId": "summary_v1_metrics_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 3600,
+              "title": "Window",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Summary V1 Metrics Summary Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Summary",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/offers": {
+      "get": {
+        "operationId": "offers_v1_offers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Offers V1 Offers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Offers",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/policies": {
+      "get": {
+        "operationId": "policies_v1_policies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Policies V1 Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Policies",
+        "tags": ["decide"]
+      }
+    },
+    "/v1/reports/{name}": {
+      "get": {
+        "description": "Offline experiment results written by scripts/ (reports/*.json).",
+        "operationId": "report_v1_reports__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Report V1 Reports  Name  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report",
+        "tags": ["metrics"]
+      }
+    },
+    "/v1/shoppers": {
+      "get": {
+        "operationId": "list_shoppers_v1_shoppers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShopperOut"
+                  },
+                  "title": "Response List Shoppers V1 Shoppers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Shoppers",
+        "tags": ["catalog"]
+      },
+      "post": {
+        "operationId": "create_shopper_v1_shoppers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopperCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Shopper",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/shoppers/{shopper_id}": {
+      "get": {
+        "operationId": "get_shopper_v1_shoppers__shopper_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopper_id",
+            "required": true,
+            "schema": {
+              "title": "Shopper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Shopper",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/shoppers/{shopper_id}/data": {
+      "delete": {
+        "operationId": "reset_data_v1_shoppers__shopper_id__data_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopper_id",
+            "required": true,
+            "schema": {
+              "title": "Shopper Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "wipe",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Wipe",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reset Data V1 Shoppers  Shopper Id  Data Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset Data",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/shoppers/{shopper_id}/journey": {
+      "get": {
+        "operationId": "journey_v1_shoppers__shopper_id__journey_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shopper_id",
+            "required": true,
+            "schema": {
+              "title": "Shopper Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Journey V1 Shoppers  Shopper Id  Journey Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Journey",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/sim/cold-start": {
+      "post": {
+        "operationId": "cold_start_v1_sim_cold_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ColdStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Cold Start V1 Sim Cold Start Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cold Start",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/sim/crowd": {
+      "post": {
+        "operationId": "crowd_v1_sim_crowd_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrowdRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Crowd",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/sim/drift": {
+      "post": {
+        "operationId": "drift_v1_sim_drift_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Drift V1 Sim Drift Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Drift",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/sim/jobs/{job_id}": {
+      "get": {
+        "operationId": "job_v1_sim_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimJob"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Job",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/sim/reset": {
+      "post": {
+        "operationId": "reset_v1_sim_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reset V1 Sim Reset Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/sim/status": {
+      "get": {
+        "operationId": "status_v1_sim_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Status V1 Sim Status Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": ["simulation"]
+      }
+    },
+    "/v1/stores": {
+      "get": {
+        "operationId": "stores_v1_stores_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Stores V1 Stores Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stores",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/stores/{store_id}/products": {
+      "get": {
+        "operationId": "products_v1_stores__store_id__products_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "title": "Store Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Products V1 Stores  Store Id  Products Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Products",
+        "tags": ["catalog"]
+      }
+    }
   }
- },
- "info": {
-  "description": "Fictional real-time post-purchase offer decisioning. Not affiliated with any company.",
-  "title": "Transaction Moment Engine",
-  "version": "0.1.0"
- },
- "openapi": "3.1.0",
- "paths": {
-  "/v1/decide": {
-   "post": {
-    "operationId": "decide_v1_decide_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DecideRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/DecideResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Decide",
-    "tags": [
-     "decide"
-    ]
-   }
-  },
-  "/v1/feedback": {
-   "post": {
-    "operationId": "feedback_v1_feedback_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/FeedbackRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/FeedbackResponse"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Feedback",
-    "tags": [
-     "decide"
-    ]
-   }
-  },
-  "/v1/flags": {
-   "get": {
-    "operationId": "get_flags_v1_flags_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Flags V1 Flags Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Get Flags",
-    "tags": [
-     "decide"
-    ]
-   },
-   "put": {
-    "operationId": "put_flags_v1_flags_put",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/FlagsUpdate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Put Flags V1 Flags Put",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Put Flags",
-    "tags": [
-     "decide"
-    ]
-   }
-  },
-  "/v1/health": {
-   "get": {
-    "operationId": "health_v1_health_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Health V1 Health Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Health",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/metrics/cold-start/{offer_id}": {
-   "get": {
-    "operationId": "cold_start_v1_metrics_cold_start__offer_id__get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "offer_id",
-      "required": true,
-      "schema": {
-       "title": "Offer Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Cold Start V1 Metrics Cold Start  Offer Id  Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Cold Start",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/curves": {
-   "get": {
-    "operationId": "curves_v1_metrics_curves_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "bucket",
-      "required": false,
-      "schema": {
-       "default": 100,
-       "title": "Bucket",
-       "type": "integer"
-      }
-     },
-     {
-      "in": "query",
-      "name": "source",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "default": "crowd",
-       "title": "Source"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Curves V1 Metrics Curves Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Curves",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/events": {
-   "get": {
-    "operationId": "events_v1_metrics_events_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Events V1 Metrics Events Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Events",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/policies": {
-   "get": {
-    "operationId": "policies_v1_metrics_policies_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "source",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "default": "crowd",
-       "title": "Source"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Policies V1 Metrics Policies Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Policies",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/segments": {
-   "get": {
-    "operationId": "segments_v1_metrics_segments_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "source",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "default": "crowd",
-       "title": "Source"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Segments V1 Metrics Segments Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Segments",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/stream": {
-   "get": {
-    "operationId": "stream_v1_metrics_stream_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "window",
-      "required": false,
-      "schema": {
-       "default": 600,
-       "title": "Window",
-       "type": "integer"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Stream",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/metrics/summary": {
-   "get": {
-    "operationId": "summary_v1_metrics_summary_get",
-    "parameters": [
-     {
-      "in": "query",
-      "name": "window",
-      "required": false,
-      "schema": {
-       "default": 3600,
-       "title": "Window",
-       "type": "integer"
-      }
-     },
-     {
-      "in": "query",
-      "name": "source",
-      "required": false,
-      "schema": {
-       "anyOf": [
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ],
-       "title": "Source"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Summary V1 Metrics Summary Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Summary",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/offers": {
-   "get": {
-    "operationId": "offers_v1_offers_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Offers V1 Offers Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Offers",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/policies": {
-   "get": {
-    "operationId": "policies_v1_policies_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Policies V1 Policies Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Policies",
-    "tags": [
-     "decide"
-    ]
-   }
-  },
-  "/v1/reports/{name}": {
-   "get": {
-    "description": "Offline experiment results written by scripts/ (reports/*.json).",
-    "operationId": "report_v1_reports__name__get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "name",
-      "required": true,
-      "schema": {
-       "title": "Name",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "title": "Response Report V1 Reports  Name  Get"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Report",
-    "tags": [
-     "metrics"
-    ]
-   }
-  },
-  "/v1/shoppers": {
-   "get": {
-    "operationId": "list_shoppers_v1_shoppers_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/ShopperOut"
-         },
-         "title": "Response List Shoppers V1 Shoppers Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "List Shoppers",
-    "tags": [
-     "catalog"
-    ]
-   },
-   "post": {
-    "operationId": "create_shopper_v1_shoppers_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ShopperCreate"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ShopperOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Create Shopper",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/shoppers/{shopper_id}": {
-   "get": {
-    "operationId": "get_shopper_v1_shoppers__shopper_id__get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shopper_id",
-      "required": true,
-      "schema": {
-       "title": "Shopper Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ShopperOut"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Get Shopper",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/shoppers/{shopper_id}/data": {
-   "delete": {
-    "operationId": "reset_data_v1_shoppers__shopper_id__data_delete",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shopper_id",
-      "required": true,
-      "schema": {
-       "title": "Shopper Id",
-       "type": "string"
-      }
-     },
-     {
-      "in": "query",
-      "name": "wipe",
-      "required": false,
-      "schema": {
-       "default": false,
-       "title": "Wipe",
-       "type": "boolean"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Reset Data V1 Shoppers  Shopper Id  Data Delete",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Reset Data",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/shoppers/{shopper_id}/journey": {
-   "get": {
-    "operationId": "journey_v1_shoppers__shopper_id__journey_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "shopper_id",
-      "required": true,
-      "schema": {
-       "title": "Shopper Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Journey V1 Shoppers  Shopper Id  Journey Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Journey",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/sim/cold-start": {
-   "post": {
-    "operationId": "cold_start_v1_sim_cold_start_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ColdStartRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Cold Start V1 Sim Cold Start Post",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Cold Start",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/sim/crowd": {
-   "post": {
-    "operationId": "crowd_v1_sim_crowd_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/CrowdRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/SimJob"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Crowd",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/sim/drift": {
-   "post": {
-    "operationId": "drift_v1_sim_drift_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/DriftRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Drift V1 Sim Drift Post",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Drift",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/sim/jobs/{job_id}": {
-   "get": {
-    "operationId": "job_v1_sim_jobs__job_id__get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "job_id",
-      "required": true,
-      "schema": {
-       "title": "Job Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/SimJob"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Job",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/sim/reset": {
-   "post": {
-    "operationId": "reset_v1_sim_reset_post",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Reset V1 Sim Reset Post",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Reset",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/sim/status": {
-   "get": {
-    "operationId": "status_v1_sim_status_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": true,
-         "title": "Response Status V1 Sim Status Get",
-         "type": "object"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Status",
-    "tags": [
-     "simulation"
-    ]
-   }
-  },
-  "/v1/stores": {
-   "get": {
-    "operationId": "stores_v1_stores_get",
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Stores V1 Stores Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     }
-    },
-    "summary": "Stores",
-    "tags": [
-     "catalog"
-    ]
-   }
-  },
-  "/v1/stores/{store_id}/products": {
-   "get": {
-    "operationId": "products_v1_stores__store_id__products_get",
-    "parameters": [
-     {
-      "in": "path",
-      "name": "store_id",
-      "required": true,
-      "schema": {
-       "title": "Store Id",
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "additionalProperties": true,
-          "type": "object"
-         },
-         "title": "Response Products V1 Stores  Store Id  Products Get",
-         "type": "array"
-        }
-       }
-      },
-      "description": "Successful Response"
-     },
-     "422": {
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      },
-      "description": "Validation Error"
-     }
-    },
-    "summary": "Products",
-    "tags": [
-     "catalog"
-    ]
-   }
-  }
- }
 }

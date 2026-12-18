@@ -1,0 +1,39 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { Checkout } from './pages/Checkout'
+import { Confirmation } from './pages/Confirmation'
+import { Home } from './pages/Home'
+import { Insights } from './pages/Insights'
+import { Journey } from './pages/Journey'
+import { Store } from './pages/Store'
+import { SessionProvider } from './stores/session'
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 2000, refetchOnWindowFocus: false, retry: 1 } },
+})
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="s/:storeId" element={<Store />} />
+              <Route path="s/:storeId/checkout" element={<Checkout />} />
+              <Route path="s/:storeId/confirmation/:orderId" element={<Confirmation />} />
+              <Route path="journey" element={<Journey />} />
+              <Route path="insights" element={<Insights />} />
+              <Route
+                path="*"
+                element={<div className="p-16 text-center text-slate-500">Page not found.</div>}
+              />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
+    </QueryClientProvider>
+  )
+}
