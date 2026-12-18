@@ -1,0 +1,176 @@
+"""HIDDEN ground-truth acceptance model for SIMULATED shoppers only.
+
+The service package ``tme`` must never import this module (enforced by import-linter and
+``tests/test_import_boundary.py``). Real website clicks are real feedback and never touch it.
+
+logit = base(category) + sum(interactions) + shopper effect + shopper x category taste
+        - 0.5 * exposures_7d(offer) - 4 * already_converted + related-offer lift + noise
+
+``rule_v2`` models drift: parking demand collapses, a delivery free-week becomes hot in the
+evening, and the premium effect is halved.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from tme.config import Offer
+
+RULE_VERSIONS = ("rule_v1", "rule_v2")
+
+BASE_LOGIT = {
+    "parking": -3.4,
+    "rideshare": -3.2,
+    "food_delivery": -3.3,
+    "streaming": -3.4,
+    "insurance": -3.6,
+    "warranty": -3.5,
+    "fitness": -3.7,
+    "charity": -2.3,
+    "connectivity": -3.6,
+    "care": -3.6,
+}
+VERTICAL_MEDIAN = {
+    "ticketing": 95.0,
+    "apparel": 75.0,
+    "travel": 420.0,
+    "electronics": 260.0,
+    "food": 68.0,
+}
+
+
+@dataclass(frozen=True)
+class Situation:
+    """Everything the hidden rule may look at. Built by the simulator, not the service."""
+
+    shopper_id: str
+    vertical: str
+    local_hour: int
+    weekday: int
+    device: str
+    segment: str
+    persona: str | None
+    basket_value: float
+    exposures_7d: int = 0  # of the candidate offer
+    already_converted: bool = False  # candidate offer accepted before
+    sibling_converted: bool = False  # accepted an offer sharing a tag
+
+
+def _hash_normal(key: str) -> float:
+    h = hashlib.sha256(key.encode()).digest()
+    u = (int.from_bytes(h[:8], "big") + 0.5) / 2**64
+    # inverse normal via numpy-free rational approximation (Acklam-lite through erfinv series)
+    from statistics import NormalDist
+
+    return NormalDist().inv_cdf(min(max(u, 1e-9), 1 - 1e-9))
+
+
+class HiddenRule:
+    def __init__(self, version: str = "rule_v1", noise_sd: float = 0.3) -> None:
+        if version not in RULE_VERSIONS:
+            raise ValueError(f"unknown rule version {version}")
+        self.version = version
+        self.noise_sd = noise_sd
+        self._effects: dict[str, float] = {}
+
+    def set_version(self, version: str) -> None:
+        if version not in RULE_VERSIONS:
+            raise ValueError(f"unknown rule version {version}")
+        self.version = version
+
+    def _effect(self, key: str, sd: float) -> float:
+        v = self._effects.get(key)
+        if v is None:
+            v = sd * _hash_normal(key)
+            self._effects[key] = v
+        return v
+
+    def logit(self, s: Situation, o: Offer) -> float:
+        v2 = self.version == "rule_v2"
+        h = s.local_hour
+        evening = 17 <= h < 23
+        night = h >= 22 or h < 5
+        weekend = s.weekday >= 5
+        ratio = s.basket_value / VERTICAL_MEDIAN[s.vertical]
+        tags = set(o.tags)
+        z = BASE_LOGIT[o.category] - 0.8  # global shift: crowd average of a few percent
+
+        # ticketing + evening + mobile -> parking (the headline interaction)
+        if o.category == "parking":
+            if s.vertical == "ticketing":
+                z += 0.6 + (1.3 if evening else 0.0) + (0.9 if s.device == "mobile" else 0.0)
+            if s.vertical == "travel":
+                z += 0.5 + (0.4 if s.persona == "business_traveler" else 0.0)
+            if v2:
+                z -= 1.5
+        if o.category == "rideshare":
+            if s.vertical == "ticketing" and evening:
+                z += 1.0
+            if night:
+                z += 0.5
+            if o.id == "airport_transfer" and s.persona == "business_traveler":
+                z += 0.9
+        # premium: high basket up, low basket down; v2 halves the effect
+        if o.premium:
+            eff = 1.3 if ratio > 1.3 else (-0.9 if ratio < 0.7 else 0.0)
+            z += eff * (0.5 if v2 else 1.0)
+        # travel + weekend -> insurance
+        if o.category == "insurance" and s.vertical == "travel":
+            z += 0.4 + (1.4 if weekend else 0.0)
+        # new shoppers like trials; returning less so
+        if "trial" in tags:
+            z += 0.9 if s.segment == "new" else -0.2
+            if s.persona in ("student", "bargain_hunter"):
+                z += 0.5
+        if o.category == "care" and s.vertical == "apparel":
+            z += 1.2
+        if o.category == "warranty" and s.vertical == "electronics":
+            z += 1.0 + (0.5 if ratio > 1.0 else 0.0)
+        if o.category == "food_delivery":
+            if night:
+                z += 0.8
+            if s.persona == "family":
+                z += 0.5
+            if v2 and o.id == "delivery_free_week" and evening:
+                z += 1.2
+        if "subscription" in tags and s.device == "desktop":
+            z += 0.4
+        if o.category == "charity":
+            z += 0.3 if s.device == "mobile" else 0.0
+            if s.persona == "bargain_hunter":
+                z -= 0.5
+        if o.category == "fitness" and s.vertical == "apparel":
+            z += 0.7
+        if o.category == "connectivity" and s.vertical == "travel":
+            z += 0.9
+        if o.category == "streaming" and s.persona == "concertgoer":
+            z += 0.4
+        if o.category == "parking" and s.persona == "concertgoer":
+            z += 0.4
+
+        # per-shopper random effects
+        z += self._effect(f"g:{s.shopper_id}", 0.35)
+        z += self._effect(f"c:{s.shopper_id}:{o.category}", 0.5)
+        # state terms
+        z -= 0.5 * s.exposures_7d
+        if s.already_converted:
+            z -= 4.0
+        elif s.sibling_converted:
+            z += 0.5
+        return z
+
+    def p_true(self, s: Situation, o: Offer) -> float:
+        """Noise-free acceptance probability (used for oracle baselines and regret)."""
+        return 1.0 / (1.0 + math.exp(-self.logit(s, o)))
+
+    def sample(self, s: Situation, o: Offer, rng: np.random.Generator) -> str:
+        z = self.logit(s, o) + float(rng.normal(0.0, self.noise_sd))
+        p = 1.0 / (1.0 + math.exp(-z))
+        if rng.random() < p:
+            return "accept"
+        p_dismiss = 0.05 + 0.25 * (1.0 - min(1.0, p / 0.15))
+        return "dismiss" if rng.random() < p_dismiss else "ignore"

@@ -1,0 +1,37 @@
+# Five fictional stores. Theme tokens drive the website; exclusions drive eligibility.
+retailers:
+  - id: stagepass
+    name: Stagepass
+    vertical: ticketing
+    tagline: Live nights, sorted.
+    theme: {bg: "#0f0b1e", surface: "#1b1535", ink: "#f4f0ff", accent: "#ff4fa3", accent2: "#7c5cff", font: "display"}
+    excluded_categories: [competitor_ticketing]
+    excluded_advertisers: []
+  - id: threadline
+    name: Threadline
+    vertical: apparel
+    tagline: Clothes with a point of view.
+    theme: {bg: "#faf6f0", surface: "#ffffff", ink: "#23201b", accent: "#c2410c", accent2: "#115e59", font: "serif"}
+    excluded_categories: [apparel_retail]
+    excluded_advertisers: []
+  - id: farway
+    name: Farway
+    vertical: travel
+    tagline: Go further for less.
+    theme: {bg: "#eaf6fb", surface: "#ffffff", ink: "#0b2a3c", accent: "#0284c7", accent2: "#f59e0b", font: "sans"}
+    excluded_categories: [travel_booking]
+    excluded_advertisers: []
+  - id: voltcart
+    name: Voltcart
+    vertical: electronics
+    tagline: Plug in. Power up.
+    theme: {bg: "#0b1220", surface: "#131c2e", ink: "#e6edf7", accent: "#22d3ee", accent2: "#a3e635", font: "mono"}
+    excluded_categories: [electronics_retail]
+    excluded_advertisers: []
+  - id: pantrynow
+    name: Pantry Now
+    vertical: food
+    tagline: Stocked before you ask.
+    theme: {bg: "#f3f8ee", surface: "#ffffff", ink: "#1f2a16", accent: "#4d7c0f", accent2: "#e11d48", font: "rounded"}
+    excluded_categories: [grocery_delivery]
+    excluded_advertisers: [dishdash]

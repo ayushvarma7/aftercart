@@ -1,0 +1,9 @@
+advertisers:
+  - {id: parkright, name: ParkRight, daily_budget: 400.0}
+  - {id: zoomly, name: Zoomly Rides, daily_budget: 350.0}
+  - {id: dishdash, name: DishDash, daily_budget: 600.0}
+  - {id: streambox, name: StreamBox, daily_budget: 700.0}
+  - {id: safetrip, name: SafeTrip, daily_budget: 900.0}
+  - {id: careshield, name: CareShield, daily_budget: 900.0}
+  - {id: fitpass, name: FitPass, daily_budget: 500.0}
+  - {id: giveround, name: GiveRound, daily_budget: 300.0}

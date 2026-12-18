@@ -1,0 +1,173 @@
+"""Config-driven world: retailers, advertisers, offers, policies, flags (YAML)."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+
+def repo_root() -> Path:
+    env = os.environ.get("TME_ROOT")
+    if env:
+        return Path(env)
+    return Path(__file__).resolve().parents[3]
+
+
+def config_dir() -> Path:
+    return Path(os.environ.get("TME_CONFIG_DIR", repo_root() / "config"))
+
+
+def data_dir() -> Path:
+    return Path(os.environ.get("TME_DATA_DIR", repo_root() / "data"))
+
+
+@dataclass(frozen=True)
+class Retailer:
+    id: str
+    name: str
+    vertical: str
+    tagline: str
+    theme: dict[str, str]
+    excluded_categories: tuple[str, ...]
+    excluded_advertisers: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Advertiser:
+    id: str
+    name: str
+    daily_budget: float
+
+
+@dataclass(frozen=True)
+class Offer:
+    id: str
+    advertiser: str
+    title: str
+    body: str
+    cta: str
+    category: str
+    tags: tuple[str, ...]
+    payout: float
+    retailer_share: float
+    premium: bool
+    verticals: tuple[str, ...]
+    competitor_category: str | None
+    icon: str
+    frequency_cap: int = 3
+    launched_at: float = 0.0  # unix seconds; cold-start offers are added at runtime
+
+
+@dataclass(frozen=True)
+class PolicyCfg:
+    name: str
+    cls: str
+    params: dict[str, Any]
+
+
+@dataclass
+class Flags:
+    offer_sequence: bool = False
+    per_shopper_layer: bool = True
+    explainer_detail: str = "full"
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "offer_sequence": self.offer_sequence,
+            "per_shopper_layer": self.per_shopper_layer,
+            "explainer_detail": self.explainer_detail,
+        }
+
+
+@dataclass
+class World:
+    retailers: dict[str, Retailer]
+    advertisers: dict[str, Advertiser]
+    offers: dict[str, Offer]
+    policies: dict[str, PolicyCfg]
+    default_policy: str
+    relevance_floor: float
+    decision_timeout_ms: float
+    flags: Flags = field(default_factory=Flags)
+
+    @property
+    def verticals(self) -> list[str]:
+        return sorted({r.vertical for r in self.retailers.values()})
+
+    @property
+    def offer_list(self) -> list[Offer]:
+        return list(self.offers.values())
+
+    def retailer_for_vertical(self, vertical: str) -> Retailer:
+        for r in self.retailers.values():
+            if r.vertical == vertical:
+                return r
+        raise KeyError(vertical)
+
+
+def _load(path: Path) -> dict[str, Any]:
+    with path.open() as f:
+        data = yaml.safe_load(f)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a mapping")
+    return data
+
+
+def load_world(cfg: Path | None = None) -> World:
+    cfg = cfg or config_dir()
+    r = _load(cfg / "retailers.yaml")["retailers"]
+    a = _load(cfg / "advertisers.yaml")["advertisers"]
+    o = _load(cfg / "offers.yaml")["offers"]
+    p = _load(cfg / "policies.yaml")
+    fl = _load(cfg / "flags.yaml")
+
+    retailers = {
+        x["id"]: Retailer(
+            id=x["id"],
+            name=x["name"],
+            vertical=x["vertical"],
+            tagline=x.get("tagline", ""),
+            theme=dict(x["theme"]),
+            excluded_categories=tuple(x.get("excluded_categories", [])),
+            excluded_advertisers=tuple(x.get("excluded_advertisers", [])),
+        )
+        for x in r
+    }
+    advertisers = {x["id"]: Advertiser(x["id"], x["name"], float(x["daily_budget"])) for x in a}
+    offers: dict[str, Offer] = {}
+    for x in o:
+        if x["advertiser"] not in advertisers:
+            raise ValueError(f"offer {x['id']} references unknown advertiser {x['advertiser']}")
+        offers[x["id"]] = Offer(
+            id=x["id"],
+            advertiser=x["advertiser"],
+            title=x["title"],
+            body=x["body"],
+            cta=x["cta"],
+            category=x["category"],
+            tags=tuple(x["tags"]),
+            payout=float(x["payout"]),
+            retailer_share=float(x["retailer_share"]),
+            premium=bool(x["premium"]),
+            verticals=tuple(x["verticals"]),
+            competitor_category=x.get("competitor_category"),
+            icon=x.get("icon", "*"),
+            frequency_cap=int(x.get("frequency_cap", 3)),
+        )
+    policies = {
+        k: PolicyCfg(k, v["class"], dict(v.get("params", {}))) for k, v in p["policies"].items()
+    }
+    return World(
+        retailers=retailers,
+        advertisers=advertisers,
+        offers=offers,
+        policies=policies,
+        default_policy=p["default_policy"],
+        relevance_floor=float(p["relevance_floor"]),
+        decision_timeout_ms=float(p["decision_timeout_ms"]),
+        flags=Flags(**fl),
+    )

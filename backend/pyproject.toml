@@ -1,0 +1,55 @@
+[project]
+name = "tme"
+version = "0.1.0"
+description = "Transaction Moment Engine: fictional real-time post-purchase offer platform"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+markers = ["gate: slow quality-gate tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["tme.core.*", "tme.policies.*"]
+strict = true
+
+[tool.coverage.run]
+source = ["src/tme/core", "src/tme/policies", "src/tme/measurement"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.importlinter]
+root_packages = ["tme", "tme_sim", "tme_data"]
+
+[[tool.importlinter.contracts]]
+name = "service never imports the simulator hidden rule"
+type = "forbidden"
+source_modules = ["tme"]
+forbidden_modules = ["tme_sim"]
