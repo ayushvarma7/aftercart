@@ -82,6 +82,7 @@ class CandidateOut(BaseModel):
     rank: int | None = None
     layer_delta: float | None = None
     p_sample: float | None = None
+    quality: float | None = None
 
 
 class Contribution(BaseModel):

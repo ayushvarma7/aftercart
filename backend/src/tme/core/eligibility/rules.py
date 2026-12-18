@@ -67,6 +67,8 @@ class ActiveOffer:
     def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
         if offer.launched_at and offer.launched_at > ctx.ts + 1:
             return Verdict(False, "not_launched", "not launched yet")
+        if offer.paused:
+            return Verdict(False, "paused", "campaign paused")
         return OK
 
 
@@ -115,6 +117,10 @@ class Budget:
 
     def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
         adv = env.world.advertisers[offer.advertiser]
+        if offer.daily_budget and (
+            env.ledger.spent_offer(offer.id, ctx.day) + offer.payout > offer.daily_budget
+        ):
+            return Verdict(False, "budget", "campaign daily budget exhausted")
         remaining = adv.daily_budget - env.ledger.spent(adv.id, ctx.day)
         if remaining < offer.payout:
             return Verdict(False, "budget", "advertiser daily budget exhausted")

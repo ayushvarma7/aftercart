@@ -4,6 +4,61 @@
  */
 
 export interface paths {
+  '/v1/admin/reload': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reload Config
+     * @description Re-read config/*.yaml and apply it to the running engine without losing learned state.
+     */
+    post: operations['reload_config_v1_admin_reload_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/campaigns': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Campaigns */
+    get: operations['campaigns_v1_campaigns_get']
+    put?: never
+    /** Create Campaign */
+    post: operations['create_campaign_v1_campaigns_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/campaigns/{offer_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Patch Campaign */
+    patch: operations['patch_campaign_v1_campaigns__offer_id__patch']
+    trace?: never
+  }
   '/v1/decide': {
     parameters: {
       query?: never
@@ -192,6 +247,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/money': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Money Flow
+     * @description Who paid whom: advertiser payouts split into shopper discount, retailer share, platform fee.
+     */
+    get: operations['money_flow_v1_money_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/offers': {
     parameters: {
       query?: never
@@ -239,6 +314,41 @@ export interface paths {
      */
     get: operations['report_v1_reports__name__get']
     put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/retailers/{rid}/report': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Retailer Report */
+    get: operations['retailer_report_v1_retailers__rid__report_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/retailers/{rid}/settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Settings */
+    get: operations['get_settings_v1_retailers__rid__settings_get']
+    /** Put Settings */
+    put: operations['put_settings_v1_retailers__rid__settings_put']
     post?: never
     delete?: never
     options?: never
@@ -495,6 +605,61 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** CampaignCreate */
+    CampaignCreate: {
+      /** Advertiser Id */
+      advertiser_id: string
+      /** Bid */
+      bid: number
+      /** Body */
+      body: string
+      /**
+       * Category
+       * @default streaming
+       */
+      category: string
+      /** Cta */
+      cta: string
+      /**
+       * Daily Budget
+       * @default 0
+       */
+      daily_budget: number
+      /**
+       * Discount
+       * @default 0
+       */
+      discount: number
+      /**
+       * Kind
+       * @default offer
+       * @enum {string}
+       */
+      kind: 'offer' | 'addon' | 'perk'
+      /**
+       * Price
+       * @default 0
+       */
+      price: number
+      /**
+       * Retailer Share
+       * @default 0.4
+       */
+      retailer_share: number
+      /** Title */
+      title: string
+      /** Verticals */
+      verticals: string[]
+    }
+    /** CampaignPatch */
+    CampaignPatch: {
+      /** Bid */
+      bid?: number | null
+      /** Daily Budget */
+      daily_budget?: number | null
+      /** Paused */
+      paused?: boolean | null
+    }
     /** CandidateOut */
     CandidateOut: {
       /** Eligible */
@@ -517,6 +682,8 @@ export interface components {
       passes_floor?: boolean | null
       /** Payout */
       payout: number
+      /** Quality */
+      quality?: number | null
       /** Rank */
       rank?: number | null
       /** Std */
@@ -776,6 +943,19 @@ export interface components {
       /** Title */
       title: string
     }
+    /** RetailerSettings */
+    RetailerSettings: {
+      /** Excluded Advertisers */
+      excluded_advertisers?: string[]
+      /** Excluded Categories */
+      excluded_categories?: string[]
+      /** Max Abandon Rate */
+      max_abandon_rate: number
+      /** Max Offers Per Session */
+      max_offers_per_session: number
+      /** Placements Enabled */
+      placements_enabled: ('cart' | 'payment' | 'confirmation' | 'order_status')[]
+    }
     /** ShopperCreate */
     ShopperCreate: {
       /**
@@ -865,6 +1045,133 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  reload_config_v1_admin_reload_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+    }
+  }
+  campaigns_v1_campaigns_get: {
+    parameters: {
+      query?: {
+        only_launched?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }[]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_campaign_v1_campaigns_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CampaignCreate']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  patch_campaign_v1_campaigns__offer_id__patch: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        offer_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CampaignPatch']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   decide_v1_decide_post: {
     parameters: {
       query?: never
@@ -1230,6 +1537,39 @@ export interface operations {
       }
     }
   }
+  money_flow_v1_money_get: {
+    parameters: {
+      query?: {
+        retailer_id?: string | null
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   offers_v1_offers_get: {
     parameters: {
       query?: never
@@ -1292,6 +1632,109 @@ export interface operations {
         }
         content: {
           'application/json': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  retailer_report_v1_retailers__rid__report_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        rid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_settings_v1_retailers__rid__settings_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        rid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  put_settings_v1_retailers__rid__settings_put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        rid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RetailerSettings']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
         }
       }
       /** @description Validation Error */

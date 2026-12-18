@@ -23,6 +23,7 @@ from tme.core.explain import signals_used, top_contributions
 from tme.core.features import FeatureSpace, Vec
 from tme.core.guardrail import Guardrail
 from tme.core.personalization import ShopperLayer, adjust_prob
+from tme.core.quality import QualityTracker
 from tme.core.session import SessionDecision, SessionStore
 from tme.core.sink import DecisionSink, NullSink
 from tme.core.state import BudgetLedger, ShopperState
@@ -44,6 +45,7 @@ class Candidate:
     rank: int | None = None
     layer_delta: float = 0.0
     p_sample: float | None = None
+    quality: float = 1.0
 
     def to_dict(self) -> dict[str, Any]:
         if not self.eligible:
@@ -63,6 +65,7 @@ class Candidate:
             "rank": self.rank,
             "layer_delta": round(self.layer_delta, 3),
             "p_sample": None if self.p_sample is None else round(self.p_sample, 4),
+            "quality": round(self.quality, 3),
         }
 
 
@@ -125,6 +128,7 @@ class Engine:
         self.ledger = ledger or BudgetLedger()
         self.guardrail = Guardrail()
         self.sessions = SessionStore()
+        self.quality = QualityTracker()
         self._orders_seen: OrderedDict[str, None] = OrderedDict()
         self.sink: DecisionSink = sink or NullSink()
         self.rng = np.random.default_rng(seed)
@@ -302,7 +306,8 @@ class Engine:
                 scores.std * (p_adj * (1 - p_adj)) / np.maximum(scores.p * (1 - scores.p), 1e-12),
                 scores.std,
             )
-            payouts = np.array([o.payout for o in eligible])
+            qual = self.quality.vector([o.id for o in eligible])
+            payouts = np.array([o.payout for o in eligible]) * qual  # bid x quality
             ev = p_adj * payouts
             ev_dec = p_dec * payouts
             # 5. relevance floor, 6. selection
@@ -338,6 +343,7 @@ class Engine:
                 c.rank = rank
                 c.layer_delta = float(deltas[i])
                 c.p_sample = float(p_dec[i])
+                c.quality = float(qual[i])
             std_chosen = float(std_adj[chosen_idx]) if chosen_idx is not None else 0.0
         else:
             std_chosen = 0.0
@@ -530,6 +536,7 @@ class Engine:
         before_aff = {k: ctx.history.affinity.get(k, 0.0) for k in (f"offer:{offer.id}",)}
         policy = self.policies[pend.policy]
         accepted = outcome == "accept"
+        self.quality.record(offer.id, outcome)
         if outcome == "abandon":
             self.guardrail.record_abandon(ctx.retailer_id, ctx.placement)
         if ctx.session_id:
@@ -555,7 +562,7 @@ class Engine:
         )
         if accepted:
             self.state.record_accept(ctx.shopper_id, offer.id, offer.tags, ts)
-            self.ledger.book(offer.advertiser, ctx.day, offer.payout)
+            self.ledger.book(offer.advertiser, ctx.day, offer.payout, offer.id)
         if not with_diff:
             return {"offer_id": offer.id}
         return self._diff(pend, outcome, before_aff)

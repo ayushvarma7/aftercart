@@ -40,6 +40,12 @@ test('readme screenshots', async ({ page }) => {
     await page.getByTestId('learn-diff').scrollIntoViewIfNeeded()
     await page.screenshot({ path: `${out}/learned.png`, fullPage: true })
   }
+  await page.goto('/studio')
+  await page.waitForTimeout(800)
+  await page.screenshot({ path: `${out}/studio.png`, fullPage: true })
+  await page.goto('/partner/stagepass')
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: `${out}/partner.png`, fullPage: true })
   await page.goto('/insights')
   await page.evaluate(() => localStorage.setItem('tme:theme', 'light'))
   await page.reload()

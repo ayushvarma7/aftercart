@@ -1,6 +1,131 @@
 {
   "components": {
     "schemas": {
+      "CampaignCreate": {
+        "properties": {
+          "advertiser_id": {
+            "title": "Advertiser Id",
+            "type": "string"
+          },
+          "bid": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Bid",
+            "type": "number"
+          },
+          "body": {
+            "maxLength": 140,
+            "minLength": 3,
+            "title": "Body",
+            "type": "string"
+          },
+          "category": {
+            "default": "streaming",
+            "title": "Category",
+            "type": "string"
+          },
+          "cta": {
+            "maxLength": 24,
+            "minLength": 2,
+            "title": "Cta",
+            "type": "string"
+          },
+          "daily_budget": {
+            "default": 0.0,
+            "maximum": 5000.0,
+            "minimum": 0.0,
+            "title": "Daily Budget",
+            "type": "number"
+          },
+          "discount": {
+            "default": 0.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Discount",
+            "type": "number"
+          },
+          "kind": {
+            "default": "offer",
+            "enum": ["offer", "addon", "perk"],
+            "title": "Kind",
+            "type": "string"
+          },
+          "price": {
+            "default": 0.0,
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Price",
+            "type": "number"
+          },
+          "retailer_share": {
+            "default": 0.4,
+            "maximum": 0.7,
+            "minimum": 0.1,
+            "title": "Retailer Share",
+            "type": "number"
+          },
+          "title": {
+            "maxLength": 60,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "verticals": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Verticals",
+            "type": "array"
+          }
+        },
+        "required": ["advertiser_id", "title", "body", "cta", "bid", "verticals"],
+        "title": "CampaignCreate",
+        "type": "object"
+      },
+      "CampaignPatch": {
+        "properties": {
+          "bid": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bid"
+          },
+          "daily_budget": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Budget"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused"
+          }
+        },
+        "title": "CampaignPatch",
+        "type": "object"
+      },
       "CandidateOut": {
         "properties": {
           "eligible": {
@@ -91,6 +216,17 @@
           "payout": {
             "title": "Payout",
             "type": "number"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
           },
           "rank": {
             "anyOf": [
@@ -662,6 +798,49 @@
         "title": "OfferCard",
         "type": "object"
       },
+      "RetailerSettings": {
+        "properties": {
+          "excluded_advertisers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Excluded Advertisers",
+            "type": "array"
+          },
+          "excluded_categories": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Excluded Categories",
+            "type": "array"
+          },
+          "max_abandon_rate": {
+            "maximum": 0.2,
+            "minimum": 0.001,
+            "title": "Max Abandon Rate",
+            "type": "number"
+          },
+          "max_offers_per_session": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Max Offers Per Session",
+            "type": "integer"
+          },
+          "placements_enabled": {
+            "items": {
+              "enum": ["cart", "payment", "confirmation", "order_status"],
+              "type": "string"
+            },
+            "title": "Placements Enabled",
+            "type": "array"
+          }
+        },
+        "required": ["max_offers_per_session", "max_abandon_rate", "placements_enabled"],
+        "title": "RetailerSettings",
+        "type": "object"
+      },
       "ShopperCreate": {
         "properties": {
           "device": {
@@ -834,6 +1013,165 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/reload": {
+      "post": {
+        "description": "Re-read config/*.yaml and apply it to the running engine without losing learned state.",
+        "operationId": "reload_config_v1_admin_reload_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reload Config V1 Admin Reload Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reload Config",
+        "tags": ["partners"]
+      }
+    },
+    "/v1/campaigns": {
+      "get": {
+        "operationId": "campaigns_v1_campaigns_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "only_launched",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Only Launched",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Campaigns V1 Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Campaigns",
+        "tags": ["partners"]
+      },
+      "post": {
+        "operationId": "create_campaign_v1_campaigns_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Campaign V1 Campaigns Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Campaign",
+        "tags": ["partners"]
+      }
+    },
+    "/v1/campaigns/{offer_id}": {
+      "patch": {
+        "operationId": "patch_campaign_v1_campaigns__offer_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Patch Campaign V1 Campaigns  Offer Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Campaign",
+        "tags": ["partners"]
+      }
+    },
     "/v1/decide": {
       "post": {
         "operationId": "decide_v1_decide_post",
@@ -1320,6 +1658,56 @@
         "tags": ["metrics"]
       }
     },
+    "/v1/money": {
+      "get": {
+        "description": "Who paid whom: advertiser payouts split into shopper discount, retailer share, platform fee.",
+        "operationId": "money_flow_v1_money_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "retailer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Retailer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Money Flow V1 Money Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Money Flow",
+        "tags": ["partners"]
+      }
+    },
     "/v1/offers": {
       "get": {
         "operationId": "offers_v1_offers_get",
@@ -1407,6 +1795,140 @@
         },
         "summary": "Report",
         "tags": ["metrics"]
+      }
+    },
+    "/v1/retailers/{rid}/report": {
+      "get": {
+        "operationId": "retailer_report_v1_retailers__rid__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Retailer Report V1 Retailers  Rid  Report Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retailer Report",
+        "tags": ["partners"]
+      }
+    },
+    "/v1/retailers/{rid}/settings": {
+      "get": {
+        "operationId": "get_settings_v1_retailers__rid__settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Settings V1 Retailers  Rid  Settings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Settings",
+        "tags": ["partners"]
+      },
+      "put": {
+        "operationId": "put_settings_v1_retailers__rid__settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rid",
+            "required": true,
+            "schema": {
+              "title": "Rid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetailerSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Settings V1 Retailers  Rid  Settings Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Settings",
+        "tags": ["partners"]
       }
     },
     "/v1/sessions/{session_id}": {

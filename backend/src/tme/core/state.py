@@ -103,14 +103,23 @@ class BudgetLedger:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._spent: dict[tuple[str, str], float] = defaultdict(float)
+        self._spent_offer: dict[tuple[str, str], float] = defaultdict(float)
 
     def spent(self, advertiser_id: str, day: str) -> float:
         with self._lock:
             return self._spent[(advertiser_id, day)]
 
-    def book(self, advertiser_id: str, day: str, amount: float) -> None:
+    def book(
+        self, advertiser_id: str, day: str, amount: float, offer_id: str | None = None
+    ) -> None:
         with self._lock:
             self._spent[(advertiser_id, day)] += amount
+            if offer_id:
+                self._spent_offer[(offer_id, day)] += amount
+
+    def spent_offer(self, offer_id: str, day: str) -> float:
+        with self._lock:
+            return self._spent_offer[(offer_id, day)]
 
     def set_spent(self, advertiser_id: str, day: str, amount: float) -> None:
         with self._lock:

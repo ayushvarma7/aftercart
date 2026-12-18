@@ -81,7 +81,25 @@ Rule: no real brand names, logos, styling or claims about any company's internal
 5. `tme.js` SDK + static-store example.
 6. Experiments page with sequential testing + multi-seed measurement + regenerated RESULTS.md.
 7. Observability, idempotency, property tests, visual regression, GitHub CI green.
-8. README refresh: new screenshots/GIF, updated architecture diagram, cited public sources for the industry context, measured numbers only.
+8. Robustness (section D): resilience, chaos, integrity, model safety, hardening, ops, soak, runbook.
+9. README refresh: new screenshots/GIF, updated architecture diagram, cited public sources for the industry context, measured numbers only.
+
+## D. Robustness (every item needs a test or a measured check)
+
+Folded into the phase where it fits; whatever is left lands in phase 8.
+
+| # | Item | Proof | Phase |
+|---|---|---|---|
+| 1a | Checkout never breaks: hard client timeout, async load, React error boundaries; SDK renders nothing if `/decide` is slow, errors or is unreachable, and the order still completes | Playwright with a blocked/slow API; SDK unit tests | 5 (SDK), 8 |
+| 1b | Server: per-stage timeouts, circuit breaker around scoring, degrade path current policy, LR, popularity, nothing; decision records the tier that answered | unit and integration tests; tier logged in `decisions` | 4 |
+| 2 | Chaos: model latency, model exception, corrupt or missing model file, DB locked or unavailable, SSE drop; checkout completes, p95 within budget, fallback tier logged; `make chaos` | `backend/tests/chaos`, results in RUNBOOK | 8 |
+| 3 | Integrity: WAL, explicit transactions, versioned migrations; atomic budget spend (50 parallel accepts, no overspend); feedback idempotency and validation (unknown decision, offer not shown, double accept, attribution window); late and out-of-order feedback; thread-safe model updates | concurrency tests | 4 and 7 |
+| 4 | Model safety: clip probabilities, NaN guards; schema version + checksum on artifacts; checkpoint and restore of bandit state; PSI and calibration drift panel with thresholds | tests; Insights panel e2e | 4 and 7 |
+| 5 | Hardening: strict validation, payload limits, per-shopper and per-IP rate limits, locked CORS, security headers, bot-burst filter, schemathesis fuzzing in CI | tests; CI job | 7 |
+| 6 | Ops: pydantic YAML validation with clear startup errors; liveness vs readiness; graceful shutdown; non-root pinned Docker with healthcheck; pip-audit, npm audit, secret scan, OpenAPI drift check; Dependabot | CI; tests | 7 |
+| 7 | Frontend resilience: retry with backoff, SSE reconnect with visible state, offline and slow states, no layout shift when an offer arrives late | Playwright with throttling and offline API | 8 |
+| 8 | 10-minute soak (memory and latency stable); determinism (same seed, identical results) | scripts and tests; numbers in RUNBOOK | 8 |
+| 9 | `docs/RUNBOOK.md`: SLOs, failure-modes table, measured chaos and soak results | document | 8 |
 
 ## Done means
 - A shopper can go cart → payment → confirmation → order status at any store and see a decision at each placement.
@@ -89,3 +107,4 @@ Rule: no real brand names, logos, styling or claims about any company's internal
 - The SDK works on the static store.
 - All gates are green locally and on GitHub Actions.
 - Every number in RESULTS.md comes from the regenerate command (5 seeds).
+- Checkout completes under every injected failure in section D, with the fallback tier logged.

@@ -1,4 +1,9 @@
 import type {
+  Campaign,
+  CampaignCreate,
+  MoneyFlow,
+  PlacementReport,
+  RetailerSettings,
   Curves,
   DecideRequest,
   DecideResponse,
@@ -62,6 +67,23 @@ export const api = {
   whatif: (req: DecideRequest) => post<DecideResponse>('/v1/whatif', req),
   feedback: (decision_id: string, outcome: Outcome) =>
     post<FeedbackResponse>('/v1/feedback', { decision_id, outcome }),
+  campaigns: () => http<Campaign[]>('/v1/campaigns'),
+  createCampaign: (b: CampaignCreate) => post<Campaign>('/v1/campaigns', b),
+  patchCampaign: (id: string, b: Partial<{ paused: boolean; bid: number; daily_budget: number }>) =>
+    http<Campaign>(`/v1/campaigns/${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
+  retailerSettings: (id: string) => http<RetailerSettings>(`/v1/retailers/${id}/settings`),
+  saveRetailerSettings: (
+    id: string,
+    b: Omit<RetailerSettings, 'retailer_id' | 'name' | 'all_placements'>,
+  ) =>
+    http<RetailerSettings>(`/v1/retailers/${id}/settings`, {
+      method: 'PUT',
+      body: JSON.stringify(b),
+    }),
+  retailerReport: (id: string) =>
+    http<{ placements: PlacementReport[] }>(`/v1/retailers/${id}/report`),
+  money: (retailerId?: string) =>
+    http<MoneyFlow>(`/v1/money${retailerId ? `?retailer_id=${retailerId}` : ''}`),
   offers: () => http<OfferStat[]>('/v1/offers'),
   policies: () =>
     http<{ name: string; version: string; learns: boolean; n_updates: number }[]>('/v1/policies'),

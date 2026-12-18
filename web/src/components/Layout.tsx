@@ -20,16 +20,22 @@ export function Layout() {
       </a>
       {!isStore && (
         <header className="relative z-20 bg-night text-white shadow-lg">
-          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
             <NavLink to="/" aria-label="Transaction Moment home">
               <Logo />
             </NavLink>
-            <nav aria-label="Primary" className="flex items-center gap-1">
+            <nav aria-label="Primary" className="flex flex-wrap items-center gap-1">
               <NavLink to="/" end className={link}>
                 Stores
               </NavLink>
               <NavLink to="/journey" className={link}>
                 Journey
+              </NavLink>
+              <NavLink to="/studio" className={link}>
+                Studio
+              </NavLink>
+              <NavLink to="/partner" className={link}>
+                Partners
               </NavLink>
               <NavLink to="/insights" className={link}>
                 Insights

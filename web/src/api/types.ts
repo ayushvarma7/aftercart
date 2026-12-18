@@ -206,3 +206,68 @@ export interface SessionFunnel {
     outcome: Outcome | null
   }[]
 }
+
+export interface Campaign {
+  offer_id: string
+  title: string
+  body: string
+  cta: string
+  advertiser_id: string
+  advertiser: string
+  category: string
+  kind: 'offer' | 'addon' | 'perk'
+  placements: string[]
+  verticals: string[]
+  bid: number
+  price: number
+  discount: number
+  daily_budget: number
+  paused: boolean
+  campaign: boolean
+  shown: number
+  accepts: number
+  accept_rate: number | null
+  spend: number
+  spent_today: number
+  quality: number
+  icon: string
+}
+export interface CampaignCreate {
+  advertiser_id: string
+  title: string
+  body: string
+  cta: string
+  category: string
+  kind: 'offer' | 'addon' | 'perk'
+  bid: number
+  daily_budget: number
+  verticals: string[]
+  price: number
+  discount: number
+}
+export interface RetailerSettings {
+  retailer_id: string
+  name: string
+  max_offers_per_session: number
+  max_abandon_rate: number
+  placements_enabled: string[]
+  excluded_categories: string[]
+  excluded_advertisers: string[]
+  all_placements: string[]
+}
+export interface PlacementReport {
+  placement: string
+  shown: number
+  accepts: number
+  abandons: number
+  revenue: number
+  retailer_revenue: number
+  enabled: boolean
+  abandon_rate: number | null
+  guardrail_shown: number
+  suppressed: boolean
+}
+export interface MoneyFlow {
+  total: number
+  links: { source: string; target: string; value: number }[]
+}

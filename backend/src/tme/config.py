@@ -71,6 +71,9 @@ class Offer:
     price: float = 0.0  # addon: price added to the order if accepted
     discount: float = 0.0  # perk: amount taken off the order, funded from the advertiser payout
     launched_at: float = 0.0  # unix seconds; cold-start offers are added at runtime
+    paused: bool = False
+    daily_budget: float = 0.0  # per-campaign cap on spend per day (0 = advertiser pool only)
+    campaign: bool = False  # launched from the Campaign Studio rather than config
 
 
 @dataclass(frozen=True)
@@ -177,6 +180,8 @@ def load_world(cfg: Path | None = None) -> World:
             kind=str(x.get("kind", "offer")),
             price=float(x.get("price", 0.0)),
             discount=float(x.get("discount", 0.0)),
+            paused=bool(x.get("paused", False)),
+            daily_budget=float(x.get("daily_budget", 0.0)),
         )
     policies = {
         k: PolicyCfg(k, v["class"], dict(v.get("params", {}))) for k, v in p["policies"].items()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 import time
@@ -49,6 +50,7 @@ class Service:
         policies = build_policies(self.world, fs.dim)
         self.engine = Engine(self.world, policies, features=fs, sink=self.sink)
         self.hydrated = hydrate(self.engine, self.db)
+        self._apply_retailer_overrides()
         self.catalog = self._load_catalog()
         self.personas = self._load_personas()
         self._seed_personas()
@@ -242,6 +244,7 @@ class Service:
                     rank=dd.get("rank"),
                     layer_delta=dd.get("layer_delta"),
                     p_sample=dd.get("p_sample"),
+                    quality=dd.get("quality"),
                 )
             )
         cands.sort(key=lambda c: (not c.eligible, c.rank or 999))
@@ -313,6 +316,64 @@ class Service:
         for p in self.engine.policies.values():
             if p.learns:
                 save_policy(self.db, p)
+
+    # ------------------------------------------------------------ config
+    def _apply_retailer_overrides(self) -> None:
+        """Guardrails saved from the Partner Console win over config/retailers.yaml."""
+        for row in self.db.query("SELECT retailer_id, spec FROM retailer_settings"):
+            r = self.world.retailers.get(row["retailer_id"])
+            if r is None:
+                continue
+            o = json.loads(row["spec"])
+            self.world.retailers[r.id] = dataclasses.replace(
+                r,
+                max_offers_per_session=int(o["max_offers_per_session"]),
+                max_abandon_rate=float(o["max_abandon_rate"]),
+                placements_enabled=tuple(o["placements_enabled"]),
+                excluded_categories=tuple(o["excluded_categories"]),
+                excluded_advertisers=tuple(o["excluded_advertisers"]),
+            )
+
+    def reload_config(self, new: World) -> dict[str, Any]:
+        """Apply a freshly loaded config to the running engine. Learned state is untouched."""
+        w = self.world
+        added: list[str] = []
+        changed: list[str] = []
+        for oid, o in new.offers.items():
+            cur = self.engine.offers.get(oid)
+            if cur is None:
+                self.engine.add_offer(o)
+                added.append(oid)
+            elif dataclasses.replace(o, launched_at=cur.launched_at, campaign=cur.campaign) != cur:
+                merged = dataclasses.replace(o, launched_at=cur.launched_at, campaign=cur.campaign)
+                self.engine.offers[oid] = merged
+                w.offers[oid] = merged
+                changed.append(oid)
+        r_changed = [rid for rid, r in new.retailers.items() if w.retailers.get(rid) != r]
+        for rid in r_changed:
+            w.retailers[rid] = new.retailers[rid]
+        a_changed = [a for a, v in new.advertisers.items() if w.advertisers.get(a) != v]
+        for a in a_changed:
+            w.advertisers[a] = new.advertisers[a]
+        flags_before = w.flags.as_dict()
+        w.flags.offer_sequence = new.flags.offer_sequence
+        w.flags.per_shopper_layer = new.flags.per_shopper_layer
+        w.flags.explainer_detail = new.flags.explainer_detail
+        w.relevance_floor = new.relevance_floor
+        w.decision_timeout_ms = new.decision_timeout_ms
+        self._apply_retailer_overrides()
+        for oid in added + changed:
+            self.db.exec(
+                "INSERT OR REPLACE INTO offers(offer_id, spec, launched_at, active) VALUES(?,?,?,1)",
+                (oid, offer_spec(self.engine.offers[oid]), self.engine.offers[oid].launched_at),
+            )
+        return {
+            "offers_added": added,
+            "offers_changed": changed,
+            "retailers_changed": r_changed,
+            "advertisers_changed": a_changed,
+            "flags_changed": w.flags.as_dict() != flags_before,
+        }
 
     # ------------------------------------------------------------ cold start
     def launch_offer(self, offer: Offer) -> None:

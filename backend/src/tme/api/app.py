@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from tme.api import routes_decide, routes_metrics, routes_shoppers, routes_sim
+from tme.api import routes_decide, routes_metrics, routes_partner, routes_shoppers, routes_sim
 from tme.api.service import Service
 from tme.config import data_dir
 
@@ -38,6 +38,7 @@ def create_app(service: Service | None = None, db_path: str | None = None) -> Fa
         routes_shoppers.router,
         routes_metrics.router,
         routes_sim.router,
+        routes_partner.router,
     ):
         app.include_router(r)
     return app

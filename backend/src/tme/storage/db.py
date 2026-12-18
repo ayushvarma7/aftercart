@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS orders(
 CREATE INDEX IF NOT EXISTS ix_orders_shopper ON orders(shopper_id, created_at);
 CREATE TABLE IF NOT EXISTS offers(
   offer_id TEXT PRIMARY KEY, spec TEXT, launched_at REAL, active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS retailer_settings(retailer_id TEXT PRIMARY KEY, spec TEXT);
 CREATE TABLE IF NOT EXISTS advertiser_budget(
   advertiser_id TEXT, day TEXT, budget REAL, spent REAL, PRIMARY KEY(advertiser_id, day));
 CREATE TABLE IF NOT EXISTS decisions(

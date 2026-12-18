@@ -19,6 +19,11 @@ def hydrate(engine: Engine, db: Database) -> dict[str, int]:
         spec["verticals"] = tuple(spec["verticals"])
         engine.add_offer(Offer(**spec))
         counts["offers"] += 1
+    for r in db.query(
+        "SELECT offer_id, outcome, COUNT(*) n FROM feedback WHERE offer_id IS NOT NULL GROUP BY 1, 2"
+    ):
+        for _ in range(r["n"]):
+            engine.quality.record(r["offer_id"], r["outcome"])
     for r in db.query("SELECT shopper_id, vertical, COUNT(*) n FROM orders GROUP BY 1, 2"):
         for _ in range(r["n"]):
             engine.state.record_order(r["shopper_id"], r["vertical"])

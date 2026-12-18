@@ -23,6 +23,7 @@ from tme.config import Offer
 RULE_VERSIONS = ("rule_v1", "rule_v2")
 CONTEXT_GAIN = 1.4  # strength of context interactions relative to base rates (world design knob)
 
+DEFAULT_BASE_LOGIT = -3.5  # campaigns launched from the studio may use a new category
 BASE_LOGIT = {
     "parking": -3.4,
     "rideshare": -3.2,
@@ -114,7 +115,9 @@ class HiddenRule:
         weekend = s.weekday >= 5
         ratio = s.basket_value / VERTICAL_MEDIAN[s.vertical]
         tags = set(o.tags)
-        z = BASE_LOGIT[o.category] - 1.4  # global shift: crowd average of a few percent
+        z = (
+            BASE_LOGIT.get(o.category, DEFAULT_BASE_LOGIT) - 1.4
+        )  # global shift: crowd average of a few percent
 
         zi = 0.0
         # ticketing + evening + mobile -> parking (the headline interaction)
