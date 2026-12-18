@@ -1,4 +1,4 @@
-FROM python:3.12.9-slim-bookworm
+FROM python:3.15.3-slim-bookworm
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 TME_DATA_DIR=/data TME_DB=/data/tme.db
 COPY backend/requirements.txt backend/requirements.txt
