@@ -1,2 +1,2 @@
 # Optional: OPE validation on the Open Bandit Dataset sample (own venv; pulls in torch)
-obp==0.4.1
+obp==0.5.7
