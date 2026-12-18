@@ -15,6 +15,7 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = ["gate: slow quality-gate tests"]
 
 [tool.ruff]
@@ -53,3 +54,7 @@ name = "service never imports the simulator hidden rule"
 type = "forbidden"
 source_modules = ["tme"]
 forbidden_modules = ["tme_sim"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/tme_data/datacard.py" = ["E501"]
+"src/tme_data/world.py" = ["E501"]

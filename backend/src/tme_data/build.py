@@ -108,7 +108,7 @@ def build_crowd(
         {
             "shopper_id": s["shopper_id"].to_numpy(),
             "ts": ((ts - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)).to_numpy(),
-            "weekday": date.dt.weekday.to_numpy(),
+            "weekday": date.dt.day_of_week.to_numpy(),
             "local_hour": hour,
             "vertical": vertical,
             "retailer_id": [W.RETAILER_OF[v] for v in vertical],
