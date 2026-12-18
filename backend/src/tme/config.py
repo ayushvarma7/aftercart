@@ -32,6 +32,7 @@ class Retailer:
     vertical: str
     tagline: str
     theme: dict[str, str]
+    typical_basket: float
     excluded_categories: tuple[str, ...]
     excluded_advertisers: tuple[str, ...]
 
@@ -92,6 +93,7 @@ class World:
     default_policy: str
     relevance_floor: float
     decision_timeout_ms: float
+    eligibility_rules: tuple[str, ...] = ()
     flags: Flags = field(default_factory=Flags)
 
     @property
@@ -132,6 +134,7 @@ def load_world(cfg: Path | None = None) -> World:
             vertical=x["vertical"],
             tagline=x.get("tagline", ""),
             theme=dict(x["theme"]),
+            typical_basket=float(x["typical_basket"]),
             excluded_categories=tuple(x.get("excluded_categories", [])),
             excluded_advertisers=tuple(x.get("excluded_advertisers", [])),
         )
@@ -169,5 +172,6 @@ def load_world(cfg: Path | None = None) -> World:
         default_policy=p["default_policy"],
         relevance_floor=float(p["relevance_floor"]),
         decision_timeout_ms=float(p["decision_timeout_ms"]),
+        eligibility_rules=tuple(p.get("eligibility_rules", ())),
         flags=Flags(**fl),
     )

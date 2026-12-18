@@ -1,10 +1,9 @@
 default_policy: lin_ts
 relevance_floor: 0.01
 decision_timeout_ms: 40
+eligibility_rules: [active_offer, vertical_match, retailer_exclusion, already_converted, frequency_cap, budget, pacing]
+per_offer_frequency_window_days: 7
 policies:
   random: {class: tme.policies.random_policy:RandomPolicy, params: {}}
   popularity: {class: tme.policies.popularity:PopularityPolicy, params: {prior_n: 20}}
   logistic: {class: tme.policies.logistic:LogisticPolicy, params: {}}
-  eps_greedy: {class: tme.policies.epsilon_greedy:EpsilonGreedyPolicy, params: {eps0: 0.2, decay: 0.002, eps_min: 0.02}}
-  lin_ts: {class: tme.policies.lin_ts:LinTSPolicy, params: {discount: 1.0, v: 0.5, l2: 1.0}}
-  lin_ts_discounted: {class: tme.policies.lin_ts:LinTSPolicy, params: {discount: 0.999, v: 0.5, l2: 1.0}}

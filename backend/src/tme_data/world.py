@@ -112,7 +112,7 @@ def norm_ppf(q: np.ndarray) -> np.ndarray:
 
 def map_basket(quantile: np.ndarray, vertical: str) -> np.ndarray:
     med, sigma = PRICE_PROFILE[vertical]
-    return np.round(med * np.exp(sigma * norm_ppf(quantile)), 2)
+    return np.asarray(np.round(med * np.exp(sigma * norm_ppf(quantile)), 2))
 
 
 def price_floor(vertical: str) -> float:

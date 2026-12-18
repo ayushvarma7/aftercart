@@ -21,6 +21,7 @@ import numpy as np
 from tme.config import Offer
 
 RULE_VERSIONS = ("rule_v1", "rule_v2")
+CONTEXT_GAIN = 1.4  # strength of context interactions relative to base rates (world design knob)
 
 BASE_LOGIT = {
     "parking": -3.4,
@@ -97,60 +98,63 @@ class HiddenRule:
         weekend = s.weekday >= 5
         ratio = s.basket_value / VERTICAL_MEDIAN[s.vertical]
         tags = set(o.tags)
-        z = BASE_LOGIT[o.category] - 0.8  # global shift: crowd average of a few percent
+        z = BASE_LOGIT[o.category] - 1.4  # global shift: crowd average of a few percent
 
+        zi = 0.0
         # ticketing + evening + mobile -> parking (the headline interaction)
         if o.category == "parking":
             if s.vertical == "ticketing":
-                z += 0.6 + (1.3 if evening else 0.0) + (0.9 if s.device == "mobile" else 0.0)
+                zi += 0.6 + (1.3 if evening else 0.0) + (0.9 if s.device == "mobile" else 0.0)
             if s.vertical == "travel":
-                z += 0.5 + (0.4 if s.persona == "business_traveler" else 0.0)
+                zi += 0.5 + (0.4 if s.persona == "business_traveler" else 0.0)
             if v2:
-                z -= 1.5
+                zi -= 1.5
         if o.category == "rideshare":
             if s.vertical == "ticketing" and evening:
-                z += 1.0
+                zi += 1.0
             if night:
-                z += 0.5
+                zi += 0.5
             if o.id == "airport_transfer" and s.persona == "business_traveler":
-                z += 0.9
+                zi += 0.9
         # premium: high basket up, low basket down; v2 halves the effect
         if o.premium:
             eff = 1.3 if ratio > 1.3 else (-0.9 if ratio < 0.7 else 0.0)
-            z += eff * (0.5 if v2 else 1.0)
+            zi += eff * (0.5 if v2 else 1.0)
         # travel + weekend -> insurance
         if o.category == "insurance" and s.vertical == "travel":
-            z += 0.4 + (1.4 if weekend else 0.0)
+            zi += 0.4 + (1.4 if weekend else 0.0)
         # new shoppers like trials; returning less so
         if "trial" in tags:
-            z += 0.9 if s.segment == "new" else -0.2
+            zi += 0.9 if s.segment == "new" else -0.2
             if s.persona in ("student", "bargain_hunter"):
-                z += 0.5
+                zi += 0.5
         if o.category == "care" and s.vertical == "apparel":
-            z += 1.2
+            zi += 1.2
         if o.category == "warranty" and s.vertical == "electronics":
-            z += 1.0 + (0.5 if ratio > 1.0 else 0.0)
+            zi += 1.0 + (0.5 if ratio > 1.0 else 0.0)
         if o.category == "food_delivery":
             if night:
-                z += 0.8
+                zi += 0.8
             if s.persona == "family":
-                z += 0.5
+                zi += 0.5
             if v2 and o.id == "delivery_free_week" and evening:
-                z += 1.2
+                zi += 1.2
         if "subscription" in tags and s.device == "desktop":
-            z += 0.4
+            zi += 0.4
         if o.category == "charity":
-            z += 0.3 if s.device == "mobile" else 0.0
+            zi += 0.3 if s.device == "mobile" else 0.0
             if s.persona == "bargain_hunter":
-                z -= 0.5
+                zi -= 0.5
         if o.category == "fitness" and s.vertical == "apparel":
-            z += 0.7
+            zi += 0.7
         if o.category == "connectivity" and s.vertical == "travel":
-            z += 0.9
+            zi += 0.9
         if o.category == "streaming" and s.persona == "concertgoer":
-            z += 0.4
+            zi += 0.4
         if o.category == "parking" and s.persona == "concertgoer":
-            z += 0.4
+            zi += 0.4
+
+        z += CONTEXT_GAIN * zi
 
         # per-shopper random effects
         z += self._effect(f"g:{s.shopper_id}", 0.35)
@@ -168,9 +172,15 @@ class HiddenRule:
         return 1.0 / (1.0 + math.exp(-self.logit(s, o)))
 
     def sample(self, s: Situation, o: Offer, rng: np.random.Generator) -> str:
-        z = self.logit(s, o) + float(rng.normal(0.0, self.noise_sd))
+        return self.outcome(s, o, float(rng.normal()), float(rng.random()), float(rng.random()))
+
+    def outcome(
+        self, s: Situation, o: Offer, noise: float, u_accept: float, u_dismiss: float
+    ) -> str:
+        """Outcome from pre-drawn randomness (common random numbers across compared policies)."""
+        z = self.logit(s, o) + self.noise_sd * noise
         p = 1.0 / (1.0 + math.exp(-z))
-        if rng.random() < p:
+        if u_accept < p:
             return "accept"
         p_dismiss = 0.05 + 0.25 * (1.0 - min(1.0, p / 0.15))
-        return "dismiss" if rng.random() < p_dismiss else "ignore"
+        return "dismiss" if u_dismiss < p_dismiss else "ignore"

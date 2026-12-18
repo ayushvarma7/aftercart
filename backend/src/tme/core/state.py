@@ -1,0 +1,117 @@
+"""In-memory first-party shopper state and advertiser budget ledger (thread-safe).
+
+Persistence is handled by ``tme.storage`` which hydrates this at startup and mirrors writes.
+"""
+
+from __future__ import annotations
+
+import threading
+from collections import defaultdict
+
+from tme.core.context import ShopperHistory
+
+WEEK = 7 * 86400.0
+PRUNE_AFTER = 14 * 86400.0
+
+
+class ShopperState:
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._exposures: dict[str, list[tuple[float, str]]] = defaultdict(list)
+        self._accepted: dict[str, dict[str, float]] = defaultdict(dict)
+        self._accepted_tags: dict[str, set[str]] = defaultdict(set)
+        self._affinity: dict[str, dict[str, float]] = defaultdict(dict)
+        self._orders: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+
+    # ---- reads
+    def n_orders(self, shopper_id: str) -> int:
+        with self._lock:
+            return sum(self._orders[shopper_id].values()) if shopper_id in self._orders else 0
+
+    def history(self, shopper_id: str, ts: float, vertical: str) -> ShopperHistory:
+        with self._lock:
+            exp: dict[str, int] = defaultdict(int)
+            total = 0
+            for t, oid in self._exposures.get(shopper_id, ()):
+                if ts - WEEK <= t <= ts:
+                    exp[oid] += 1
+                    total += 1
+            orders = self._orders.get(shopper_id, {})
+            return ShopperHistory(
+                n_orders=sum(orders.values()),
+                orders_in_vertical=orders.get(vertical, 0),
+                exposures_7d=dict(exp),
+                total_exposures_7d=total,
+                converted=frozenset(self._accepted.get(shopper_id, {})),
+                accepted_tags=frozenset(self._accepted_tags.get(shopper_id, ())),
+                affinity=dict(self._affinity.get(shopper_id, {})),
+            )
+
+    def accepted_at(self, shopper_id: str, offer_id: str) -> float | None:
+        with self._lock:
+            return self._accepted.get(shopper_id, {}).get(offer_id)
+
+    # ---- writes
+    def record_order(self, shopper_id: str, vertical: str) -> None:
+        with self._lock:
+            self._orders[shopper_id][vertical] += 1
+
+    def record_exposure(self, shopper_id: str, offer_id: str, ts: float) -> None:
+        with self._lock:
+            lst = self._exposures[shopper_id]
+            lst.append((ts, offer_id))
+            if len(lst) > 64:
+                cutoff = ts - PRUNE_AFTER
+                self._exposures[shopper_id] = [e for e in lst if e[0] >= cutoff]
+
+    def record_accept(
+        self, shopper_id: str, offer_id: str, tags: tuple[str, ...], ts: float
+    ) -> None:
+        with self._lock:
+            self._accepted[shopper_id][offer_id] = ts
+            self._accepted_tags[shopper_id].update(tags)
+
+    def add_affinity(self, shopper_id: str, deltas: dict[str, float], clamp: float = 1.5) -> None:
+        with self._lock:
+            aff = self._affinity[shopper_id]
+            for k, d in deltas.items():
+                aff[k] = max(-clamp, min(clamp, aff.get(k, 0.0) + d))
+
+    def reset(self, shopper_id: str) -> None:
+        with self._lock:
+            for store in (
+                self._exposures,
+                self._accepted,
+                self._accepted_tags,
+                self._affinity,
+                self._orders,
+            ):
+                store.pop(shopper_id, None)
+
+    def n_shoppers(self) -> int:
+        with self._lock:
+            return len(set(self._orders) | set(self._exposures))
+
+
+class BudgetLedger:
+    """Advertiser spend per (advertiser, day). CPA spend is booked when an offer is accepted."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._spent: dict[tuple[str, str], float] = defaultdict(float)
+
+    def spent(self, advertiser_id: str, day: str) -> float:
+        with self._lock:
+            return self._spent[(advertiser_id, day)]
+
+    def book(self, advertiser_id: str, day: str, amount: float) -> None:
+        with self._lock:
+            self._spent[(advertiser_id, day)] += amount
+
+    def set_spent(self, advertiser_id: str, day: str, amount: float) -> None:
+        with self._lock:
+            self._spent[(advertiser_id, day)] = amount
+
+    def snapshot(self) -> dict[tuple[str, str], float]:
+        with self._lock:
+            return dict(self._spent)

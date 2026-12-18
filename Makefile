@@ -12,6 +12,9 @@ setup:
 data:
 	cd backend && ../$(PY) -m tme_data.build --datacard ../docs/DATA_CARD.md
 
+train:
+	cd backend && ../$(PY) scripts/train_lr.py --seed 21 --n-train 60000
+
 lint:
 	cd backend && ../.venv/bin/ruff check . && ../.venv/bin/ruff format --check .
 

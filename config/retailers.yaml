@@ -1,6 +1,7 @@
 # Five fictional stores. Theme tokens drive the website; exclusions drive eligibility.
 retailers:
   - id: stagepass
+    typical_basket: 95.0
     name: Stagepass
     vertical: ticketing
     tagline: Live nights, sorted.
@@ -8,6 +9,7 @@ retailers:
     excluded_categories: [competitor_ticketing]
     excluded_advertisers: []
   - id: threadline
+    typical_basket: 75.0
     name: Threadline
     vertical: apparel
     tagline: Clothes with a point of view.
@@ -15,6 +17,7 @@ retailers:
     excluded_categories: [apparel_retail]
     excluded_advertisers: []
   - id: farway
+    typical_basket: 420.0
     name: Farway
     vertical: travel
     tagline: Go further for less.
@@ -22,6 +25,7 @@ retailers:
     excluded_categories: [travel_booking]
     excluded_advertisers: []
   - id: voltcart
+    typical_basket: 260.0
     name: Voltcart
     vertical: electronics
     tagline: Plug in. Power up.
@@ -29,6 +33,7 @@ retailers:
     excluded_categories: [electronics_retail]
     excluded_advertisers: []
   - id: pantrynow
+    typical_basket: 68.0
     name: Pantry Now
     vertical: food
     tagline: Stocked before you ask.

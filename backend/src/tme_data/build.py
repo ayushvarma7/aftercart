@@ -184,7 +184,7 @@ def build_personas(
             their = by_cust.get_group(ck).tail(6)
             q = orders["basket_value"].rank(pct=True).loc[their.index].to_numpy()
             for (_, o), qq in zip(their.iterrows(), q, strict=True):
-                v = vert if rng.random() < 0.75 else str(rng.choice(W.VERTICALS))
+                v = vert if (vert and rng.random() < 0.75) else str(rng.choice(W.VERTICALS))
                 days_ago = max(1, int((last_ts - o["ts"]).days % 60) + 1)
                 history.append(
                     {
