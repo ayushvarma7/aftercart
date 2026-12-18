@@ -7,8 +7,8 @@ below was measured by a command in this repository; nothing is estimated.
 
 | SLO | Target | Measured | How |
 |---|---|---|---|
-| Decision latency, p95 | at most 50 ms | 4.2 ms (200 req/s for 30 s, 6,000 of 6,000 ok) | `make gate-perf`, [reports/load.json](../reports/load.json) |
-| Decision latency, p99 | at most 100 ms | 9.6 ms (same run) | same |
+| Decision latency, p95 | at most 50 ms | 3.3 ms (200 req/s for 30 s, 6,000 of 6,000 ok) | `make gate-perf`, [reports/load.json](../reports/load.json) |
+| Decision latency, p99 | at most 100 ms | 11.0 ms (same run) | same |
 | Checkout availability | 99.9% of checkouts complete | 100% in every chaos scenario below | `make chaos` |
 | Soak stability | no failures, memory flat, latency flat for 10 minutes | 51,782 requests, 0 failures, RSS change -4.9% after warm-up, p95 5.6 ms to 7.4 ms | `make soak`, [reports/soak.json](../reports/soak.json) |
 

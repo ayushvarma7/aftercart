@@ -73,7 +73,7 @@ Acceptance is simulated, so these numbers show how well the engine **learns a kn
 | Sequencing three offers on confirmation | 2.28 vs 1.54 per session (more offers, lower accept rate each) |
 | Abandonment guardrail | abandon rate 1.57% to 1.05%; net per session 4.14 to 4.09, so at a 12% margin the guardrail costs a little revenue |
 | Sequential test false positives | 0.014 over 1,000 simulated A/A streams peeking at every step (nominal 0.05) |
-| Decision latency | p95 4.2 ms at 200 requests per second (SLO 50 ms) |
+| Decision latency | p95 3.3 ms at 200 requests per second (SLO 50 ms) |
 | Chaos drills | 0 failed checkouts in all 10 drills; fallback tier recorded per decision |
 | 10 minute soak | 51,782 requests, 0 failures, memory flat, p95 5.6 ms to 7.4 ms |
 

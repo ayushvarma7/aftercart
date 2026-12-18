@@ -66,7 +66,7 @@ class LinTSPolicy(Policy):
 
     # ---- posterior helpers
     def _logit_var(self, X: Vec) -> Vec:
-        return np.asarray(np.einsum("ij,jk,ik->i", X, self.Ainv, X) * self.v**2)
+        return np.asarray(np.sum((X @ self.Ainv) * X, axis=1) * self.v**2)
 
     def score(self, X: Vec, offers: list[Offer], rng: np.random.Generator) -> Scores:
         m = X @ self.theta
