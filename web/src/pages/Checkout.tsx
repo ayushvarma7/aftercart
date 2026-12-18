@@ -41,8 +41,8 @@ import {
 import type { CardErrors } from '../checkout/card'
 
 const STEPS = [
-  'Contacting your bank (pretend)…',
-  'Confirming payment (pretend)…',
+  'Contacting your bank…',
+  'Confirming payment…',
   'Choosing your one offer…',
   'Decision made',
 ]
@@ -162,7 +162,7 @@ export function Checkout() {
     await sleep(700)
     if (number === DECLINE_CARD) {
       setStep(null)
-      setError('Your card was declined (demo). Try the default demo card or a different one.')
+      setError('Your card was declined. Please try a different card.')
       return
     }
     if (number === CHALLENGE_CARD) {
@@ -171,7 +171,7 @@ export function Checkout() {
       setChallenge(false)
       if (!ok) {
         setStep(null)
-        setError('Verification was cancelled, so nothing was charged.')
+        setError('Verification was cancelled and your card was not charged.')
         return
       }
     }
@@ -250,7 +250,7 @@ export function Checkout() {
 
   return (
     <div style={storeStyle(store)} className="min-h-screen">
-      <StoreBar name={store?.name ?? ''} storeId={storeId} step="Secure checkout (demo)" />
+      <StoreBar name={store?.name ?? ''} storeId={storeId} step="Secure checkout" />
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <Link
           to={`/s/${storeId}/cart`}
@@ -299,13 +299,6 @@ export function Checkout() {
             className="space-y-4 rounded-2xl p-5 shadow-sm ring-1 ring-black/10"
             style={{ background: 'var(--surface)' }}
           >
-            <div
-              role="note"
-              className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-            >
-              <strong>Demo, nothing is charged.</strong> Every field holds a fake prefilled value.
-              Please do not type real payment or personal details.
-            </div>
             <h2
               ref={heading}
               tabIndex={-1}
@@ -328,7 +321,7 @@ export function Checkout() {
                   value={form.email}
                   onChange={(e) => patch({ email: e.target.value })}
                   error={errors.email}
-                  hint="We send the receipt here (demo address)."
+                  hint="We send your receipt here."
                 />
                 <Field
                   id="phone"
@@ -370,11 +363,7 @@ export function Checkout() {
                   onChange={(e) => patch({ line1: e.target.value })}
                   error={errors.line1}
                 />
-                <div
-                  role="group"
-                  aria-label="Suggested addresses (demo)"
-                  className="flex flex-wrap gap-2"
-                >
+                <div role="group" aria-label="Suggested addresses" className="flex flex-wrap gap-2">
                   <span className="text-xs opacity-80">Suggestions:</span>
                   {ADDRESS_SUGGESTIONS.map((a) => (
                     <button
@@ -514,7 +503,7 @@ export function Checkout() {
                     Express checkout
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {['Express pay', 'Wallet pay', 'Pay in 4 (demo)'].map((n) => (
+                    {['Express pay', 'Wallet pay', 'Pay in 4'].map((n) => (
                       <button
                         key={n}
                         type="button"
@@ -604,11 +593,6 @@ export function Checkout() {
                     />
                   </div>
                 )}
-                <p className="text-xs opacity-80">
-                  Demo cards: 4242 4242 4242 4242 works,{' '}
-                  {DECLINE_CARD.replace(/(.{4})/g, '$1 ').trim()} is declined,{' '}
-                  {CHALLENGE_CARD.replace(/(.{4})/g, '$1 ').trim()} asks you to verify.
-                </p>
                 {error && (
                   <p
                     role="alert"
@@ -690,12 +674,12 @@ export function Checkout() {
                     if (code.trim() === CHALLENGE_CODE) {
                       setCodeError('')
                       verify.current?.(true)
-                    } else setCodeError('That code is not right. Use the demo code shown.')
+                    } else setCodeError('That code is not right. Please try again.')
                   }}
                 >
                   <h2 className="text-lg font-bold">Verify your payment</h2>
                   <p className="mt-1 text-sm text-slate-600">
-                    Your bank (pretend) texted a code to your phone. Demo code:{' '}
+                    Your bank sent a code to your phone. Code:{' '}
                     <strong className="tnum">{CHALLENGE_CODE}</strong>
                   </p>
                   <label htmlFor="otp" className="mt-4 block text-sm font-medium">

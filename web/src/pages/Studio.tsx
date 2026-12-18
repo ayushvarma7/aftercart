@@ -58,9 +58,9 @@ export function Studio() {
       <header>
         <h1 className="text-3xl font-bold">Campaign Studio</h1>
         <p className="mt-1 text-muted">
-          Launch an offer as a fictional advertiser. It is live for shoppers within a second. The
-          ranking value is P(accept) × bid × quality, so a higher bid helps but cannot buy its way
-          past an offer shoppers dismiss.
+          Launch an offer as an advertiser. It is live for shoppers within a second. The ranking
+          value is P(accept) × bid × quality, so a higher bid helps but cannot buy its way past an
+          offer shoppers dismiss.
         </p>
       </header>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">

@@ -10,11 +10,11 @@ export function DemoPanel() {
         <div
           id="demo-panel"
           role="region"
-          aria-label="Demo controls"
+          aria-label="Session controls"
           className="mb-2 w-[min(92vw,640px)] overflow-hidden rounded-2xl bg-night text-white shadow-2xl ring-1 ring-white/10"
         >
           <div className="px-4 pt-3 text-xs uppercase tracking-widest text-white/80">
-            Demo controls: change who is shopping, when and on what
+            Session controls: change who is shopping, when and on what
           </div>
           <ControlsBar />
         </div>
@@ -28,7 +28,7 @@ export function DemoPanel() {
         className="inline-flex items-center gap-2 rounded-full bg-night px-4 py-2.5 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15 hover:bg-slate-800"
       >
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-300" />
-        {open ? 'Hide demo controls' : 'Demo controls'}
+        {open ? 'Hide session controls' : 'Session controls'}
       </button>
     </div>
   )

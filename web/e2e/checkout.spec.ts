@@ -104,7 +104,7 @@ test('multi-step checkout: validation, persistence, delivery, declined and verif
   await expect(page.getByTestId('delivery-timeline')).toBeVisible()
   await expect(page.getByTestId('order-total')).toBeVisible()
   await page.getByTestId('create-account').click()
-  await expect(page.getByText(/Demo account created/)).toBeVisible()
+  await expect(page.getByText(/Account created for/)).toBeVisible()
   await page.waitForTimeout(1200) // let the offer card finish fading in
   await scan(page)
 })

@@ -134,9 +134,7 @@ export function Confirmation() {
                   </span>
                 ) : null}
               </p>
-              <p className="mt-1 text-xs opacity-90 tnum">
-                Order {orderId} · demo only, nothing was charged
-              </p>
+              <p className="mt-1 text-xs opacity-90 tnum">Order {orderId}</p>
             </div>
           </div>
         </section>

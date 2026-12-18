@@ -194,7 +194,7 @@ class Service:
             title=o.title,
             body=o.body,
             cta=f"{o.cta}",
-            advertiser=f"{adv.name} (fictional)",
+            advertiser=adv.name,
             icon=o.icon,
             payout=o.payout,
             retailer_share=o.retailer_share,

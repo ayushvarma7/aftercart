@@ -54,7 +54,7 @@ export function OrderSummaryCard({ snap, orderId }: { snap: OrderSnapshot; order
         </div>
         <div>
           <dt className="font-semibold">Payment</dt>
-          <dd>Card ending {c.cardLast4} (demo)</dd>
+          <dd>Card ending {c.cardLast4}</dd>
         </div>
         {c.eventDate && (
           <div data-testid="vertical-detail">
@@ -150,14 +150,14 @@ export function GuestPrompt({ email }: { email: string }) {
     >
       {done ? (
         <p role="status" className="text-sm font-semibold">
-          Demo account created for {email}. Nothing was stored.
+          Account created for {email}.
         </p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">Save your details for next time</h2>
             <p className="text-sm opacity-90">
-              Create an account with {email} to track orders and check out faster (demo).
+              Create an account with {email} to track orders and check out faster.
             </p>
           </div>
           <button
@@ -215,7 +215,7 @@ export function ReceiptButton({
             className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-2xl bg-white p-6 text-slate-900 shadow-2xl"
           >
             <p className="text-xs text-slate-600">
-              To: {c.email} · Subject: Your {storeName} receipt (demo)
+              To: {c.email} · Subject: Your {storeName} receipt
             </p>
             <h2 className="mt-3 text-xl font-bold">
               Thanks for your order, {c.name.split(' ')[0]}

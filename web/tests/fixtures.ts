@@ -8,7 +8,7 @@ export const decision: DecideResponse = {
     title: 'Reserve parking near the venue',
     body: 'Skip the queue on show night.',
     cta: 'Add parking',
-    advertiser: 'ParkRight (fictional)',
+    advertiser: 'ParkRight',
     icon: 'P',
     payout: 12,
     retailer_share: 0.4,

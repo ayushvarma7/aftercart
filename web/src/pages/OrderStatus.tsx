@@ -16,9 +16,9 @@ import { useStore } from './Store'
 
 const STAGES = [
   { label: 'Order placed', note: 'We have your order.' },
-  { label: 'Packed', note: 'Being packed at the warehouse (pretend).' },
-  { label: 'Shipped', note: 'On its way to you (pretend).' },
-  { label: 'Delivered', note: 'Estimated tomorrow by 6 pm (pretend).' },
+  { label: 'Packed', note: 'Being packed at the warehouse.' },
+  { label: 'Shipped', note: 'On its way to you.' },
+  { label: 'Delivered', note: 'Estimated tomorrow by 6 pm.' },
 ]
 
 export function OrderStatus() {
@@ -83,7 +83,7 @@ export function OrderStatus() {
           <h1 className="text-2xl font-extrabold">Order status</h1>
           <p className="mt-1 text-sm opacity-90 tnum">
             Order {orderId} · {snap.items.map((i) => `${i.qty} × ${i.name}`).join(', ')} ·{' '}
-            {money(snap.total)} · demo only
+            {money(snap.total)}
           </p>
           <ol className="mt-5 grid gap-3 sm:grid-cols-4" data-testid="timeline">
             {STAGES.map((s, i) => (

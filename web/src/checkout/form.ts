@@ -48,7 +48,7 @@ export const defaultForm = (): CheckoutForm => ({
 
 const key = (store: string) => `tme:checkout:${store}`
 
-/** Form state that survives a refresh (sessionStorage, per store). Only demo values live here. */
+/** Form state that survives a refresh (sessionStorage, per store). Card details are excluded. */
 export function useCheckoutForm(storeId: string) {
   const [form, setForm] = useState<CheckoutForm>(() => {
     try {
@@ -60,7 +60,12 @@ export function useCheckoutForm(storeId: string) {
     return defaultForm()
   })
   useEffect(() => {
-    sessionStorage.setItem(key(storeId), JSON.stringify(form))
+    // card details are never written to storage
+    const safe: Partial<CheckoutForm> = { ...form }
+    delete safe.cardNumber
+    delete safe.cardExpiry
+    delete safe.cardCvc
+    sessionStorage.setItem(key(storeId), JSON.stringify(safe))
   }, [form, storeId])
   const patch = useCallback((p: Partial<CheckoutForm>) => setForm((f) => ({ ...f, ...p })), [])
   const reset = useCallback(() => {

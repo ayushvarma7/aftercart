@@ -17,7 +17,7 @@ export function Home() {
       <section className="bg-night px-4 pb-16 pt-12 text-white sm:px-6">
         <div className="mx-auto max-w-5xl">
           <p className="mb-3 inline-block rounded-full border border-amber-300/40 px-3 py-1 text-xs uppercase tracking-widest text-amber-300">
-            Fictional demo · real decisions
+            Post-purchase offers
           </p>
           <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
             Every checkout is a <span className="text-amber-300">moment</span>.
@@ -25,8 +25,8 @@ export function Home() {
           <p className="mt-5 max-w-2xl text-lg text-white/75">
             The instant someone clicks Pay, intent and trust peak. This site shows how a platform
             picks <em>one</em> extra offer for that moment in milliseconds, and how it learns from
-            every accept, ignore and “not relevant”. Shop, pay with fake card details, and watch the
-            offer change with the order, the hour, the device and who you are.
+            every accept, ignore and “not relevant”. Shop, check out, and watch the offer change
+            with the order, the hour, the device and who you are.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
@@ -72,7 +72,7 @@ export function Home() {
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-1 text-2xl font-semibold">Pick a store</h2>
           <p className="mb-6 text-muted">
-            Five fictional retailers, each with its own look and its own offer exclusions.
+            Five retailers, each with its own look and its own offer exclusions.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(stores.data ?? []).map((st) => (
@@ -100,7 +100,7 @@ export function Home() {
           <ol className="mt-10 grid gap-3 text-sm text-muted sm:grid-cols-3">
             {[
               'Choose a shopper (new or returning) and a device in the bar above. Try time travel to change the hour.',
-              'Add products, check out with the pre-filled demo card, and press Pay.',
+              'Add products, check out with the pre-filled details, and press Pay.',
               'Look at the offer card. Expand “Why this offer?”, respond, then watch the model learn.',
             ].map((t, i) => (
               <li key={i} className="flex gap-3 rounded-xl bg-surface p-4 shadow-sm">

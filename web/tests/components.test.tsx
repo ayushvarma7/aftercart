@@ -10,7 +10,7 @@ describe('OfferCard', () => {
     const onRespond = vi.fn()
     render(<OfferCard res={decision} onRespond={onRespond} />)
     expect(screen.getByText('Reserve parking near the venue')).toBeInTheDocument()
-    expect(screen.getByText(/Sponsored · ParkRight \(fictional\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Sponsored · ParkRight/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Add parking' }))
     await userEvent.click(screen.getByRole('button', { name: 'No thanks' }))
     await userEvent.click(screen.getByRole('button', { name: 'Not relevant' }))
