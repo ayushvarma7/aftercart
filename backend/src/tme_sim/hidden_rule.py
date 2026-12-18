@@ -71,11 +71,14 @@ def _hash_normal(key: str) -> float:
 
 
 class HiddenRule:
-    def __init__(self, version: str = "rule_v1", noise_sd: float = 0.3) -> None:
+    def __init__(
+        self, version: str = "rule_v1", noise_sd: float = 0.3, taste_sd: float = 0.5
+    ) -> None:
         if version not in RULE_VERSIONS:
             raise ValueError(f"unknown rule version {version}")
         self.version = version
         self.noise_sd = noise_sd
+        self.taste_sd = taste_sd  # persistence of shopper x category taste
         self._effects: dict[str, float] = {}
         self.offer_lift: dict[str, float] = {}  # runtime-launched offers: true appeal (logit)
 
@@ -160,7 +163,7 @@ class HiddenRule:
         z += self.offer_lift.get(o.id, 0.0)
         # per-shopper random effects
         z += self._effect(f"g:{s.shopper_id}", 0.35)
-        z += self._effect(f"c:{s.shopper_id}:{o.category}", 0.5)
+        z += self._effect(f"c:{s.shopper_id}:{o.category}", self.taste_sd)
         # state terms
         z -= 0.5 * s.exposures_7d
         if s.already_converted:
