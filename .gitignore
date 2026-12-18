@@ -17,3 +17,4 @@ web/test-results/
 .DS_Store
 *.egg-info/
 .claude/
+*.tsbuildinfo
