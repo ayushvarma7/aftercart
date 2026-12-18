@@ -38,7 +38,7 @@ const KEY = 'tme:session:v1'
 export function defaultState(): SessionState {
   const narrow = typeof window !== 'undefined' && window.innerWidth < 768
   return {
-    shopperId: 'shp_demo_maya',
+    shopperId: 'shp_demo_ayush',
     device: narrow ? 'mobile' : 'desktop',
     policy: 'lin_ts',
     consent: 'full',

@@ -67,7 +67,7 @@ def test_schema(tmp_path: Path) -> None:
         cat = pd.read_parquet(tmp_path / f"catalog_{rid}.parquet")
         assert len(cat) == 24 and (cat["price"] > 0).all()
     personas = json.loads((tmp_path / "personas.json").read_text())
-    assert {p["id"] for p in personas} >= {"maya", "dev"}
+    assert {p["id"] for p in personas} >= {"ayush", "dev"}
     assert [p for p in personas if p["segment"] == "new"][0]["history"] == []
 
 

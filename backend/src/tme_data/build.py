@@ -159,9 +159,9 @@ def build_personas(
 ) -> list[dict[str, Any]]:
     """Demo personas backed by real customers' cadence (not their identities)."""
     specs = [
-        ("maya", "Maya", "concertgoer", "returning", "ticketing", "mobile"),
+        ("ayush", "Ayush", "concertgoer", "returning", "ticketing", "mobile"),
         ("dev", "Dev", None, "new", None, "mobile"),
-        ("priya", "Priya", "business_traveler", "returning", "travel", "desktop"),
+        ("jessica", "Jessica", "business_traveler", "returning", "travel", "desktop"),
         ("sam", "Sam", "student", "returning", "apparel", "mobile"),
         ("lena", "Lena", "family", "returning", "food", "desktop"),
         ("jo", "Jo", "bargain_hunter", "returning", "electronics", "tablet"),

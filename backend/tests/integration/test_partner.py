@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 BASE = {
-    "shopper_id": "shp_demo_maya",
+    "shopper_id": "shp_demo_ayush",
     "retailer_id": "stagepass",
     "items": [{"product_id": "sp_104", "category": "concert", "price": 89.0, "qty": 2}],
     "device": "mobile",

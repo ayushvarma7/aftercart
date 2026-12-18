@@ -17,7 +17,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 BASE = {
-    "shopper_id": "shp_demo_maya",
+    "shopper_id": "shp_demo_ayush",
     "retailer_id": "stagepass",
     "items": [{"product_id": "sp_104", "category": "concert", "price": 89.0, "qty": 2}],
     "device": "mobile",
@@ -53,7 +53,7 @@ def test_contextual_consent_learns_nothing_personal(client: TestClient) -> None:
 def test_contextual_features_ignore_history(client: TestClient) -> None:
     eng = client.app.state.service.engine  # type: ignore[attr-defined]
     a = client.post("/v1/shoppers", json={"name": "A", "device": "mobile"}).json()["shopper_id"]
-    # give "maya" history by an accepted order, then compare features under contextual consent
+    # give "ayush" history by an accepted order, then compare features under contextual consent
     for _ in range(3):
         d = client.post("/v1/decide", json={**BASE, "policy": "popularity"}).json()
         client.post("/v1/feedback", json={"decision_id": d["decision_id"], "outcome": "accept"})

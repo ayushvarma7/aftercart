@@ -14,7 +14,7 @@ export function Home() {
   const s = live.data
   return (
     <div>
-      <section className="bg-[radial-gradient(900px_400px_at_85%_-10%,#e5e1ff,transparent),radial-gradient(700px_380px_at_0%_0%,#d9f0ff,transparent)] bg-white px-4 pb-16 pt-12 text-ink sm:px-6">
+      <section className="bg-[radial-gradient(900px_400px_at_85%_-10%,#ffe1e1,transparent),radial-gradient(700px_380px_at_0%_0%,#ececef,transparent)] bg-white px-4 pb-16 pt-12 text-ink sm:px-6">
         <div className="mx-auto max-w-5xl">
           <p className="mb-3 inline-block rounded-full border border-brand/30 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-brand">
             Post-purchase offers

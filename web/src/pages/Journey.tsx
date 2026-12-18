@@ -102,7 +102,7 @@ export function Journey() {
                     <XAxis type="number" fontSize={11} />
                     <YAxis type="category" dataKey="key" fontSize={11} width={110} />
                     <Tooltip />
-                    <Bar dataKey="v" fill="#6366f1" radius={3} />
+                    <Bar dataKey="v" fill="#bf0000" radius={3} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

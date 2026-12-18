@@ -70,4 +70,4 @@ def test_reset_clears_crowd_but_keeps_personas(client: TestClient) -> None:
     assert client.get("/v1/metrics/summary?window=0").json()["n_decisions"] == 60
     client.post("/v1/sim/reset")
     assert client.get("/v1/metrics/summary?window=0").json()["n_decisions"] == 0
-    assert client.get("/v1/shoppers/shp_demo_maya").json()["n_orders"] > 0
+    assert client.get("/v1/shoppers/shp_demo_ayush").json()["n_orders"] > 0

@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 ORDER = {
-    "shopper_id": "shp_demo_maya",
+    "shopper_id": "shp_demo_ayush",
     "retailer_id": "stagepass",
     "items": [{"product_id": "sp_104", "category": "concert", "price": 89.0, "qty": 2}],
     "device": "mobile",
@@ -69,7 +69,7 @@ def test_decide_feedback_flow(client: TestClient) -> None:
     )
     assert again.json()["duplicate"] is True
     # journey shows the order, offer, and response
-    j = client.get("/v1/shoppers/shp_demo_maya/journey").json()
+    j = client.get("/v1/shoppers/shp_demo_ayush/journey").json()
     first = j["orders"][0]
     assert first["decision_id"] == d["decision_id"] and first["outcome"] == "accept"
     assert j["affinity"]
@@ -87,7 +87,7 @@ def test_persistence_across_restart(tmp_path: Path) -> None:
         c.post("/v1/feedback", json={"decision_id": d["decision_id"], "outcome": "accept"})
         oid = d["offer"]["offer_id"]
     s2 = Service(path)
-    h = s2.engine.state.history("shp_demo_maya", time.time(), "ticketing")
+    h = s2.engine.state.history("shp_demo_ayush", time.time(), "ticketing")
     assert oid in h.converted and h.affinity.get(f"offer:{oid}", 0) > 0
     assert s2.hydrated["accepts"] >= 1
 
@@ -145,12 +145,12 @@ def test_decide_returns_stage_timings(client: TestClient) -> None:
 
 
 def test_whatif_is_a_dry_run(client: TestClient) -> None:
-    before = client.get("/v1/shoppers/shp_demo_maya/journey").json()
+    before = client.get("/v1/shoppers/shp_demo_ayush/journey").json()
     w = client.post(
         "/v1/whatif", json={**ORDER, "client_time": {**ORDER["client_time"], "local_hour": 9}}
     )
     assert w.status_code == 200 and w.json()["explanation"]["candidates"]
-    after = client.get("/v1/shoppers/shp_demo_maya/journey").json()
+    after = client.get("/v1/shoppers/shp_demo_ayush/journey").json()
     assert before == after
     # a dry run never opens a feedback slot
     fb = client.post(

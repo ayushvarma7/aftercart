@@ -19,7 +19,7 @@ from pathlib import Path
 
 import httpx
 
-SHOPPERS = ["shp_demo_maya", "shp_demo_dev", "shp_demo_priya", "shp_demo_sam", "shp_demo_lena", "shp_demo_jo"]
+SHOPPERS = ["shp_demo_ayush", "shp_demo_dev", "shp_demo_jessica", "shp_demo_sam", "shp_demo_lena", "shp_demo_jo"]
 STORES = {
     "stagepass": ("concert", 89.0),
     "threadline": ("apparel", 64.0),

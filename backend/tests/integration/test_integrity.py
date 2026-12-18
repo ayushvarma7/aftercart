@@ -23,7 +23,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 BASE = {
-    "shopper_id": "shp_demo_maya",
+    "shopper_id": "shp_demo_ayush",
     "retailer_id": "stagepass",
     "items": [{"product_id": "sp_104", "category": "concert", "price": 89.0, "qty": 2}],
     "device": "mobile",
@@ -159,7 +159,7 @@ def test_budgets_hold_with_50_concurrent_decide_and_accept(client: TestClient) -
     accepted: list[int] = []
 
     def go(i: int) -> None:
-        req = S.DecideRequest(**{**BASE, "shopper_id": f"shp_demo_maya"})  # noqa: F541
+        req = S.DecideRequest(**{**BASE, "shopper_id": f"shp_demo_ayush"})  # noqa: F541
         d = svc.decide(req)
         if d.offer and d.offer.offer_id == oid:
             svc.feedback(S.FeedbackRequest(decision_id=d.decision_id, outcome="accept"))

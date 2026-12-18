@@ -5,13 +5,13 @@
 
 /* Design tokens. Platform pages use these; storefronts override --bg/--surface/--ink per retailer. */
 :root {
-  --c-bg: #f6f9fc;
+  --c-bg: #f7f7f8;
   --c-surface: #ffffff;
-  --c-sunken: #eef2f7;
-  --c-ink: #0a2540;
-  --c-muted: #425466;
-  --c-line: #e3e8ee;
-  --c-brand: #635bff;
+  --c-sunken: #f0f0f2;
+  --c-ink: #1c1c1e;
+  --c-muted: #5b5b64;
+  --c-line: #e4e4e8;
+  --c-brand: #bf0000;
   --c-brand-ink: #ffffff;
   --c-moment: #f5b301;
 }
@@ -61,7 +61,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 :focus-visible {
-  outline: 3px solid #635bff;
+  outline: 3px solid #bf0000;
   outline-offset: 2px;
 }
 @keyframes rise {

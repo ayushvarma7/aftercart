@@ -784,7 +784,7 @@ export interface components {
      *       ],
      *       "policy": "lin_ts",
      *       "retailer_id": "stagepass",
-     *       "shopper_id": "shp_demo_maya"
+     *       "shopper_id": "shp_demo_ayush"
      *     }
      */
     DecideRequest: {

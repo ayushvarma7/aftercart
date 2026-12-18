@@ -1,21 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'tme:theme:v2'
 
-function initial(): Theme {
-  const saved = localStorage.getItem(KEY)
-  if (saved === 'light' || saved === 'dark') return saved
-  return 'light'
-}
-
-/** Platform theme (storefronts keep their own retailer theme). */
+/** The platform pages are light only; the hook is kept so callers stay unchanged. */
 export function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(initial)
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem(KEY, theme)
-  }, [theme])
-  const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [])
-  return [theme, toggle]
+  const toggle = useCallback(() => undefined, [])
+  return ['light', toggle]
 }

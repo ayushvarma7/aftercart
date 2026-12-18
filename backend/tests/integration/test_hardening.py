@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 BASE = {
-    "shopper_id": "shp_demo_maya",
+    "shopper_id": "shp_demo_ayush",
     "retailer_id": "stagepass",
     "items": [{"product_id": "sp_104", "category": "concert", "price": 89.0, "qty": 2}],
     "device": "mobile",
@@ -114,7 +114,7 @@ def test_bot_burst_feedback_is_recorded_but_not_learned(client: TestClient) -> N
     )  # second feedback inside the burst window is "bot"
     learned = []
     for _ in range(2):
-        d = client.post("/v1/decide", json={**BASE, "shopper_id": "shp_demo_maya"}).json()
+        d = client.post("/v1/decide", json={**BASE, "shopper_id": "shp_demo_ayush"}).json()
         if not d.get("offer"):
             pytest.skip("no offer shown")
         r = client.post(
@@ -147,7 +147,7 @@ def test_decide_never_fails_for_any_valid_request(tmp_path) -> None:  # type: ig
     )
     req = st.fixed_dictionaries(
         {
-            "shopper_id": st.sampled_from(["shp_demo_maya", "shp_demo_leo", "shp_new_guest"]),
+            "shopper_id": st.sampled_from(["shp_demo_ayush", "shp_demo_leo", "shp_new_guest"]),
             "retailer_id": st.sampled_from(
                 ["stagepass", "threadline", "farway", "voltcart", "pantrynow"]
             ),

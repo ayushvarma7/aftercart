@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { cn } from '../../lib/cn'
 
 const STAGES = [
-  { key: 'eligibility', label: 'Eligibility', color: '#6366f1' },
+  { key: 'eligibility', label: 'Eligibility', color: '#bf0000' },
   { key: 'features', label: 'Features', color: '#0ea5e9' },
   { key: 'scoring', label: 'Scoring', color: '#10b981' },
   { key: 'selection', label: 'Selection', color: '#f59e0b' },

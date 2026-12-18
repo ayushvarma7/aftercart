@@ -12,7 +12,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const { pathname } = useLocation()
   const isStore = pathname.startsWith('/s/')
-  const [theme, toggleTheme] = useTheme()
+  useTheme()
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -46,33 +46,6 @@ export function Layout() {
               <NavLink to="/insights" className={link}>
                 Insights
               </NavLink>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="ml-1 rounded-lg p-2 text-muted hover:bg-sunken hover:text-ink"
-              >
-                {theme === 'dark' ? (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
-                    <path
-                      d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </button>
             </nav>
           </div>
           <ControlsBar />
