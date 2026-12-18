@@ -1,0 +1,223 @@
+{
+ "command": "run_comparison.py --policies ['random', 'popularity', 'logistic', 'eps_greedy', 'lin_ts', 'lin_ts_cold', 'lin_ts_discounted'] --n 40000 --offset 60000 --seed 31 --rule rule_v1",
+ "args": {
+  "policies": "random popularity logistic eps_greedy lin_ts lin_ts_cold lin_ts_discounted",
+  "n": "40000",
+  "offset": "60000",
+  "seed": "31",
+  "rule": "rule_v1",
+  "out": "/Users/ayush/Downloads/CLAUDE/transaction-moment-engine/reports/results.json"
+ },
+ "results": {
+  "random": {
+   "n": 40000,
+   "accept_rate": 0.02915,
+   "accept_rate_when_shown": 0.029446675253175746,
+   "dismiss_rate": 0.248825,
+   "show_nothing_rate": 0.010075,
+   "explore_share": 0.989925,
+   "rpt": 0.414925,
+   "retailer_revenue_pt": 0.1591175,
+   "platform_revenue_pt": 0.2558075,
+   "p50_ms": 0.08741696365177631,
+   "p95_ms": 0.10945799294859171,
+   "p99_ms": 0.1331258250866087,
+   "rpt_ci": [
+    0.414925,
+    0.3885475,
+    0.441419375
+   ],
+   "accept_ci": [
+    0.02915,
+    0.027349375,
+    0.030851249999999997
+   ],
+   "mean_regret": 1.3957902998335394,
+   "lift_vs_random": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "popularity": {
+   "n": 40000,
+   "accept_rate": 0.048675,
+   "accept_rate_when_shown": 0.0593760483059376,
+   "dismiss_rate": 0.182475,
+   "show_nothing_rate": 0.180225,
+   "explore_share": 0.0,
+   "rpt": 1.057925,
+   "retailer_revenue_pt": 0.42194125000000005,
+   "platform_revenue_pt": 0.6359837500000001,
+   "p50_ms": 0.09191699791699648,
+   "p95_ms": 0.11470902245491743,
+   "p99_ms": 0.12145942542701968,
+   "rpt_ci": [
+    1.057925,
+    1.008868125,
+    1.1052199999999999
+   ],
+   "accept_ci": [
+    0.048675,
+    0.046599375000000005,
+    0.050850624999999997
+   ],
+   "mean_regret": 0.33933257470949846,
+   "lift_vs_random": [
+    1.549677652587817,
+    1.3819355401506,
+    1.7050191126926146
+   ]
+  },
+  "logistic": {
+   "n": 40000,
+   "accept_rate": 0.06475,
+   "accept_rate_when_shown": 0.0673777315296566,
+   "dismiss_rate": 0.198925,
+   "show_nothing_rate": 0.039,
+   "explore_share": 0.0,
+   "rpt": 1.2476,
+   "retailer_revenue_pt": 0.48817375,
+   "platform_revenue_pt": 0.7594262500000001,
+   "p50_ms": 0.10499998461455107,
+   "p95_ms": 0.13008300447836518,
+   "p99_ms": 0.14250086678657697,
+   "rpt_ci": [
+    1.2476,
+    1.195298125,
+    1.29661875
+   ],
+   "accept_ci": [
+    0.06475,
+    0.062371875,
+    0.067150625
+   ],
+   "mean_regret": 0.13156334865026487,
+   "lift_vs_random": [
+    2.0068084593601254,
+    1.814833981897882,
+    2.203443913418226
+   ]
+  },
+  "eps_greedy": {
+   "n": 40000,
+   "accept_rate": 0.059625,
+   "accept_rate_when_shown": 0.0653102579549811,
+   "dismiss_rate": 0.191725,
+   "show_nothing_rate": 0.08705,
+   "explore_share": 0.0145,
+   "rpt": 1.12775,
+   "retailer_revenue_pt": 0.4407975,
+   "platform_revenue_pt": 0.6869525,
+   "p50_ms": 0.10595796629786491,
+   "p95_ms": 0.13033300638198853,
+   "p99_ms": 0.17384730803314868,
+   "rpt_ci": [
+    1.12775,
+    1.07784375,
+    1.17838625
+   ],
+   "accept_ci": [
+    0.059625,
+    0.057048749999999995,
+    0.061703125
+   ],
+   "mean_regret": 0.2798030308152588,
+   "lift_vs_random": [
+    1.7179610773031273,
+    1.5363931233698354,
+    1.8962008040515346
+   ]
+  },
+  "lin_ts": {
+   "n": 40000,
+   "accept_rate": 0.065025,
+   "accept_rate_when_shown": 0.06811040117314339,
+   "dismiss_rate": 0.19575,
+   "show_nothing_rate": 0.0453,
+   "explore_share": 0.067175,
+   "rpt": 1.2461,
+   "retailer_revenue_pt": 0.48834750000000005,
+   "platform_revenue_pt": 0.7577524999999999,
+   "p50_ms": 1.6479164769407362,
+   "p95_ms": 2.223416048218496,
+   "p99_ms": 2.490502488217317,
+   "rpt_ci": [
+    1.2461,
+    1.1919899999999999,
+    1.2968600000000001
+   ],
+   "accept_ci": [
+    0.065025,
+    0.062474375000000006,
+    0.0674525
+   ],
+   "mean_regret": 0.14101444623621273,
+   "lift_vs_random": [
+    2.003193348195457,
+    1.8157228672546095,
+    2.1988948953264664
+   ]
+  },
+  "lin_ts_cold": {
+   "n": 40000,
+   "accept_rate": 0.061525,
+   "accept_rate_when_shown": 0.06383089093502788,
+   "dismiss_rate": 0.20475,
+   "show_nothing_rate": 0.036125,
+   "explore_share": 0.1598,
+   "rpt": 1.205,
+   "retailer_revenue_pt": 0.4736925,
+   "platform_revenue_pt": 0.7313075,
+   "p50_ms": 1.6417079896200448,
+   "p95_ms": 2.1958770928904414,
+   "p99_ms": 2.4000120878918123,
+   "rpt_ci": [
+    1.205,
+    1.15284125,
+    1.2533768749999998
+   ],
+   "accept_ci": [
+    0.061525,
+    0.058975,
+    0.0638525
+   ],
+   "mean_regret": 0.19224711699516056,
+   "lift_vs_random": [
+    1.9041393022835456,
+    1.7252956775147965,
+    2.091640988594854
+   ]
+  },
+  "lin_ts_discounted": {
+   "n": 40000,
+   "accept_rate": 0.064425,
+   "accept_rate_when_shown": 0.06823417269044404,
+   "dismiss_rate": 0.194975,
+   "show_nothing_rate": 0.055825,
+   "explore_share": 0.097175,
+   "rpt": 1.220025,
+   "retailer_revenue_pt": 0.47982125,
+   "platform_revenue_pt": 0.74020375,
+   "p50_ms": 1.645708514843136,
+   "p95_ms": 2.2170461743371557,
+   "p99_ms": 2.4947999662254023,
+   "rpt_ci": [
+    1.220025,
+    1.169083125,
+    1.268718125
+   ],
+   "accept_ci": [
+    0.064425,
+    0.06174875,
+    0.066675
+   ],
+   "mean_regret": 0.163401678573797,
+   "lift_vs_random": [
+    1.9403506657829728,
+    1.763063260924376,
+    2.1292586124553337
+   ]
+  }
+ }
+}

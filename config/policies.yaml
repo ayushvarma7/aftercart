@@ -7,3 +7,7 @@ policies:
   random: {class: tme.policies.random_policy:RandomPolicy, params: {}}
   popularity: {class: tme.policies.popularity:PopularityPolicy, params: {prior_n: 20}}
   logistic: {class: tme.policies.logistic:LogisticPolicy, params: {}}
+  eps_greedy: {class: tme.policies.epsilon_greedy:EpsilonGreedyPolicy, params: {eps0: 0.2, decay: 0.002, eps_min: 0.02}}
+  lin_ts: {class: tme.policies.lin_ts:LinTSPolicy, params: {discount: 1.0, v: 0.2, l2: 10.0, warm_start: true, temper: 0.3}}
+  lin_ts_cold: {class: tme.policies.lin_ts:LinTSPolicy, params: {discount: 1.0, v: 0.3, l2: 1.0, warm_start: false, temper: 0.3}}
+  lin_ts_discounted: {class: tme.policies.lin_ts:LinTSPolicy, params: {discount: 0.999, v: 0.2, l2: 10.0, warm_start: true, temper: 0.3}}

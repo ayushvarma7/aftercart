@@ -168,14 +168,17 @@ def test_affinity_and_fatigue(w: World) -> None:
     layer = ShopperLayer()
     st = ShopperState()
     offer = w.offers["park_venue"]
-    st.add_affinity("s", ShopperLayer.update_deltas(offer, "accept"))
+    st.add_affinity("s", ShopperLayer.update_deltas(offer, "accept", 0.1))
     h = st.history("s", TS, "ticketing")
-    assert h.affinity["offer:park_venue"] == pytest.approx(0.4)
-    assert h.affinity["tag:parking"] == pytest.approx(0.2)
+    assert h.affinity["offer:park_venue"] == pytest.approx(0.81)  # 0.9 * (1 - 0.1)
+    assert h.affinity["tag:parking"] == pytest.approx(0.45)
     assert layer.delta(h, offer) > 0
     st.add_affinity("s", ShopperLayer.update_deltas(offer, "dismiss"))
     st.add_affinity("s", ShopperLayer.update_deltas(offer, "dismiss"))
     assert layer.delta(st.history("s", TS, "ticketing"), offer) < 0
+    # ignoring an offer the shopper was unlikely to take barely moves affinity
+    ig = ShopperLayer.update_deltas(offer, "ignore", 0.03)
+    assert -0.05 < ig["offer:park_venue"] < 0
     for _ in range(4):
         st.record_exposure("s", "ride_credit", TS - 10)
     h2 = st.history("s", TS, "ticketing")

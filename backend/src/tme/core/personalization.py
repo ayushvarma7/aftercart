@@ -12,16 +12,19 @@ from dataclasses import dataclass
 from tme.config import Offer
 from tme.core.context import ShopperHistory
 
-ACCEPT_OFFER, ACCEPT_TAG = 0.40, 0.20
-DISMISS_OFFER, DISMISS_TAG = -0.60, -0.30
-IGNORE_OFFER = -0.10
+# Learning rule: a per-shopper residual on the logit. A response moves affinity by
+# k * (outcome - predicted probability), so ignoring an offer the shopper was never likely to take
+# barely moves anything, while an accept (a surprise) moves it a lot. "Not relevant" is an explicit
+# negative signal and gets a fixed push.
+K_OFFER, K_TAG = 0.9, 0.5
+DISMISS_OFFER, DISMISS_TAG = -1.2, -0.6
 
 
 @dataclass
 class ShopperLayer:
-    w_offer: float = 1.0
-    w_tag: float = 0.6
-    fatigue_per_exposure: float = 0.05
+    w_offer: float = 0.5
+    w_tag: float = 0.3
+    fatigue_per_exposure: float = 0.02
     fatigue_cap: int = 6
 
     def parts(self, hist: ShopperHistory, offer: Offer) -> dict[str, float]:
@@ -40,13 +43,12 @@ class ShopperLayer:
         return sum(self.parts(hist, offer).values())
 
     @staticmethod
-    def update_deltas(offer: Offer, outcome: str) -> dict[str, float]:
-        if outcome == "accept":
-            o, t = ACCEPT_OFFER, ACCEPT_TAG
-        elif outcome == "dismiss":
+    def update_deltas(offer: Offer, outcome: str, p_shown: float = 0.05) -> dict[str, float]:
+        if outcome == "dismiss":
             o, t = DISMISS_OFFER, DISMISS_TAG
         else:
-            return {f"offer:{offer.id}": IGNORE_OFFER}
+            resid = (1.0 if outcome == "accept" else 0.0) - p_shown
+            o, t = K_OFFER * resid, K_TAG * resid
         d = {f"offer:{offer.id}": o}
         d.update({f"tag:{tag}": t for tag in offer.tags})
         return d
