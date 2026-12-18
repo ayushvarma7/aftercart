@@ -4,7 +4,16 @@ A working, end-to-end version of a **post-purchase offer platform**: the moment 
 
 > Independent learning project. Inspired by the publicly described "Transaction Moment" model of e-commerce offers ([Rokt's site](https://www.rokt.com/), [overview](https://en.wikipedia.org/wiki/Rokt)). It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional, and no real payment or personal data is collected.
 
-![Offer, explanation and learning](docs/img/learned.png)
+<p align="center"><img src="docs/img/carousel.gif" alt="Tour: store, cart, multi-step checkout, payment with Pay Perk, processing, confirmation, learning and insights" width="100%"></p>
+
+<table>
+<tr><td align="center" width="50%"><a href="docs/img/slides/01-store.png"><img src="docs/img/slides/01-store.png" alt="A fictional store (light theme)" width="100%"></a><br><sub>A fictional store (light theme)</sub></td><td align="center" width="50%"><a href="docs/img/slides/02-cart.png"><img src="docs/img/slides/02-cart.png" alt="Cart with steppers, promo codes and Cart Boost" width="100%"></a><br><sub>Cart with steppers, promo codes and Cart Boost</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/03-checkout.png"><img src="docs/img/slides/03-checkout.png" alt="Multi-step checkout: delivery step" width="100%"></a><br><sub>Multi-step checkout: delivery step</sub></td><td align="center" width="50%"><a href="docs/img/slides/04-payment.png"><img src="docs/img/slides/04-payment.png" alt="Payment with a Pay Perk" width="100%"></a><br><sub>Payment with a Pay Perk</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/05-processing.png"><img src="docs/img/slides/05-processing.png" alt="Processing and the latency bar" width="100%"></a><br><sub>Processing and the latency bar</sub></td><td align="center" width="50%"><a href="docs/img/slides/06-confirmation.png"><img src="docs/img/slides/06-confirmation.png" alt="Confirmation, offer and Why this offer?" width="100%"></a><br><sub>Confirmation, offer and Why this offer?</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/07-learn.png"><img src="docs/img/slides/07-learn.png" alt="Watch it learn" width="100%"></a><br><sub>Watch it learn</sub></td><td align="center" width="50%"><a href="docs/img/slides/08-insights.png"><img src="docs/img/slides/08-insights.png" alt="Insights (light theme)" width="100%"></a><br><sub>Insights (light theme)</sub></td></tr>
+</table>
+
+<sub>Regenerate the slideshow and screenshots with `make screenshots`.</sub>
 
 ## The idea
 
@@ -21,6 +30,7 @@ Choosing in milliseconds is a learning problem. For every placement the engine f
 | Area | What you can do |
 |---|---|
 | **Checkout placements** | Offers at four moments: Cart Boost (add-on in the cart), Pay Perk (discount at payment), the confirmation page (with a follow-up offer after an accept) and the order status page. One session shares caps and avoids repeats. |
+| **Realistic checkout** | Cart page and drawer (steppers, undo, saved for later, promo codes, free-shipping bar), then contact, address, delivery and payment steps with a live order summary, card validation, demo decline and verification outcomes, a receipt preview, delivery timeline and order tracking. Ticket, travel and food stores add seats, trip dates and delivery slots. All values are fake; nothing is charged. |
 | **Explain and learn** | "Why this offer?" lists every candidate, filters and score contributions. "Watch it learn" shows how one answer moved the model. A latency bar shows real per-stage timings. |
 | **Models** | Popularity, logistic regression, gradient boosting, epsilon-greedy and Thompson sampling. Creative and layout variants are chosen per device by a bandit. Privacy mode ("contextual") uses no shopper history. |
 | **Campaign Studio** | Advertisers create offers with a bid and daily budget. Ranking uses bid x probability x quality. Hold-and-settle budgets never overspend. |

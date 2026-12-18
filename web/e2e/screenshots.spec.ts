@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { toPayment } from './helpers'
 
 // Regenerates the README screenshots: SHOTS=1 npx playwright test e2e/screenshots.spec.ts --project=desktop
 test.skip(!process.env.SHOTS, 'screenshots only on demand')
 const out = '../docs/img'
+const slides = '../docs/img/slides'
 
 test('readme screenshots', async ({ page }) => {
   test.setTimeout(120_000)
@@ -19,28 +19,48 @@ test('readme screenshots', async ({ page }) => {
   await page.goto('/s/threadline')
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${out}/store-light.png` })
+  await page.screenshot({ path: `${slides}/01-store.png` })
   await page.goto('/s/stagepass')
   await page.getByTestId('add-sp_100').click()
+  await page.getByRole('link', { name: 'View full cart' }).click()
+  await page.waitForURL('**/cart')
+  await expect(page.getByTestId('cart-boost')).toBeVisible({ timeout: 10_000 })
+  await page.waitForTimeout(600)
+  await page.screenshot({ path: `${slides}/02-cart.png` })
   await page.getByRole('link', { name: 'Go to checkout' }).click()
   await page.waitForURL('**/checkout')
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${out}/checkout.png` })
-  await toPayment(page)
+  await page.getByTestId('continue').click()
+  await page.getByTestId('continue').click()
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: `${slides}/03-checkout.png` })
+  await page.getByTestId('continue').click()
+  await expect(page.getByTestId('pay-perk')).toBeVisible({ timeout: 10_000 })
+  await page.getByTestId('pay-perk').getByRole('switch').click()
+  await page.getByRole('heading', { name: 'Payment' }).scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, 90))
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: `${slides}/04-payment.png` })
   await page.getByTestId('pay').click()
   await expect(page.getByTestId('latency-bar')).toBeVisible()
   await page.waitForTimeout(700)
   await page.screenshot({ path: `${out}/pay-moment.png` })
+  await page.screenshot({ path: `${slides}/05-processing.png` })
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({
     timeout: 20_000,
   })
   await page.getByTestId('why-toggle').click()
   await page.waitForTimeout(900)
   await page.screenshot({ path: `${out}/offer-why.png`, fullPage: true })
+  await page.getByTestId('why-toggle').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: `${slides}/06-confirmation.png` })
   if (await page.getByTestId('accept').count()) {
     await page.getByTestId('accept').click()
     await expect(page.getByTestId('learn-diff')).toBeVisible()
     await page.getByTestId('learn-diff').scrollIntoViewIfNeeded()
     await page.screenshot({ path: `${out}/learned.png`, fullPage: true })
+    await page.screenshot({ path: `${slides}/07-learn.png` })
   }
   await page.goto('/studio')
   await page.waitForTimeout(800)
@@ -62,6 +82,7 @@ test('readme screenshots', async ({ page }) => {
   await page.reload()
   await page.waitForTimeout(2500)
   await page.screenshot({ path: `${out}/insights.png`, fullPage: true })
+  await page.screenshot({ path: `${slides}/08-insights.png` })
   await page.evaluate(() => localStorage.setItem('tme:theme', 'dark'))
   await page.reload()
   await page.waitForTimeout(1500)

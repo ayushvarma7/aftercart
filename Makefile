@@ -6,7 +6,7 @@ LOAD_PORT ?= 8010
 LOAD_DB := /tmp/tme-load-$(shell date +%s).db
 
 .PHONY: setup data train train-gbm abtest results chaos soak test gates lint typecheck imports gate-model gate-perf gate-web \
-        experiments ope openapi serve web web-install load e2e docker
+        experiments ope openapi serve web web-install load e2e docker screenshots
 
 setup:
 	test -d .venv || python3.12 -m venv .venv || python3 -m venv .venv
@@ -97,3 +97,9 @@ web:
 
 docker:
 	docker compose build
+
+# Regenerate docs/img (full-size shots and slides) with Playwright, then build the README carousel.
+screenshots:
+	rm -f /tmp/tme-e2e.db
+	cd web && SHOTS=1 npx playwright test e2e/screenshots.spec.ts --project=desktop
+	$(PY) backend/scripts/make_carousel.py
