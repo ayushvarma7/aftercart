@@ -79,25 +79,25 @@ export function CrowdPanel() {
   return (
     <section
       aria-label="Simulated crowd"
-      className="rounded-2xl bg-slate-900 p-5 text-white shadow-lg"
+      className="rounded-2xl bg-surface p-5 text-ink shadow-sm ring-1 ring-line"
       data-testid="crowd-panel"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Simulated crowd</h2>
-          <p className="text-sm text-white/65">
+          <p className="text-sm text-muted">
             Background shoppers replayed from real order histories. Their accept/ignore choices come
             from a hidden rule the service never sees. They teach the same models you are using.
           </p>
         </div>
-        <span className="rounded-full bg-white/10 px-3 py-1 text-xs tnum">hidden rule: {v}</span>
+        <span className="rounded-full bg-sunken px-3 py-1 text-xs tnum">hidden rule: {v}</span>
       </div>
       {!available ? (
-        <p className="mt-4 text-sm text-amber-300">The simulator is not attached to this server.</p>
+        <p className="mt-4 text-sm text-amber-700">The simulator is not attached to this server.</p>
       ) : (
         <div className="mt-4 grid gap-5 md:grid-cols-3">
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
               Run a crowd
             </h3>
             <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +107,7 @@ export function CrowdPanel() {
                   aria-label="Number of shoppers"
                   value={n}
                   onChange={(e) => setN(Number(e.target.value))}
-                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-ink"
+                  className="rounded-lg bg-sunken px-2 py-2 text-sm [&>option]:text-ink"
                 >
                   {[200, 1000, 5000, 20000].map((x) => (
                     <option key={x} value={x}>
@@ -122,7 +122,7 @@ export function CrowdPanel() {
                   aria-label="Crowd policy"
                   value={policy}
                   onChange={(e) => setPolicy(e.target.value)}
-                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-ink"
+                  className="rounded-lg bg-sunken px-2 py-2 text-sm [&>option]:text-ink"
                 >
                   {POLICIES.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -134,7 +134,7 @@ export function CrowdPanel() {
               <button
                 type="button"
                 data-testid="run-crowd"
-                className={`${btn} bg-amber-300 text-ink`}
+                className={`${btn} bg-brand text-white`}
                 disabled={running || run.isPending}
                 onClick={() => run.mutate()}
               >
@@ -143,13 +143,13 @@ export function CrowdPanel() {
             </div>
             {job && (
               <div className="mt-3" role="status">
-                <div className="h-2 overflow-hidden rounded bg-white/15">
+                <div className="h-2 overflow-hidden rounded bg-sunken">
                   <div
-                    className="h-full bg-amber-300 transition-all"
+                    className="h-full bg-brand transition-all"
                     style={{ width: `${(job.done / Math.max(job.total, 1)) * 100}%` }}
                   />
                 </div>
-                <p className="mt-1 text-xs text-white/70 tnum">
+                <p className="mt-1 text-xs text-muted tnum">
                   {job.done.toLocaleString()} / {job.total.toLocaleString()} · {job.status}
                   {job.message ? `: ${job.message}` : ''}
                 </p>
@@ -157,24 +157,22 @@ export function CrowdPanel() {
             )}
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">
-              Drift
-            </h3>
-            <p className="mb-2 text-sm text-white/65">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Drift</h3>
+            <p className="mb-2 text-sm text-muted">
               Change what shoppers actually want (parking demand collapses, delivery free-week gets
               hot in the evening).
             </p>
             <button
               type="button"
               data-testid="toggle-drift"
-              className={`${btn} bg-white/15 hover:bg-white/25`}
+              className={`${btn} bg-sunken hover:bg-line`}
               onClick={() => drift.mutate(v === 'rule_v1' ? 'rule_v2' : 'rule_v1')}
             >
               Switch to {v === 'rule_v1' ? 'rule_v2 (drift)' : 'rule_v1'}
             </button>
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-white/60">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
               Cold start
             </h3>
             <div className="space-y-2">
@@ -182,10 +180,10 @@ export function CrowdPanel() {
                 aria-label="New offer title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-lg bg-sunken px-3 py-2 text-sm"
               />
               <div className="flex items-center gap-2">
-                <label className="text-sm text-white/70">
+                <label className="text-sm text-muted">
                   Payout $
                   <input
                     aria-label="New offer payout"
@@ -193,13 +191,13 @@ export function CrowdPanel() {
                     min={1}
                     value={payout}
                     onChange={(e) => setPayout(Number(e.target.value))}
-                    className="ml-1 w-20 rounded-lg bg-white/10 px-2 py-1.5 text-sm"
+                    className="ml-1 w-20 rounded-lg bg-sunken px-2 py-1.5 text-sm"
                   />
                 </label>
                 <button
                   type="button"
                   data-testid="launch-offer"
-                  className={`${btn} bg-white/15 hover:bg-white/25`}
+                  className={`${btn} bg-sunken hover:bg-line`}
                   onClick={() => cold.mutate()}
                 >
                   Launch new offer
@@ -209,13 +207,13 @@ export function CrowdPanel() {
           </div>
         </div>
       )}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-        <p className="text-sm text-amber-200" role="status">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+        <p className="text-sm text-amber-800" role="status">
           {msg}
         </p>
         <button
           type="button"
-          className="text-sm text-white/70 underline hover:text-white"
+          className="text-sm text-muted underline hover:text-ink"
           onClick={() => reset.mutate()}
         >
           Reset crowd data and learned models

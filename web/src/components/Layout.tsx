@@ -7,7 +7,7 @@ import { Logo } from './Logo'
 import { useTheme } from '../lib/useTheme'
 
 const link = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'}`
+  `rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken hover:text-ink'}`
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -22,7 +22,7 @@ export function Layout() {
         Skip to content
       </a>
       {!isStore && (
-        <header className="relative z-20 bg-night text-white shadow-lg">
+        <header className="relative z-20 border-b border-line bg-white text-ink">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
             <NavLink to="/" aria-label="Transaction Moment home">
               <Logo />
@@ -50,7 +50,7 @@ export function Layout() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="ml-1 rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+                className="ml-1 rounded-lg p-2 text-muted hover:bg-sunken hover:text-ink"
               >
                 {theme === 'dark' ? (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

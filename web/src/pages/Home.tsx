@@ -14,15 +14,15 @@ export function Home() {
   const s = live.data
   return (
     <div>
-      <section className="bg-night px-4 pb-16 pt-12 text-white sm:px-6">
+      <section className="bg-[radial-gradient(900px_400px_at_85%_-10%,#e5e1ff,transparent),radial-gradient(700px_380px_at_0%_0%,#d9f0ff,transparent)] bg-white px-4 pb-16 pt-12 text-ink sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <p className="mb-3 inline-block rounded-full border border-amber-300/40 px-3 py-1 text-xs uppercase tracking-widest text-amber-300">
+          <p className="mb-3 inline-block rounded-full border border-brand/30 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-brand">
             Post-purchase offers
           </p>
           <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-            Every checkout is a <span className="text-amber-300">moment</span>.
+            Every checkout is a <span className="text-brand">moment</span>.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-white/75">
+          <p className="mt-5 max-w-2xl text-lg text-muted">
             The instant someone clicks Pay, intent and trust peak. This site shows how a platform
             picks <em>one</em> extra offer for that moment in milliseconds, and how it learns from
             every accept, ignore and “not relevant”. Shop, check out, and watch the offer change
@@ -43,9 +43,9 @@ export function Home() {
                 'Sees one useful thing instead of generic ads. Saying “not relevant” teaches the system.',
               ],
             ].map(([t, d]) => (
-              <div key={t} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div className="text-sm font-semibold text-amber-300">{t}</div>
-                <p className="mt-1 text-sm text-white/70">{d}</p>
+              <div key={t} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+                <div className="text-sm font-semibold text-brand">{t}</div>
+                <p className="mt-1 text-sm text-muted">{d}</p>
               </div>
             ))}
           </div>

@@ -5,7 +5,7 @@ retailers:
     name: Stagepass
     vertical: ticketing
     tagline: Live nights, sorted.
-    theme: {bg: "#0f0b1e", surface: "#1b1535", ink: "#f4f0ff", accent: "#ff4fa3", accent2: "#7c5cff", font: "display"}
+    theme: {bg: "#faf7ff", surface: "#ffffff", ink: "#1e1538", accent: "#d6246e", accent2: "#635bff", font: "display"}
     excluded_categories: [competitor_ticketing]
     excluded_advertisers: []
   - id: threadline
@@ -29,7 +29,7 @@ retailers:
     name: Voltcart
     vertical: electronics
     tagline: Plug in. Power up.
-    theme: {bg: "#0b1220", surface: "#131c2e", ink: "#e6edf7", accent: "#22d3ee", accent2: "#a3e635", font: "mono"}
+    theme: {bg: "#f4f7fb", surface: "#ffffff", ink: "#0a2540", accent: "#0e7490", accent2: "#65a30d", font: "mono"}
     excluded_categories: [electronics_retail]
     excluded_advertisers: []
   - id: pantrynow

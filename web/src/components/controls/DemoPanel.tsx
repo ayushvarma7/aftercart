@@ -11,9 +11,9 @@ export function DemoPanel() {
           id="demo-panel"
           role="region"
           aria-label="Session controls"
-          className="mb-2 w-[min(92vw,640px)] overflow-hidden rounded-2xl bg-night text-white shadow-2xl ring-1 ring-white/10"
+          className="mb-2 w-[min(92vw,640px)] overflow-hidden rounded-2xl bg-white text-ink shadow-2xl ring-1 ring-line"
         >
-          <div className="px-4 pt-3 text-xs uppercase tracking-widest text-white/80">
+          <div className="px-4 pt-3 text-xs uppercase tracking-widest text-muted">
             Session controls: change who is shopping, when and on what
           </div>
           <ControlsBar />
@@ -25,7 +25,7 @@ export function DemoPanel() {
         aria-expanded={open}
         aria-controls="demo-panel"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-2 rounded-full bg-night px-4 py-2.5 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15 hover:bg-slate-800"
+        className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-xl ring-1 ring-line hover:bg-sunken"
       >
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-300" />
         {open ? 'Hide session controls' : 'Session controls'}

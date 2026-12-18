@@ -17,7 +17,7 @@ export const POLICIES: { id: string; label: string }[] = [
 ]
 
 const selectCls =
-  'rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-sm text-white focus:bg-white/20 [&>option]:text-slate-900'
+  'rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:bg-white [&>option]:text-slate-900'
 
 export function ShopperSwitcher() {
   const { state, dispatch } = useSession()
@@ -38,7 +38,7 @@ export function ShopperSwitcher() {
   const current = data?.find((s) => s.shopper_id === state.shopperId)
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-white/80">
+      <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
         Shopper
         <select
           aria-label="Shopper"
@@ -56,7 +56,7 @@ export function ShopperSwitcher() {
       </label>
       <button
         type="button"
-        className="rounded-lg border border-white/15 px-2.5 py-1.5 text-sm text-white/90 hover:bg-white/10"
+        className="rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink hover:bg-sunken"
         onClick={() => create.mutate()}
       >
         New guest
@@ -64,7 +64,7 @@ export function ShopperSwitcher() {
       <button
         type="button"
         title="Erase this shopper's orders, responses and learned preferences"
-        className="rounded-lg border border-white/15 px-2.5 py-1.5 text-sm text-white/90 hover:bg-white/10"
+        className="rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink hover:bg-sunken"
         onClick={() => {
           if (window.confirm(`Reset all data for ${current?.name ?? 'this shopper'}?`))
             reset.mutate()
@@ -89,8 +89,8 @@ export function ClockControl() {
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm tnum ${
           travel
-            ? 'border-amber-300 bg-amber-300/20 text-amber-100'
-            : 'border-white/15 text-white/90 hover:bg-white/10'
+            ? 'border-amber-500 bg-amber-100 text-amber-900'
+            : 'border-line text-ink hover:bg-sunken'
         }`}
       >
         <svg
@@ -198,7 +198,7 @@ export function DeviceToggle() {
           aria-pressed={state.device === d}
           onClick={() => dispatch({ type: 'device', device: d })}
           className={`px-2.5 py-1.5 text-sm capitalize ${
-            state.device === d ? 'bg-white text-slate-900' : 'text-white/80 hover:bg-white/10'
+            state.device === d ? 'bg-brand text-white' : 'text-muted hover:bg-sunken'
           }`}
         >
           {d}
@@ -211,7 +211,7 @@ export function DeviceToggle() {
 export function PolicySelect() {
   const { state, dispatch } = useSession()
   return (
-    <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-white/80">
+    <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
       Policy
       <select
         aria-label="Policy"
@@ -233,7 +233,7 @@ export function ConsentToggle() {
   const { state, dispatch } = useSession()
   const on = state.consent === 'contextual'
   return (
-    <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-white/80">
+    <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted">
       Privacy
       <select
         aria-label="Privacy"

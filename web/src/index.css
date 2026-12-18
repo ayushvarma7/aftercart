@@ -5,13 +5,13 @@
 
 /* Design tokens. Platform pages use these; storefronts override --bg/--surface/--ink per retailer. */
 :root {
-  --c-bg: #f6f7f9;
+  --c-bg: #f6f9fc;
   --c-surface: #ffffff;
-  --c-sunken: #eef0f4;
-  --c-ink: #0f172a;
-  --c-muted: #475569;
-  --c-line: #e2e6ec;
-  --c-brand: #4f46e5;
+  --c-sunken: #eef2f7;
+  --c-ink: #0a2540;
+  --c-muted: #425466;
+  --c-line: #e3e8ee;
+  --c-brand: #635bff;
   --c-brand-ink: #ffffff;
   --c-moment: #f5b301;
 }
@@ -37,7 +37,7 @@
   --color-brand: var(--c-brand);
   --color-brand-ink: var(--c-brand-ink);
   --color-moment: var(--c-moment);
-  --color-night: #0b1020;
+  --color-night: #ffffff;
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --radius-card: 1rem;
@@ -61,7 +61,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 :focus-visible {
-  outline: 3px solid #6366f1;
+  outline: 3px solid #635bff;
   outline-offset: 2px;
 }
 @keyframes rise {
