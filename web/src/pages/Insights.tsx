@@ -251,7 +251,7 @@ export function Insights() {
                   <XAxis type="number" fontSize={11} />
                   <YAxis type="category" dataKey="name" width={150} fontSize={11} />
                   <Tooltip />
-                  <Bar dataKey="n" fill="#bf0000" radius={3} isAnimationActive={false} />
+                  <Bar dataKey="n" fill="#7b2cbf" radius={3} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

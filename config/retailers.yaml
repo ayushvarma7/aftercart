@@ -5,7 +5,7 @@ retailers:
     name: Stagepass
     vertical: ticketing
     tagline: Live nights, sorted.
-    theme: {bg: "#faf7ff", surface: "#ffffff", ink: "#1e1538", accent: "#c8102e", accent2: "#7a1f3d", font: "display"}
+    theme: {bg: "#faf7ff", surface: "#ffffff", ink: "#1e1538", accent: "#6d1fc2", accent2: "#4a0580", font: "display"}
     excluded_categories: [competitor_ticketing]
     excluded_advertisers: []
   - id: threadline

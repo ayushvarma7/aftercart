@@ -149,7 +149,7 @@ export function ClockControl() {
               onChange={(e) =>
                 dispatch({ type: 'clock', clock: { mode: 'travel', hour: Number(e.target.value) } })
               }
-              className="mt-1 w-full accent-red-700"
+              className="mt-1 w-full accent-purple-700"
             />
           </label>
           <label className="mt-3 block text-xs font-medium text-slate-600">

@@ -16,7 +16,7 @@ export function storeStyle(store: Pick<Store, 'theme'> | undefined): CSSProperti
     '--surface': t.surface ?? '#ffffff',
     '--ink': t.ink ?? '#111827',
     '--accent': t.accent ?? '#f59e0b',
-    '--accent2': t.accent2 ?? '#bf0000',
+    '--accent2': t.accent2 ?? '#7b2cbf',
     '--good': dark(t.bg) ? '#86efac' : '#15803d',
     '--bad': dark(t.bg) ? '#fca5a5' : '#b91c1c',
     fontFamily: FONTS[t.font ?? 'sans'],
