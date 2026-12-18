@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 async function newGuest(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'New guest' }).click()
-  await expect(page.getByLabel('Shopper')).toHaveValue(/shp_/)
+  await expect(page.getByLabel('Shopper')).not.toHaveValue(/shp_demo/)
 }
 
 async function checkout(page: Page, store = 'stagepass', product = 'sp_100') {
@@ -12,6 +12,7 @@ async function checkout(page: Page, store = 'stagepass', product = 'sp_100') {
   await page.getByTestId(`add-${product}`).click()
   await page.getByRole('link', { name: 'Go to checkout' }).click()
   await page.getByTestId('pay').click()
+  await expect(page.getByTestId('latency-bar')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({
     timeout: 20_000,
   })
@@ -27,12 +28,24 @@ test('full flow: checkout, offer, explanation, feedback, learning diff, replay',
   const rows = page.getByTestId('candidate-table').getByRole('row')
   expect(await rows.count()).toBeGreaterThan(10)
   await expect(page.getByTestId('explain-meta')).toContainText('ms')
+  await page.getByRole('tab', { name: 'Why this one' }).click()
+  await expect(page.getByTestId('waterfall')).toBeVisible()
+  await page.getByRole('tab', { name: 'Belief' }).click()
+  await expect(page.getByTestId('posterior')).toBeVisible()
+  await page.getByRole('tab', { name: 'What if' }).click()
+  await page.getByLabel('What-if hour').fill('9')
+  await expect(page.getByTestId('whatif').getByRole('listitem').first()).toBeVisible()
+  await page.getByRole('tab', { name: 'Ranking' }).click()
   await expect(page.getByTestId('candidate-table')).toContainText('not offered in ticketing')
 
   if (await page.getByTestId('accept').count()) {
     await page.getByTestId('accept').click()
     await expect(page.getByTestId('learn-diff')).toBeVisible()
     await expect(page.getByTestId('global-diff')).toContainText('→')
+    await expect(page.getByTestId('forecast')).toBeVisible()
+    await expect(page.getByTestId('forecast').getByRole('listitem').first()).toBeVisible({
+      timeout: 10_000,
+    })
     await expect(page.getByTestId('next-ranking').getByRole('listitem').first()).toBeVisible()
     await page.getByTestId('replay-9am').click()
     await expect(page.getByLabel('Earlier rounds')).toBeVisible()

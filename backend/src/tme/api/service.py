@@ -184,7 +184,7 @@ class Service:
             premium=o.premium,
         )
 
-    def decide(self, req: S.DecideRequest) -> S.DecideResponse:
+    def decide(self, req: S.DecideRequest, *, commit: bool = True) -> S.DecideResponse:
         row = self.shopper_row(req.shopper_id)
         if not row:
             raise KeyError(req.shopper_id)
@@ -209,7 +209,11 @@ class Service:
             persona=row["persona"],
         )
         d = self.engine.decide(
-            ctx, policy, timeout_ms=self.world.decision_timeout_ms, rng=np.random.default_rng()
+            ctx,
+            policy,
+            timeout_ms=self.world.decision_timeout_ms,
+            rng=np.random.default_rng(),
+            commit=commit,
         )
         return self.to_response(d)
 
@@ -232,6 +236,7 @@ class Service:
                     passes_floor=dd.get("passes_floor"),
                     rank=dd.get("rank"),
                     layer_delta=dd.get("layer_delta"),
+                    p_sample=dd.get("p_sample"),
                 )
             )
         cands.sort(key=lambda c: (not c.eligible, c.rank or 999))
@@ -248,6 +253,7 @@ class Service:
             policy=d.policy,
             policy_version=d.policy_version,
             latency_ms=round(d.latency_ms, 3),
+            timings_ms=d.timings_ms,
             explanation=S.Explanation(
                 candidates=cands,
                 contributions=[

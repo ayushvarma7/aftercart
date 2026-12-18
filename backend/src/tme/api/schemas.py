@@ -75,6 +75,7 @@ class CandidateOut(BaseModel):
     passes_floor: bool | None = None
     rank: int | None = None
     layer_delta: float | None = None
+    p_sample: float | None = None
 
 
 class Contribution(BaseModel):
@@ -103,6 +104,7 @@ class DecideResponse(BaseModel):
     policy: str
     policy_version: str
     latency_ms: float
+    timings_ms: dict[str, float] = Field(default_factory=dict)
     explanation: Explanation
 
 

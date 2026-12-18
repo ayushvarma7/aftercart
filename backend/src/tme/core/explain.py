@@ -9,7 +9,7 @@ from tme.core.features import Vec, pretty_feature
 
 
 def top_contributions(
-    names: list[str], contrib: Vec | None, x: Vec, k: int = 5
+    names: list[str], contrib: Vec | None, x: Vec, k: int = 8
 ) -> list[dict[str, float | str]]:
     if contrib is None:
         return []

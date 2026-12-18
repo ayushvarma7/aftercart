@@ -53,15 +53,15 @@ export function Home() {
       </section>
 
       <section aria-label="Live strip" className="-mt-7 px-4 sm:px-6">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-2xl bg-slate-200 shadow-lg sm:grid-cols-4">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line shadow-lg sm:grid-cols-4">
           {[
             ['Decisions (24h)', num(s?.n_decisions ?? 0)],
             ['Accept rate', s?.accept_rate != null ? pct(s.accept_rate) : '–'],
             ['Revenue / checkout', s?.rpt != null ? money(s.rpt) : '–'],
             ['p95 decision latency', s?.p95_ms != null ? `${s.p95_ms.toFixed(1)} ms` : '–'],
           ].map(([k, v]) => (
-            <div key={k} className="bg-white p-4">
-              <div className="text-xs uppercase tracking-wide text-slate-600">{k}</div>
+            <div key={k} className="bg-surface p-4">
+              <div className="text-xs uppercase tracking-wide text-muted">{k}</div>
               <div className="mt-1 text-2xl font-semibold tnum">{v}</div>
             </div>
           ))}
@@ -71,7 +71,7 @@ export function Home() {
       <section className="px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-1 text-2xl font-semibold">Pick a store</h2>
-          <p className="mb-6 text-slate-600">
+          <p className="mb-6 text-muted">
             Five fictional retailers, each with its own look and its own offer exclusions.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,7 +81,7 @@ export function Home() {
                 to={`/s/${st.id}`}
                 data-testid={`store-${st.id}`}
                 style={storeStyle(st)}
-                className="group relative block overflow-hidden rounded-2xl border border-black/10 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="group relative block overflow-hidden rounded-2xl border border-line p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <div
                   aria-hidden="true"
@@ -97,13 +97,13 @@ export function Home() {
               </Link>
             ))}
           </div>
-          <ol className="mt-10 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
+          <ol className="mt-10 grid gap-3 text-sm text-muted sm:grid-cols-3">
             {[
               'Choose a shopper (new or returning) and a device in the bar above. Try time travel to change the hour.',
               'Add products, check out with the pre-filled demo card, and press Pay.',
               'Look at the offer card. Expand “Why this offer?”, respond, then watch the model learn.',
             ].map((t, i) => (
-              <li key={i} className="flex gap-3 rounded-xl bg-white p-4 shadow-sm">
+              <li key={i} className="flex gap-3 rounded-xl bg-surface p-4 shadow-sm">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
                   {i + 1}
                 </span>

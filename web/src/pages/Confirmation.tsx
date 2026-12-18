@@ -167,13 +167,15 @@ export function Confirmation() {
             </button>
             {open && (
               <div id="why-panel">
-                <ExplainPanel res={latest.res} />
+                <ExplainPanel res={latest.res} req={latest.req} />
               </div>
             )}
           </div>
         </section>
 
-        {answered && latest.diff && <LearnDiff diff={latest.diff} offers={offers.data ?? []} />}
+        {answered && latest.diff && (
+          <LearnDiff diff={latest.diff} offers={offers.data ?? []} req={latest.req} />
+        )}
 
         {answered && (
           <section aria-label="Replay" className="flex flex-wrap gap-3">

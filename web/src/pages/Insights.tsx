@@ -12,21 +12,21 @@ import { useMetricsStream } from '../lib/useMetricsStream'
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div
-      className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5"
+      className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line"
       data-testid={`kpi-${label.toLowerCase().replace(/\W+/g, '-')}`}
     >
-      <div className="text-xs uppercase tracking-wide text-slate-600">{label}</div>
+      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
       <div className="mt-1 text-2xl font-semibold tnum">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-slate-600">{hint}</div>}
+      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
     </div>
   )
 }
 
 function Missing({ what, cmd }: { what: string; cmd: string }) {
   return (
-    <p className="text-sm text-slate-600">
+    <p className="text-sm text-muted">
       {what} has not been generated yet. Run{' '}
-      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800">{cmd}</code>.
+      <code className="rounded bg-sunken px-1.5 py-0.5 text-ink">{cmd}</code>.
     </p>
   )
 }
@@ -101,12 +101,12 @@ export function Insights() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">Insights</h1>
-          <p className="text-slate-600">
+          <p className="text-muted">
             Live metrics from the decision log (last 10 minutes), plus offline experiment results.
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${connected ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-600'}`}
+          className={`rounded-full px-3 py-1 text-xs font-semibold ${connected ? 'bg-green-100 text-green-800' : 'bg-line text-muted'}`}
           role="status"
         >
           {connected ? '● live (SSE)' : '○ connecting…'}
@@ -149,20 +149,20 @@ export function Insights() {
 
       <section
         aria-label="Live policy comparison"
-        className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5"
+        className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line"
       >
         <h2 className="font-semibold">Policy comparison (live crowd runs)</h2>
-        <p className="mb-3 text-xs text-slate-600">
+        <p className="mb-3 text-xs text-muted">
           Each row is every crowd decision served by that policy since the last reset. CIs are
           normal approximations. The shared model keeps learning, so order of runs matters; the
           offline table below uses identical replayed traffic.
         </p>
         {(policies.data ?? []).length === 0 ? (
-          <p className="text-sm text-slate-600">Run a crowd above to populate this table.</p>
+          <p className="text-sm text-muted">Run a crowd above to populate this table.</p>
         ) : (
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full min-w-[520px] text-sm" data-testid="live-policy-table">
-              <thead className="text-left text-xs uppercase tracking-wide text-slate-600">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th className="py-1">Policy</th>
                   <th className="text-right">n</th>
@@ -171,7 +171,7 @@ export function Insights() {
                   <th className="text-right">Lift vs random</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {policies.data?.map((p) => (
                   <tr key={p.policy}>
                     <td className="py-1.5">
@@ -185,7 +185,7 @@ export function Insights() {
                     <td className="text-right tnum">{pct(p.accept_rate)}</td>
                     <td className="text-right tnum">
                       {money(p.rpt)}{' '}
-                      <span className="text-slate-600">
+                      <span className="text-muted">
                         ({money(p.rpt_lo)} to {money(p.rpt_hi)})
                       </span>
                     </td>
@@ -229,10 +229,10 @@ export function Insights() {
           yFormat={(v) => pct(v, 0)}
           empty="No decisions yet."
         />
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
           <h3 className="font-semibold">Offer mix (last 10 min)</h3>
           {mix.length === 0 ? (
-            <p className="py-16 text-center text-sm text-slate-600">No offers shown yet.</p>
+            <p className="py-16 text-center text-sm text-muted">No offers shown yet.</p>
           ) : (
             <div className="h-72" role="img" aria-label="Offer mix bar chart">
               <ResponsiveContainer>
@@ -259,7 +259,7 @@ export function Insights() {
           yFormat={(v) => `${v.toFixed(1)}ms`}
           height={220}
         />
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold">Segment breakdown</h3>
             <div role="group" aria-label="Segment dimension" className="flex gap-1">
@@ -269,7 +269,7 @@ export function Insights() {
                   type="button"
                   aria-pressed={segDim === d}
                   onClick={() => setSegDim(d)}
-                  className={`rounded-full px-2.5 py-0.5 text-xs ${segDim === d ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}
+                  className={`rounded-full px-2.5 py-0.5 text-xs ${segDim === d ? 'bg-slate-900 text-white' : 'bg-sunken'}`}
                 >
                   {d}
                 </button>
@@ -277,10 +277,10 @@ export function Insights() {
             </div>
           </div>
           {seg.length === 0 ? (
-            <p className="py-16 text-center text-sm text-slate-600">No crowd data yet.</p>
+            <p className="py-16 text-center text-sm text-muted">No crowd data yet.</p>
           ) : (
             <table className="mt-3 w-full text-sm" data-testid="segment-table">
-              <thead className="text-left text-xs uppercase tracking-wide text-slate-600">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th>{titleCase(segDim)}</th>
                   <th className="text-right">n</th>
@@ -288,7 +288,7 @@ export function Insights() {
                   <th className="text-right">RPT</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {seg.map((r) => (
                   <tr key={r.key}>
                     <td className="py-1">{titleCase(r.key)}</td>
@@ -305,11 +305,11 @@ export function Insights() {
 
       <section aria-label="Offline experiments" className="space-y-6">
         <h2 className="text-2xl font-bold">Offline experiments</h2>
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <div className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
           <h3 className="font-semibold">Policy lift on identical replayed traffic</h3>
           {results.data ? (
             <>
-              <p className="mb-3 text-xs text-slate-600">
+              <p className="mb-3 text-xs text-muted">
                 Command:{' '}
                 <code>
                   run_comparison.py --n {results.data.args.n} --offset {results.data.args.offset}{' '}
@@ -324,7 +324,7 @@ export function Insights() {
                 aria-label="Scrollable table"
               >
                 <table className="w-full min-w-[640px] text-sm" data-testid="offline-results">
-                  <thead className="text-left text-xs uppercase tracking-wide text-slate-600">
+                  <thead className="text-left text-xs uppercase tracking-wide text-muted">
                     <tr>
                       <th>Policy</th>
                       <th className="text-right">Accept rate</th>
@@ -333,7 +333,7 @@ export function Insights() {
                       <th className="text-right">Regret</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {Object.entries(results.data.results).map(([p, r]) => (
                       <tr key={p}>
                         <td className="py-1.5">
@@ -346,7 +346,7 @@ export function Insights() {
                         <td className="text-right tnum">{pct(r.accept_ci[0])}</td>
                         <td className="text-right tnum">
                           {money(r.rpt_ci[0])}{' '}
-                          <span className="text-slate-600">
+                          <span className="text-muted">
                             ({money(r.rpt_ci[1])} to {money(r.rpt_ci[2])})
                           </span>
                         </td>
@@ -449,34 +449,34 @@ export function Insights() {
         </div>
 
         <div
-          className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5"
+          className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line"
           data-testid="ope-panel"
         >
           <h3 className="font-semibold">Off-policy evaluation: estimate vs truth</h3>
           {ope.data ? (
             <>
-              <p className="mb-3 text-xs text-slate-600">
+              <p className="mb-3 text-xs text-muted">
                 Logged from a uniform-random behavior policy with recorded propensities; targets are
                 the logistic and popularity policies. Truth is from the hidden rule.
               </p>
               <table className="w-full text-sm">
-                <thead className="text-left text-xs uppercase tracking-wide text-slate-600">
+                <thead className="text-left text-xs uppercase tracking-wide text-muted">
                   <tr>
                     <th>Estimator</th>
                     <th className="text-right">Estimate (95% CI)</th>
                     <th className="text-right">Truth</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {Object.entries(ope.data.synthetic.estimates).flatMap(([target, ests]) =>
                     Object.entries(ests).map(([name, e]) => (
                       <tr key={`${target}-${name}`}>
                         <td className="py-1.5">
-                          {name.toUpperCase()} <span className="text-slate-600">({target})</span>
+                          {name.toUpperCase()} <span className="text-muted">({target})</span>
                         </td>
                         <td className="text-right tnum">
                           {money(e.mean, 3)}{' '}
-                          <span className="text-slate-600">
+                          <span className="text-muted">
                             ({money(e.lo, 3)} to {money(e.hi, 3)})
                           </span>
                         </td>

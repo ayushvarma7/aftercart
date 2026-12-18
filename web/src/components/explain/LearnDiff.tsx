@@ -1,4 +1,7 @@
-import type { Diff, OfferStat } from '../../api/types'
+import { motion } from 'framer-motion'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
+import type { DecideRequest, Diff, OfferStat } from '../../api/types'
 import { pct } from '../../lib/format'
 
 function Bar({ label, before, after }: { label: string; before: number; after: number }) {
@@ -8,19 +11,18 @@ function Bar({ label, before, after }: { label: string; before: number; after: n
   return (
     <div className="grid grid-cols-[110px_1fr_120px] items-center gap-3 text-sm">
       <span className="truncate">{label}</span>
-      <span className="relative h-5 rounded bg-black/5" aria-hidden="true">
-        <span className="absolute inset-y-0 left-1/2 w-px bg-black/30" />
+      <span className="relative h-5 rounded bg-black/5 dark:bg-white/10" aria-hidden="true">
+        <span className="absolute inset-y-0 left-1/2 w-px bg-current opacity-30" />
         <span
           className="absolute top-0 h-2.5 rounded bg-slate-400/70"
           style={{ width: w(before), ...side(before) }}
         />
-        <span
+        <motion.span
           className="absolute bottom-0 h-2.5 rounded"
-          style={{
-            width: w(after),
-            background: after >= before ? 'var(--good)' : 'var(--bad)',
-            ...side(after),
-          }}
+          style={{ background: after >= before ? 'var(--good)' : 'var(--bad)', ...side(after) }}
+          initial={{ width: w(before) }}
+          animate={{ width: w(after) }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
         />
       </span>
       <span className="tnum text-right">
@@ -30,7 +32,108 @@ function Bar({ label, before, after }: { label: string; before: number; after: n
   )
 }
 
-export function LearnDiff({ diff, offers }: { diff: Diff; offers: OfferStat[] }) {
+/** The global model's belief about this context before and after the response. */
+function PosteriorShift({ g }: { g: Diff['global'] }) {
+  const W = 320
+  const H = 56
+  const xmax = Math.max(g.mean_before + 3 * g.std_before, g.mean_after + 3 * g.std_after, 0.02)
+  const path = (mu: number, sd: number) => {
+    const s = Math.max(sd, 0.002)
+    const ys = Array.from({ length: 81 }, (_, i) =>
+      Math.exp(-0.5 * (((i / 80) * xmax - mu) / s) ** 2),
+    )
+    const peak = Math.max(...ys)
+    return `M0,${H} L${ys.map((y, i) => `${(i / 80) * W},${H - (y / peak) * (H - 6)}`).join(' L')} L${W},${H} Z`
+  }
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="mt-2 w-full max-w-md"
+      role="img"
+      aria-label="Belief about acceptance before and after"
+    >
+      <path d={path(g.mean_before, g.std_before)} fill="#94a3b8" opacity=".45" />
+      <motion.path
+        d={path(g.mean_after, g.std_after)}
+        fill="var(--accent, #6366f1)"
+        opacity=".5"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.55 }}
+        transition={{ duration: 0.8 }}
+      />
+    </svg>
+  )
+}
+
+/** "Next 5 orders": five dry runs of this same order against the just-updated model. */
+function Forecast({ req, title }: { req: DecideRequest; title: (id: string) => string }) {
+  const q = useQuery({
+    queryKey: [
+      'forecast',
+      req.shopper_id,
+      req.retailer_id,
+      JSON.stringify(req.items),
+      req.client_time,
+    ],
+    queryFn: async () => {
+      const rs = await Promise.all(Array.from({ length: 5 }, () => api.whatif(req)))
+      const tally = new Map<string, number>()
+      for (const r of rs) {
+        const k = r.offer?.offer_id ?? 'none'
+        tally.set(k, (tally.get(k) ?? 0) + 1)
+      }
+      return [...tally.entries()].sort((a, b) => b[1] - a[1])
+    },
+    staleTime: Infinity,
+  })
+  return (
+    <div data-testid="forecast">
+      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-90">
+        Next 5 orders like this one
+      </h4>
+      {q.isPending ? (
+        <p className="text-sm opacity-80">Simulating…</p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {(q.data ?? []).map(([id, n]) => (
+            <li key={id} className="flex items-center gap-2">
+              <span className="w-40 truncate sm:w-56">
+                {id === 'none' ? 'Show nothing' : title(id)}
+              </span>
+              <span className="flex gap-1" aria-label={`${n} of 5`}>
+                {Array.from({ length: n }, (_, i) => (
+                  <motion.span
+                    key={i}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: i * 0.08 }}
+                    className="h-3 w-3 rounded-sm"
+                    style={{ background: 'var(--accent, #6366f1)' }}
+                  />
+                ))}
+              </span>
+              <span className="tnum opacity-80">{n}/5</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-1 text-xs opacity-80">
+        Five dry runs against the model as it is now (the choice is partly random while the model is
+        still unsure). Nothing is recorded.
+      </p>
+    </div>
+  )
+}
+
+export function LearnDiff({
+  diff,
+  offers,
+  req,
+}: {
+  diff: Diff
+  offers: OfferStat[]
+  req?: DecideRequest
+}) {
   const title = (id: string) => offers.find((o) => o.offer_id === id)?.title ?? id
   const before = new Map(diff.ranking_before.map((r, i) => [r.offer_id, i]))
   const verb =
@@ -79,10 +182,13 @@ export function LearnDiff({ diff, offers }: { diff: Diff; offers: OfferStat[] })
               (uncertainty ±{pct(g.std_before, 2)} → ±{pct(g.std_after, 2)})
             </span>
           </p>
+          <PosteriorShift g={g} />
           <p className="mt-1 text-xs opacity-90">
-            The shared model moves a little per response; the per-shopper layer moves right away.
+            Grey: belief before. Colour: belief after. The shared model moves a little per response;
+            the per-shopper layer moves right away.
           </p>
         </div>
+        {req && <Forecast req={req} title={title} />}
         <div>
           <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-90">
             Your next order here would rank

@@ -41,6 +41,7 @@ class Candidate:
     passes_floor: bool = False
     rank: int | None = None
     layer_delta: float = 0.0
+    p_sample: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         if not self.eligible:
@@ -59,6 +60,7 @@ class Candidate:
             "passes_floor": self.passes_floor,
             "rank": self.rank,
             "layer_delta": round(self.layer_delta, 3),
+            "p_sample": None if self.p_sample is None else round(self.p_sample, 4),
         }
 
 
@@ -81,6 +83,7 @@ class Decision:
     signals: list[str]
     ctx: DecisionContext
     n_eligible: int = 0
+    timings_ms: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -238,6 +241,8 @@ class Engine:
             if v.eligible:
                 eligible.append(cand_offer)
         cand_by_id = {c.offer_id: c for c in cands}
+        t_elig = time.perf_counter()
+        t_feat = t_score = t_elig
 
         fallback_used = False
         choice = Choice(None, 1.0)
@@ -251,12 +256,14 @@ class Engine:
         if eligible:
             # 2. features  3. scoring (with timeout fallback)
             X = self.features.encode_many(ctx, eligible)
+            t_feat = time.perf_counter()
             try:
                 scores = self._score(policy, X, eligible, rng, timeout_ms, t0)
             except Exception:  # timeout or a failing policy: degrade, never fail the checkout
                 scores = self._fallback(eligible)
                 fallback_used = True
 
+            t_score = time.perf_counter()
             # 4. per-shopper layer (logit shift per arm)
             deltas = np.zeros(len(eligible))
             if use_layer and not fallback_used:
@@ -305,6 +312,7 @@ class Engine:
                 c.passes_floor = bool(scores.p[i] >= floor)
                 c.rank = rank
                 c.layer_delta = float(deltas[i])
+                c.p_sample = float(p_dec[i])
             std_chosen = float(std_adj[chosen_idx]) if chosen_idx is not None else 0.0
         else:
             std_chosen = 0.0
@@ -344,6 +352,12 @@ class Engine:
             signals=signals_used(ctx) if explain else [],
             ctx=ctx,
             n_eligible=len(eligible),
+            timings_ms={
+                "eligibility": round((t_elig - t0) * 1000.0, 3),
+                "features": round((t_feat - t_elig) * 1000.0, 3),
+                "scoring": round((t_score - t_feat) * 1000.0, 3),
+                "selection": round((time.perf_counter() - t_score) * 1000.0, 3),
+            },
         )
 
         if not commit:

@@ -9,7 +9,7 @@ test('readme screenshots', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
   await page.getByRole('button', { name: 'New guest' }).click()
-  await expect(page.getByLabel('Shopper')).toHaveValue(/shp_/)
+  await expect(page.getByLabel('Shopper')).not.toHaveValue(/shp_demo/)
   await page.screenshot({ path: `${out}/home.png` })
 
   await page.goto('/s/stagepass')
@@ -25,6 +25,9 @@ test('readme screenshots', async ({ page }) => {
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${out}/checkout.png` })
   await page.getByTestId('pay').click()
+  await expect(page.getByTestId('latency-bar')).toBeVisible()
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: `${out}/pay-moment.png` })
   await expect(page.getByTestId('offer-card').or(page.getByTestId('no-offer'))).toBeVisible({
     timeout: 20_000,
   })
@@ -38,6 +41,13 @@ test('readme screenshots', async ({ page }) => {
     await page.screenshot({ path: `${out}/learned.png`, fullPage: true })
   }
   await page.goto('/insights')
+  await page.evaluate(() => localStorage.setItem('tme:theme', 'light'))
+  await page.reload()
   await page.waitForTimeout(2500)
   await page.screenshot({ path: `${out}/insights.png`, fullPage: true })
+  await page.evaluate(() => localStorage.setItem('tme:theme', 'dark'))
+  await page.reload()
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: `${out}/insights-dark.png`, fullPage: true })
+  await page.evaluate(() => localStorage.setItem('tme:theme', 'light'))
 })

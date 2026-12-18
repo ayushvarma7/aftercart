@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'framer-motion'
+import { LatencyBar } from '../components/offer/LatencyBar'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { buildDecideRequest, saveOrder } from '../lib/order'
@@ -14,6 +16,7 @@ const STEPS = [
   'Contacting your bank (pretend)…',
   'Confirming payment (pretend)…',
   'Choosing your one offer…',
+  'Decision made',
 ]
 
 const field =
@@ -28,6 +31,7 @@ export function Checkout() {
   const items = state.carts[storeId] ?? []
   const total = cartTotal(items)
   const [step, setStep] = useState<number | null>(null)
+  const [timings, setTimings] = useState<Record<string, number> | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (items.length === 0 && step === null) return <Navigate to={`/s/${storeId}`} replace />
@@ -46,9 +50,12 @@ export function Checkout() {
       travel,
       policy: state.policy,
     })
-    const timers = [setTimeout(() => setStep(1), 600), setTimeout(() => setStep(2), 1200)]
+    const timers = [setTimeout(() => setStep(1), 450), setTimeout(() => setStep(2), 900)]
     try {
-      const [res] = await Promise.all([api.decide(req), new Promise((r) => setTimeout(r, 1700))])
+      const [res] = await Promise.all([api.decide(req), new Promise((r) => setTimeout(r, 1300))])
+      setTimings(res.timings_ms ?? null)
+      setStep(3)
+      await new Promise((r) => setTimeout(r, 1500))
       saveOrder(res.order_id, {
         storeId,
         items,
@@ -197,23 +204,52 @@ export function Checkout() {
           </aside>
         </div>
       </div>
-      {step !== null && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
-        >
-          <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center text-slate-900 shadow-2xl">
-            <div
-              className="moment-ring mx-auto mb-5 h-14 w-14 rounded-full border-4 border-slate-200 border-t-amber-400"
-              style={{ animation: 'spin 0.9s linear infinite' }}
-            />
-            <p className="font-semibold">Processing…</p>
-            <p className="mt-1 text-sm text-slate-600">{STEPS[step]}</p>
-          </div>
-          <style>{'@keyframes spin{to{transform:rotate(360deg)}}'}</style>
-        </div>
-      )}
+      <AnimatePresence>
+        {step !== null && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 10 }}
+              animate={{ scale: 1, y: 0 }}
+              className="w-full max-w-md rounded-2xl bg-white p-8 text-slate-900 shadow-2xl"
+            >
+              <ol className="space-y-3" aria-label="Checkout progress">
+                {STEPS.map((label, i) => (
+                  <li key={label} className="flex items-center gap-3 text-sm">
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
+                        i < step
+                          ? 'bg-emerald-500 text-white'
+                          : i === step
+                            ? 'bg-amber-400 text-slate-900'
+                            : 'bg-slate-200 text-slate-500'
+                      }`}
+                    >
+                      {i < step || (i === 3 && step === 3) ? '✓' : i + 1}
+                    </span>
+                    <span className={i <= step ? 'font-medium' : 'text-slate-500'}>{label}</span>
+                  </li>
+                ))}
+              </ol>
+              {timings && (
+                <div className="mt-6 border-t border-slate-200 pt-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    How the decision spent its milliseconds
+                  </p>
+                  <LatencyBar timings={timings} />
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

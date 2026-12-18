@@ -107,7 +107,7 @@ export function CrowdPanel() {
                   aria-label="Number of shoppers"
                   value={n}
                   onChange={(e) => setN(Number(e.target.value))}
-                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-slate-900"
+                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-ink"
                 >
                   {[200, 1000, 5000, 20000].map((x) => (
                     <option key={x} value={x}>
@@ -122,7 +122,7 @@ export function CrowdPanel() {
                   aria-label="Crowd policy"
                   value={policy}
                   onChange={(e) => setPolicy(e.target.value)}
-                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-slate-900"
+                  className="rounded-lg bg-white/10 px-2 py-2 text-sm [&>option]:text-ink"
                 >
                   {POLICIES.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -134,7 +134,7 @@ export function CrowdPanel() {
               <button
                 type="button"
                 data-testid="run-crowd"
-                className={`${btn} bg-amber-300 text-slate-900`}
+                className={`${btn} bg-amber-300 text-ink`}
                 disabled={running || run.isPending}
                 onClick={() => run.mutate()}
               >

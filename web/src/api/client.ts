@@ -57,6 +57,7 @@ export const api = {
   resetData: (id: string) =>
     http<{ reset: boolean }>(`/v1/shoppers/${id}/data`, { method: 'DELETE' }),
   decide: (req: DecideRequest) => post<DecideResponse>('/v1/decide', req),
+  whatif: (req: DecideRequest) => post<DecideResponse>('/v1/whatif', req),
   feedback: (decision_id: string, outcome: Outcome) =>
     post<FeedbackResponse>('/v1/feedback', { decision_id, outcome }),
   offers: () => http<OfferStat[]>('/v1/offers'),

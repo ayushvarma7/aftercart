@@ -1,4 +1,9 @@
-import type { CandidateOut, DecideResponse } from '../../api/types'
+import type { CandidateOut, DecideRequest, DecideResponse } from '../../api/types'
+import { LatencyBar } from '../offer/LatencyBar'
+import { Tab, TabList, TabPanel, Tabs } from '../ui'
+import { Posterior } from './Posterior'
+import { WhatIf } from './WhatIf'
+import { Waterfall } from './Waterfall'
 import { money, pct } from '../../lib/format'
 
 export function CandidateTable({ res }: { res: DecideResponse }) {
@@ -134,7 +139,7 @@ export function ContributionBars({
   )
 }
 
-export function ExplainPanel({ res }: { res: DecideResponse }) {
+export function ExplainPanel({ res, req }: { res: DecideResponse; req?: DecideRequest }) {
   const ex = res.explanation
   return (
     <div className="space-y-5 p-5" data-testid="explain-panel">
@@ -150,27 +155,50 @@ export function ExplainPanel({ res }: { res: DecideResponse }) {
           ))}
         </ul>
       </div>
-      <div>
+      <Tabs defaultValue="ranking">
+        <TabList aria-label="Explanation views" className="bg-black/10 dark:bg-white/10">
+          <Tab value="ranking" className="text-inherit data-[state=active]:text-slate-900">
+            Ranking
+          </Tab>
+          <Tab value="why" className="text-inherit data-[state=active]:text-slate-900">
+            Why this one
+          </Tab>
+          <Tab value="belief" className="text-inherit data-[state=active]:text-slate-900">
+            Belief
+          </Tab>
+          {req && (
+            <Tab value="whatif" className="text-inherit data-[state=active]:text-slate-900">
+              What if
+            </Tab>
+          )}
+        </TabList>
+        <TabPanel value="ranking" className="pt-4">
+          <CandidateTable res={res} />
+          <p className="mt-2 text-xs opacity-90">
+            EV = P(accept) × advertiser payout. An offer must also clear the{' '}
+            {pct(ex.relevance_floor, 1)} relevance floor. σ is the model’s uncertainty about that
+            probability.
+          </p>
+        </TabPanel>
+        <TabPanel value="why" className="pt-4">
+          <Waterfall contributions={ex.contributions} pAccept={res.p_accept} />
+        </TabPanel>
+        <TabPanel value="belief" className="pt-4">
+          <Posterior candidates={ex.candidates} chosen={res.offer?.offer_id} />
+        </TabPanel>
+        {req && (
+          <TabPanel value="whatif" className="pt-4">
+            <WhatIf req={req} res={res} />
+          </TabPanel>
+        )}
+      </Tabs>
+      <div className="border-t border-current/10 pt-4">
         <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-90">
-          All candidates
+          Decision latency budget
         </h4>
-        <CandidateTable res={res} />
-        <p className="mt-2 text-xs opacity-90">
-          EV = P(accept) × advertiser payout. An offer must also clear the{' '}
-          {pct(ex.relevance_floor, 1)} relevance floor. σ is the model’s uncertainty about that
-          probability.
-        </p>
+        <LatencyBar timings={res.timings_ms ?? {}} animate={false} />
       </div>
-      <div>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-90">
-          What pushed the chosen offer up or down
-        </h4>
-        <ContributionBars contributions={ex.contributions} />
-      </div>
-      <p
-        className="border-t border-current/10 pt-3 text-xs opacity-90 tnum"
-        data-testid="explain-meta"
-      >
+      <p className="text-xs opacity-90 tnum" data-testid="explain-meta">
         <span className="rounded bg-black/10 px-1.5 py-0.5 font-semibold uppercase">{ex.mode}</span>{' '}
         {res.policy} · {res.policy_version} · {res.latency_ms.toFixed(1)} ms · propensity{' '}
         {res.propensity.toFixed(3)}

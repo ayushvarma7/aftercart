@@ -1,26 +1,60 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Design tokens. Platform pages use these; storefronts override --bg/--surface/--ink per retailer. */
+:root {
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-sunken: #eef0f4;
+  --c-ink: #0f172a;
+  --c-muted: #475569;
+  --c-line: #e2e6ec;
+  --c-brand: #4f46e5;
+  --c-brand-ink: #ffffff;
+  --c-moment: #f5b301;
+}
+[data-theme='dark'] {
+  --c-bg: #0a0d16;
+  --c-surface: #131826;
+  --c-sunken: #0e1220;
+  --c-ink: #eef1f7;
+  --c-muted: #a3adc2;
+  --c-line: #252c3f;
+  --c-brand: #8b86ff;
+  --c-brand-ink: #0a0d16;
+  --c-moment: #fbbf24;
+}
 
 @theme {
-  --color-paper: #f4f1ea;
-  --color-ink: #0f172a;
+  --color-paper: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-brand-ink: var(--c-brand-ink);
+  --color-moment: var(--c-moment);
   --color-night: #0b1020;
-  --color-amber-moment: #fbbf24;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --radius-card: 1rem;
 }
 
 html {
   color-scheme: light;
 }
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
 body {
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
 }
 .tnum {
@@ -59,4 +93,30 @@ body {
   .moment-ring {
     animation: none;
   }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--c-sunken) 25%, var(--c-line) 50%, var(--c-sunken) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+.recharts-text,
+.recharts-cartesian-axis-tick-value {
+  fill: var(--c-muted);
+}
+.recharts-cartesian-grid line {
+  stroke: var(--c-line);
+}
+.recharts-legend-item-text {
+  color: var(--c-muted) !important;
 }

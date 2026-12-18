@@ -23,6 +23,17 @@ def decide(req: S.DecideRequest, request: Request) -> S.DecideResponse:
         raise HTTPException(422, str(exc)) from exc
 
 
+@router.post("/whatif", response_model=S.DecideResponse)
+def whatif(req: S.DecideRequest, request: Request) -> S.DecideResponse:
+    """Dry-run decide: same scoring, nothing is logged, learned or counted against caps."""
+    try:
+        return svc(request).decide(req, commit=False)
+    except KeyError as exc:
+        raise HTTPException(404, f"unknown shopper {exc.args[0]}") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @router.post("/feedback", response_model=S.FeedbackResponse)
 def feedback(req: S.FeedbackRequest, request: Request) -> S.FeedbackResponse:
     s = svc(request)

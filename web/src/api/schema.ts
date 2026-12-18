@@ -451,6 +451,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/whatif': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Whatif
+     * @description Dry-run decide: same scoring, nothing is logged, learned or counted against caps.
+     */
+    post: operations['whatif_v1_whatif_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -471,6 +491,8 @@ export interface components {
       offer_id: string
       /** P */
       p?: number | null
+      /** P Sample */
+      p_sample?: number | null
       /** Passes Floor */
       passes_floor?: boolean | null
       /** Payout */
@@ -601,6 +623,10 @@ export interface components {
       policy_version: string
       /** Propensity */
       propensity: number
+      /** Timings Ms */
+      timings_ms?: {
+        [key: string]: number
+      }
     }
     /** DriftRequest */
     DriftRequest: {
@@ -1601,6 +1627,39 @@ export interface operations {
           'application/json': {
             [key: string]: unknown
           }[]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  whatif_v1_whatif_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecideRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DecideResponse']
         }
       }
       /** @description Validation Error */

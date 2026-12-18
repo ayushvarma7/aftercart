@@ -135,3 +135,25 @@ def test_metrics_and_flags(client: TestClient) -> None:
     assert client.put("/v1/flags", json={"offer_sequence": True}).json()["offer_sequence"] is True
     assert client.get("/v1/reports/definitely_missing").status_code == 404
     assert client.get("/v1/reports/..%2Fx").status_code in (400, 404)
+
+
+def test_decide_returns_stage_timings(client: TestClient) -> None:
+    r = client.post("/v1/decide", json=ORDER).json()
+    t = r["timings_ms"]
+    assert set(t) == {"eligibility", "features", "scoring", "selection"}
+    assert all(v >= 0 for v in t.values()) and sum(t.values()) <= r["latency_ms"] + 1.0
+
+
+def test_whatif_is_a_dry_run(client: TestClient) -> None:
+    before = client.get("/v1/shoppers/shp_demo_maya/journey").json()
+    w = client.post(
+        "/v1/whatif", json={**ORDER, "client_time": {**ORDER["client_time"], "local_hour": 9}}
+    )
+    assert w.status_code == 200 and w.json()["explanation"]["candidates"]
+    after = client.get("/v1/shoppers/shp_demo_maya/journey").json()
+    assert before == after
+    # a dry run never opens a feedback slot
+    fb = client.post(
+        "/v1/feedback", json={"decision_id": w.json()["decision_id"], "outcome": "accept"}
+    )
+    assert fb.status_code == 404

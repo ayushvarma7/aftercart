@@ -6,7 +6,7 @@ import { useSession } from '../stores/session'
 
 const BADGE: Record<string, string> = {
   accept: 'bg-green-100 text-green-800',
-  ignore: 'bg-slate-200 text-slate-700',
+  ignore: 'bg-line text-muted',
   dismiss: 'bg-red-100 text-red-800',
 }
 
@@ -34,36 +34,36 @@ export function Journey() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <h1 className="text-3xl font-bold">{shopper.data?.name ?? 'Shopper'}’s journey</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-muted">
         {shopper.data?.signals.join(' · ')}. Everything below is saved to this shopper’s history and
         used as a targeting signal on the next order.
       </p>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <ol className="space-y-3" aria-label="Timeline, newest first" data-testid="timeline">
           {(j.data?.orders ?? []).length === 0 && (
-            <li className="rounded-xl bg-white p-6 text-slate-600 shadow-sm">
+            <li className="rounded-xl bg-surface p-6 text-muted shadow-sm">
               No orders yet. Go shopping!
             </li>
           )}
           {(j.data?.orders ?? []).map((o) => (
-            <li key={o.order_id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+            <li key={o.order_id} className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="font-semibold">
                   {o.retailer_name}{' '}
-                  <span className="font-normal text-slate-600">· {money(o.basket_value)}</span>
+                  <span className="font-normal text-muted">· {money(o.basket_value)}</span>
                 </div>
-                <div className="text-xs text-slate-600 tnum">
+                <div className="text-xs text-muted tnum">
                   {timeAgo(o.created_at)} · {o.device} · {hourLabel(o.local_hour)}{' '}
                   {WEEKDAYS[o.weekday]}
                   {o.source === 'seed' && ' · from history'}
                 </div>
               </div>
               {o.offer_id ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 text-sm">
+                <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-2 text-sm">
                   <span>
                     Offer shown: <strong>{o.offer_title}</strong>
                   </span>
-                  <span className="text-slate-600 tnum">
+                  <span className="text-muted tnum">
                     P {pct(o.p_accept)} · {o.policy}
                     {o.explore ? ' · exploring' : ''}
                   </span>
@@ -80,7 +80,7 @@ export function Journey() {
                   </span>
                 </div>
               ) : o.decision_id ? (
-                <div className="mt-2 border-t border-slate-100 pt-2 text-sm text-slate-600">
+                <div className="mt-2 border-t border-line pt-2 text-sm text-muted">
                   No offer shown (nothing cleared the relevance floor).
                 </div>
               ) : null}
@@ -88,10 +88,10 @@ export function Journey() {
           ))}
         </ol>
         <aside className="space-y-6">
-          <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+          <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
             <h2 className="mb-2 font-semibold">What we have learned about {shopper.data?.name}</h2>
             {aff.length === 0 ? (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 Nothing yet. Respond to an offer to teach the system.
               </p>
             ) : (
@@ -108,10 +108,10 @@ export function Journey() {
               </div>
             )}
           </section>
-          <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+          <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
             <h2 className="mb-2 font-semibold">Offer mix shown</h2>
             {mix.length === 0 ? (
-              <p className="text-sm text-slate-600">No offers yet.</p>
+              <p className="text-sm text-muted">No offers yet.</p>
             ) : (
               <ul className="space-y-1 text-sm">
                 {mix.map((m) => (

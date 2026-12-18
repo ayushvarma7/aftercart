@@ -66,6 +66,17 @@
             ],
             "title": "P"
           },
+          "p_sample": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Sample"
+          },
           "passes_floor": {
             "anyOf": [
               {
@@ -335,6 +346,13 @@
           "propensity": {
             "title": "Propensity",
             "type": "number"
+          },
+          "timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Timings Ms",
+            "type": "object"
           }
         },
         "required": [
@@ -1806,6 +1824,46 @@
         },
         "summary": "Products",
         "tags": ["catalog"]
+      }
+    },
+    "/v1/whatif": {
+      "post": {
+        "description": "Dry-run decide: same scoring, nothing is logged, learned or counted against caps.",
+        "operationId": "whatif_v1_whatif_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Whatif",
+        "tags": ["decide"]
       }
     }
   }

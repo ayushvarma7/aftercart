@@ -54,11 +54,11 @@ export function LineCard({
 }) {
   const data = mergeSeries(series)
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+    <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
       <h3 className="font-semibold">{title}</h3>
-      {subtitle && <p className="mb-2 text-xs text-slate-600">{subtitle}</p>}
+      {subtitle && <p className="mb-2 text-xs text-muted">{subtitle}</p>}
       {data.length === 0 ? (
-        <div className="flex items-center justify-center text-sm text-slate-600" style={{ height }}>
+        <div className="flex items-center justify-center text-sm text-muted" style={{ height }}>
           {empty ?? 'No data yet.'}
         </div>
       ) : (
@@ -108,7 +108,7 @@ export function LineCard({
           </ResponsiveContainer>
         </div>
       )}
-      {note && <p className="mt-2 text-xs text-slate-600">{note}</p>}
+      {note && <p className="mt-2 text-xs text-muted">{note}</p>}
     </section>
   )
 }
