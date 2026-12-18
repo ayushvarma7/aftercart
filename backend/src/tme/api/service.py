@@ -47,7 +47,7 @@ class Service:
         self.db = Database(db_path)
         self.sink = SqliteSink(self.db)
         fs = FeatureSpace(self.world)
-        policies = build_policies(self.world, fs.dim)
+        policies = build_policies(self.world, fs.dim, fs.schema_hash)
         self.engine = Engine(self.world, policies, features=fs, sink=self.sink)
         self.hydrated = hydrate(self.engine, self.db)
         self._apply_retailer_overrides()
@@ -171,7 +171,7 @@ class Service:
                 self._create_persona(p)
 
     # ------------------------------------------------------------ decide / feedback
-    def offer_card(self, o: Offer) -> S.OfferCard:
+    def offer_card(self, o: Offer, creative: str = "plain", layout: str = "card") -> S.OfferCard:
         adv = self.world.advertisers[o.advertiser]
         return S.OfferCard(
             offer_id=o.id,
@@ -187,6 +187,8 @@ class Service:
             kind=o.kind,
             price=o.price,
             discount=o.discount,
+            creative=creative,
+            layout=layout,
         )
 
     def decide(self, req: S.DecideRequest, *, commit: bool = True) -> S.DecideResponse:
@@ -214,6 +216,7 @@ class Service:
             persona=row["persona"],
             placement=req.placement,
             session_id=req.session_id,
+            consent=req.consent,
         )
         d = self.engine.decide(
             ctx,
@@ -251,13 +254,14 @@ class Service:
         return S.DecideResponse(
             decision_id=d.decision_id,
             order_id=d.order_id,
-            offer=self.offer_card(d.offer) if d.offer else None,
+            offer=self.offer_card(d.offer, d.creative, d.layout) if d.offer else None,
             p_accept=round(d.p_accept, 4),
             p_std=round(d.p_std, 4),
             expected_value=round(d.expected_value, 4),
             propensity=round(d.propensity, 4),
             explore=d.explore,
             fallback_used=d.fallback_used,
+            tier=d.tier,
             policy=d.policy,
             policy_version=d.policy_version,
             placement=d.ctx.placement,
@@ -276,22 +280,40 @@ class Service:
             ),
         )
 
+    ATTRIBUTION_WINDOW_S = 1800.0
+
     def feedback(self, req: S.FeedbackRequest) -> S.FeedbackResponse:
+        if req.idempotency_key:
+            row = self.db.one(
+                "SELECT response FROM idempotency WHERE key=?", (req.idempotency_key,)
+            )
+            if row:  # a retry of a request we already handled: same answer, nothing re-applied
+                prev = json.loads(row["response"])
+                return S.FeedbackResponse(**{**prev, "duplicate": True, "diff": None})
         dec = self.db.one(
-            "SELECT shopper_id, policy, chosen_offer_id, created_at FROM decisions WHERE decision_id=?",
+            "SELECT shopper_id, policy, chosen_offer_id, created_at FROM decisions"
+            " WHERE decision_id=?",
             (req.decision_id,),
         )
         if not dec:
             raise KeyError(req.decision_id)
         if self.db.one("SELECT 1 FROM feedback WHERE decision_id=?", (req.decision_id,)):
-            return S.FeedbackResponse(recorded=False, duplicate=True)
+            return S.FeedbackResponse(recorded=False, duplicate=True, learned=False)
         if not dec["chosen_offer_id"]:
             raise ValueError("no offer was shown for this decision")
+        if time.time() - float(dec["created_at"]) > self.ATTRIBUTION_WINDOW_S:
+            raise ValueError("attribution window expired for this decision")
         diff = self.engine.feedback(req.decision_id, req.outcome, ts=time.time())
         self.persist_after_feedback(
             dec["shopper_id"], dec["policy"], req.outcome, dec["chosen_offer_id"]
         )
-        return S.FeedbackResponse(recorded=True, diff=diff)
+        resp = S.FeedbackResponse(recorded=True, diff=diff, learned=diff is not None)
+        if req.idempotency_key:
+            self.db.exec(
+                "INSERT OR IGNORE INTO idempotency(key, response, created_at) VALUES(?,?,?)",
+                (req.idempotency_key, resp.model_dump_json(exclude={"diff"}), time.time()),
+            )
+        return resp
 
     def persist_after_feedback(
         self, shopper_id: str, policy: str, outcome: str, offer_id: str

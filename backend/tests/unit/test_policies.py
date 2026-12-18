@@ -179,6 +179,7 @@ def test_logged_propensities_are_valid_for_ope(world: World) -> None:
             c = ctx(eng, shopper_id=f"s{i}", retailer_id="stagepass")
             d = eng.decide(c, name, explain=False)
             assert d.offer is not None and 0 < d.propensity <= 1
+            eng.ledger.settle(d.decision_id, False)  # release the budget hold, learn nothing
             inv.append(1 / d.propensity)
             support = {x.offer_id for x in d.candidates if x.eligible}
         assert np.mean(inv) == pytest.approx(len(support), rel=0.3)

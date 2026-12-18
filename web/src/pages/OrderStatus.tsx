@@ -44,6 +44,7 @@ export function OrderStatus() {
           weekday,
           travel,
           policy: state.policy,
+          consent: state.consent,
           placement: 'order_status',
           sessionId: snap!.sessionId,
         }),

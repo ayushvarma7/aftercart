@@ -55,6 +55,7 @@ export function Checkout() {
       weekday,
       travel,
       policy: state.policy,
+      consent: state.consent,
       sessionId: sid,
     })
     const timers = [setTimeout(() => setStep(1), 450), setTimeout(() => setStep(2), 900)]

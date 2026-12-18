@@ -6,12 +6,13 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from tme.api import routes_decide, routes_metrics, routes_partner, routes_shoppers, routes_sim
 from tme.api.service import Service
-from tme.config import data_dir
+from tme.config import data_dir, repo_root
 
 
 def create_app(service: Service | None = None, db_path: str | None = None) -> FastAPI:
@@ -33,6 +34,16 @@ def create_app(service: Service | None = None, db_path: str | None = None) -> Fa
         CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
     )
     app.state.service = svc
+
+    @app.get("/sdk/tme.js", include_in_schema=False)
+    def sdk() -> FileResponse:
+        f = repo_root() / "sdk" / "tme.js"
+        if not f.exists():
+            raise HTTPException(404, "sdk not found")
+        return FileResponse(
+            f, media_type="application/javascript", headers={"Cache-Control": "no-cache"}
+        )
+
     for r in (
         routes_decide.router,
         routes_shoppers.router,

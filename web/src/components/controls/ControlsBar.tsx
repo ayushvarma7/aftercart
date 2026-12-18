@@ -11,6 +11,7 @@ export const POLICIES: { id: string; label: string }[] = [
   { id: 'lin_ts_discounted', label: 'Thompson sampling (discounted)' },
   { id: 'eps_greedy', label: 'ε-greedy' },
   { id: 'logistic', label: 'Logistic regression' },
+  { id: 'gbm', label: 'Gradient boosting' },
   { id: 'popularity', label: 'Popularity' },
   { id: 'random', label: 'Random' },
 ]
@@ -228,6 +229,28 @@ export function PolicySelect() {
   )
 }
 
+export function ConsentToggle() {
+  const { state, dispatch } = useSession()
+  const on = state.consent === 'contextual'
+  return (
+    <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-white/80">
+      Privacy
+      <select
+        aria-label="Privacy"
+        className={selectCls}
+        value={state.consent}
+        onChange={(e) =>
+          dispatch({ type: 'consent', consent: e.target.value as 'full' | 'contextual' })
+        }
+      >
+        <option value="full">Personalized</option>
+        <option value="contextual">Contextual only</option>
+      </select>
+      <span className="sr-only">{on ? 'No personal history is used' : 'History is used'}</span>
+    </label>
+  )
+}
+
 export function ControlsBar() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 px-4 py-2.5 sm:px-6">
@@ -235,6 +258,7 @@ export function ControlsBar() {
       <ClockControl />
       <DeviceToggle />
       <PolicySelect />
+      <ConsentToggle />
     </div>
   )
 }

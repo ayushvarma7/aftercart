@@ -160,7 +160,7 @@ class CrowdController:
         demo = {r["shopper_id"] for r in db.query("SELECT shopper_id FROM shoppers")}
         for sid in svc.engine.state.shopper_ids() - demo:
             svc.engine.state.reset(sid)
-        fresh = build_policies(svc.world, svc.engine.features.dim)
+        fresh = build_policies(svc.world, svc.engine.features.dim, svc.engine.features.schema_hash)
         for name, p in fresh.items():
             p.name = name
             svc.engine.policies[name] = p

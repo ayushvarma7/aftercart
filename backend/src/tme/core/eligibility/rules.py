@@ -118,10 +118,10 @@ class Budget:
     def check(self, ctx: DecisionContext, offer: Offer, env: RuleEnv) -> Verdict:
         adv = env.world.advertisers[offer.advertiser]
         if offer.daily_budget and (
-            env.ledger.spent_offer(offer.id, ctx.day) + offer.payout > offer.daily_budget
+            env.ledger.committed_offer(offer.id, ctx.day) + offer.payout > offer.daily_budget
         ):
             return Verdict(False, "budget", "campaign daily budget exhausted")
-        remaining = adv.daily_budget - env.ledger.spent(adv.id, ctx.day)
+        remaining = adv.daily_budget - env.ledger.committed(adv.id, ctx.day)
         if remaining < offer.payout:
             return Verdict(False, "budget", "advertiser daily budget exhausted")
         return OK

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import threading
 
@@ -74,6 +75,7 @@ class FeatureSpace:
         self.names: list[str] = names
         self.index: dict[str, int] = {n: i for i, n in enumerate(names)}
         self.dim = len(names)
+        self.schema_hash = hashlib.sha256("|".join(names).encode()).hexdigest()[:16]
         self._spare_used = 0
         self._oid_alias: dict[str, str] = {}
         self._typical = {r.vertical: r.typical_basket for r in world.retailers.values()}

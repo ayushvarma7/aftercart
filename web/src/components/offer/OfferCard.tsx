@@ -39,6 +39,8 @@ export function OfferCard({
   return (
     <article
       data-testid="offer-card"
+      data-creative={offer.creative}
+      data-layout={offer.layout}
       aria-label={`Offer: ${offer.title}`}
       className="rise overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/10"
       style={{ background: 'var(--surface)' }}
@@ -51,10 +53,20 @@ export function OfferCard({
           </span>
         )}
       </div>
-      <div className="flex gap-4 p-5">
+      {offer.creative !== 'plain' && (
+        <p
+          data-testid="creative-tag"
+          className="mx-5 mt-2 inline-block rounded bg-black/10 px-2 py-0.5 text-xs font-semibold"
+        >
+          {offer.creative === 'urgency' ? 'Today only' : 'Popular with shoppers like you'}
+        </p>
+      )}
+      <div className={`flex gap-4 ${offer.layout === 'compact' ? 'p-3' : 'p-5'}`}>
         <div
           aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl font-black text-white"
+          className={`flex shrink-0 items-center justify-center rounded-2xl font-black text-white ${
+            offer.layout === 'compact' ? 'h-10 w-10 text-lg' : 'h-14 w-14 text-2xl'
+          }`}
           style={{
             background:
               'linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), linear-gradient(135deg, var(--accent), var(--accent2))',
@@ -63,8 +75,12 @@ export function OfferCard({
           {offer.icon}
         </div>
         <div>
-          <h3 className="text-xl font-bold leading-snug">{offer.title}</h3>
-          <p className="mt-1 opacity-90">{offer.body}</p>
+          <h3
+            className={`font-bold leading-snug ${offer.layout === 'compact' ? 'text-base' : 'text-xl'}`}
+          >
+            {offer.title}
+          </h3>
+          {offer.layout !== 'banner' && <p className="mt-1 opacity-90">{offer.body}</p>}
           <p className="mt-2 text-xs opacity-90 tnum">
             Advertiser pays {money(offer.payout)} per accept · retailer keeps{' '}
             {pct(offer.retailer_share, 0)}
@@ -93,7 +109,7 @@ export function OfferCard({
               color: '#fff',
             }}
           >
-            {offer.cta}
+            {offer.creative === 'urgency' ? `${offer.cta} now` : offer.cta}
           </button>
           <button
             type="button"

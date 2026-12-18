@@ -38,6 +38,7 @@ export function CartBoost({
           weekday,
           travel,
           policy: state.policy,
+          consent: state.consent,
           placement: 'cart',
           sessionId: sid,
         }),

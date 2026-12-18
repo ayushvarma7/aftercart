@@ -5,6 +5,7 @@ Pure Python + numpy; no web framework and no simulator imports.
 
 from __future__ import annotations
 
+import dataclasses
 import threading
 import time
 import uuid
@@ -17,7 +18,9 @@ from typing import Any
 import numpy as np
 
 from tme.config import Offer, World
-from tme.core.context import DecisionContext
+from tme.core.breaker import CircuitBreaker
+from tme.core.context import DecisionContext, ShopperHistory
+from tme.core.creative import DEFAULT_ARM, CreativeBandit
 from tme.core.eligibility import EligibilityChain, RuleEnv
 from tme.core.explain import signals_used, top_contributions
 from tme.core.features import FeatureSpace, Vec
@@ -28,6 +31,7 @@ from tme.core.session import SessionDecision, SessionStore
 from tme.core.sink import DecisionSink, NullSink
 from tme.core.state import BudgetLedger, ShopperState
 from tme.policies.base import Choice, Policy, Scores
+from tme.policies.registry import build_policies
 
 OUTCOMES = ("accept", "ignore", "dismiss", "abandon")
 
@@ -89,6 +93,9 @@ class Decision:
     ctx: DecisionContext
     n_eligible: int = 0
     timings_ms: dict[str, float] = field(default_factory=dict)
+    tier: str = "primary"  # which scorer answered: primary | logistic | popularity | static
+    creative: str = "plain"
+    layout: str = "card"
 
 
 @dataclass
@@ -101,6 +108,8 @@ class Pending:
     std_policy: float
     p_shown: float
     ranking_before: list[tuple[str, float]]
+    creative: str = "plain"
+    layout: str = "card"
     shown_at: float = field(default_factory=time.time)
 
 
@@ -129,6 +138,9 @@ class Engine:
         self.guardrail = Guardrail()
         self.sessions = SessionStore()
         self.quality = QualityTracker()
+        self.breakers: dict[str, CircuitBreaker] = {}
+        self.creatives = CreativeBandit(seed or 0)
+        self._silos: dict[str, dict[str, Policy]] = {}
         self._orders_seen: OrderedDict[str, None] = OrderedDict()
         self.sink: DecisionSink = sink or NullSink()
         self.rng = np.random.default_rng(seed)
@@ -167,6 +179,7 @@ class Engine:
         persona: str | None = None,
         placement: str = "confirmation",
         session_id: str | None = None,
+        consent: str = "full",
     ) -> DecisionContext:
         r = self.world.retailers[retailer_id]
         hist = self.state.history(shopper_id, ts, r.vertical)
@@ -197,6 +210,7 @@ class Engine:
             session_id=session_id,
             session_shown=shown,
             session_accepted_categories=taken,
+            consent=consent,
         )
 
     # ------------------------------------------------------------------ decide
@@ -224,6 +238,74 @@ class Engine:
         except FutureTimeout as exc:
             raise ScoreTimeout from exc
 
+    def pol(self, name: str, retailer_id: str) -> Policy:
+        """The policy instance for this retailer: shared across the network, or siloed."""
+        base = self.policies[name]
+        if self.world.flags.network_learning or not base.learns:
+            return base
+        silo = self._silos.get(retailer_id)
+        if silo is None:
+            silo = self._silos[retailer_id] = build_policies(
+                self.world, self.features.dim, self.features.schema_hash
+            )
+        return silo[name]
+
+    def breaker(self, name: str) -> CircuitBreaker:
+        b = self.breakers.get(name)
+        if b is None:
+            b = self.breakers[name] = CircuitBreaker()
+        return b
+
+    @staticmethod
+    def _sane(scores: Scores, n: int) -> Scores:
+        """Reject NaN or wrong-shaped output and clip probabilities away from 0 and 1."""
+        for v in (scores.p, scores.std, scores.p_decision):
+            if v.shape != (n,) or not np.all(np.isfinite(v)):
+                raise ValueError("non-finite or mis-shaped scores")
+        scores.p = np.clip(scores.p, 1e-6, 1 - 1e-6)
+        scores.p_decision = np.clip(scores.p_decision, 1e-6, 1 - 1e-6)
+        if scores.p_samples is not None:
+            if not np.all(np.isfinite(scores.p_samples)):
+                raise ValueError("non-finite posterior samples")
+            scores.p_samples = np.clip(scores.p_samples, 1e-6, 1 - 1e-6)
+        return scores
+
+    def _score_tiered(
+        self,
+        pname: str,
+        retailer_id: str,
+        X: Vec,
+        offers: list[Offer],
+        rng: np.random.Generator,
+        timeout_ms: float | None,
+        t0: float,
+    ) -> tuple[Scores, str]:
+        """Degrade path: the requested policy, then logistic, then popularity, then a static prior."""
+        chain = [pname] + [
+            n for n in ("logistic", "popularity") if n != pname and n in self.policies
+        ]
+        for i, name in enumerate(chain):
+            br = self.breaker(name)
+            if not br.allow():
+                continue
+            try:
+                sc = self._sane(
+                    self._score(
+                        self.pol(name, retailer_id),
+                        X,
+                        offers,
+                        rng,
+                        timeout_ms if i == 0 else None,
+                        t0,
+                    ),
+                    len(offers),
+                )
+                br.success()
+                return sc, "primary" if i == 0 else name
+            except Exception:
+                br.failure()
+        return self._fallback(offers), "static"
+
     def _fallback(self, offers: list[Offer]) -> Scores:
         """Cheap static scoring (popularity prior); used when scoring times out or fails."""
         pop = self.policies.get("popularity")
@@ -250,9 +332,18 @@ class Engine:
         t0 = time.perf_counter()
         rng = rng or self.rng
         pname = policy_name or self.world.default_policy
-        policy = self.policies[pname]
+        policy = self.pol(pname, ctx.retailer_id)
         floor = self.world.relevance_floor
-        use_layer = self.world.flags.per_shopper_layer and policy.uses_shopper_layer
+        contextual = ctx.consent != "full"
+        use_layer = (
+            self.world.flags.per_shopper_layer and policy.uses_shopper_layer and not contextual
+        )
+        # contextual consent: features see no personal history; caps still use the real one
+        fctx = (
+            dataclasses.replace(ctx, history=ShopperHistory(), segment="new", persona=None)
+            if contextual
+            else ctx
+        )
 
         # 1. eligibility chain
         cands: list[Candidate] = []
@@ -269,6 +360,7 @@ class Engine:
         t_feat = t_score = t_elig
 
         fallback_used = False
+        tier = "primary"
         choice = Choice(None, 1.0)
         chosen_idx: int | None = None
         scores: Scores | None = None
@@ -279,13 +371,12 @@ class Engine:
 
         if eligible:
             # 2. features  3. scoring (with timeout fallback)
-            X = self.features.encode_many(ctx, eligible)
+            X = self.features.encode_many(fctx, eligible)
             t_feat = time.perf_counter()
-            try:
-                scores = self._score(policy, X, eligible, rng, timeout_ms, t0)
-            except Exception:  # timeout or a failing policy: degrade, never fail the checkout
-                scores = self._fallback(eligible)
-                fallback_used = True
+            scores, tier = self._score_tiered(
+                pname, ctx.retailer_id, X, eligible, rng, timeout_ms, t0
+            )
+            fallback_used = tier != "primary"
 
             t_score = time.perf_counter()
             # 4. per-shopper layer (logit shift per arm)
@@ -351,9 +442,12 @@ class Engine:
         offer = eligible[chosen_idx] if chosen_idx is not None else None
         contributions: list[dict[str, float | str]] = []
         if explain and offer is not None and chosen_idx is not None:
-            contributions = top_contributions(
-                self.features.names, policy.contributions(X[chosen_idx]), X[chosen_idx]
-            )
+            try:
+                contributions = top_contributions(
+                    self.features.names, policy.contributions(X[chosen_idx]), X[chosen_idx]
+                )
+            except Exception:  # explanation is optional; never fail a checkout for it
+                contributions = []
             c = cand_by_id[offer.id]
             if abs(c.layer_delta) > 1e-6:
                 contributions.append(
@@ -361,6 +455,26 @@ class Engine:
                 )
 
         decision_id = f"dec_{uuid.uuid4().hex[:12]}"
+        if commit and offer is not None and chosen_idx is not None:
+            adv = self.world.advertisers[offer.advertiser]
+            held = self.ledger.reserve(
+                decision_id,
+                adv.id,
+                offer.id,
+                ctx.day,
+                offer.payout,
+                adv.daily_budget,
+                offer.daily_budget,
+            )
+            if (
+                not held
+            ):  # lost a race for the last of the budget: show nothing rather than overspend
+                offer, chosen_idx, explore, propensity = None, None, False, 1.0
+                std_chosen = 0.0
+                contributions = []
+        arm = DEFAULT_ARM
+        if offer is not None and self.world.flags.creative_optimization:
+            arm = self.creatives.choose(ctx.device)
         sess = None
         if ctx.session_id and commit:
             sess = self.sessions.get_or_create(ctx.session_id, ctx.shopper_id, ctx.retailer_id)
@@ -379,6 +493,9 @@ class Engine:
             propensity=propensity,
             explore=explore,
             fallback_used=fallback_used,
+            tier=tier,
+            creative=arm[0],
+            layout=arm[1],
             policy=pname,
             policy_version=policy.version(),
             latency_ms=latency_ms,
@@ -404,7 +521,7 @@ class Engine:
             self._orders_seen[order_id] = None
             while len(self._orders_seen) > 20000:
                 self._orders_seen.popitem(last=False)
-        if first_for_order:
+        if first_for_order and not contextual:
             self.state.record_order(ctx.shopper_id, ctx.vertical)
         if sess is not None:
             self.sessions.add_decision(
@@ -434,6 +551,8 @@ class Engine:
                     p_shown=float(p_adj[chosen_idx]),
                     std_policy=float(scores.std[chosen_idx]),
                     ranking_before=ranking,
+                    creative=arm[0],
+                    layout=arm[1],
                 )
                 while len(self.pending) > self.pending_cap:
                     self.pending.popitem(last=False)
@@ -506,6 +625,7 @@ class Engine:
                 "vertical": ctx.vertical,
                 "local_hour": ctx.local_hour,
                 "placement": ctx.placement,
+                "tier": d.tier,
                 "session_id": ctx.session_id,
             }
         )
@@ -518,6 +638,7 @@ class Engine:
             raise ValueError(f"outcome must be one of {OUTCOMES}")
         with self._mu:
             pend = self.pending.pop(decision_id, None)
+        had_hold = self.ledger.settle(decision_id, outcome == "accept" and pend is not None)
         offer_id = pend.offer.id if pend else None
         reward = pend.offer.payout if (pend and outcome == "accept") else 0.0
         ts = ts if ts is not None else (pend.ctx.ts if pend else time.time())
@@ -534,8 +655,10 @@ class Engine:
             return None
         offer, ctx = pend.offer, pend.ctx
         before_aff = {k: ctx.history.affinity.get(k, 0.0) for k in (f"offer:{offer.id}",)}
-        policy = self.policies[pend.policy]
+        policy = self.pol(pend.policy, ctx.retailer_id)
         accepted = outcome == "accept"
+        if outcome in ("accept", "ignore", "dismiss") and self.world.flags.creative_optimization:
+            self.creatives.update(ctx.device, (pend.creative, pend.layout), accepted)
         self.quality.record(offer.id, outcome)
         if outcome == "abandon":
             self.guardrail.record_abandon(ctx.retailer_id, ctx.placement)
@@ -547,29 +670,37 @@ class Engine:
                 sess2.accepted_categories.add(offer.category)
         # global learning
         if policy.learns:
-            policy.update(pend.x, offer, accepted)
+            try:
+                policy.update(pend.x, offer, accepted)
+            except Exception:  # a broken learner must not break feedback handling
+                self.breaker(pend.policy).failure()
         elif pend.policy == "random":
             pass
         # also keep the shared popularity prior fresh for the fallback
         if pend.policy != "popularity" and "popularity" in self.policies:
             self.policies["popularity"].update(pend.x, offer, accepted)
-        # per-shopper learning
-        self.state.add_affinity(
-            ctx.shopper_id,
-            ShopperLayer.update_deltas(
-                offer, "ignore" if outcome == "abandon" else outcome, pend.p_shown
-            ),
-        )
+        # per-shopper learning (not under contextual consent)
+        if ctx.consent == "full":
+            self.state.add_affinity(
+                ctx.shopper_id,
+                ShopperLayer.update_deltas(
+                    offer, "ignore" if outcome == "abandon" else outcome, pend.p_shown
+                ),
+            )
         if accepted:
             self.state.record_accept(ctx.shopper_id, offer.id, offer.tags, ts)
-            self.ledger.book(offer.advertiser, ctx.day, offer.payout, offer.id)
+            if not had_hold:  # hold expired or never placed: still count the spend
+                self.ledger.book(offer.advertiser, ctx.day, offer.payout, offer.id)
         if not with_diff:
             return {"offer_id": offer.id}
-        return self._diff(pend, outcome, before_aff)
+        try:
+            return self._diff(pend, outcome, before_aff)
+        except Exception:  # the learning view is optional; the feedback itself is already recorded
+            return {"offer_id": offer.id}
 
     def _diff(self, pend: Pending, outcome: str, before_aff: dict[str, float]) -> dict[str, Any]:
         ctx, offer = pend.ctx, pend.offer
-        policy = self.policies[pend.policy]
+        policy = self.pol(pend.policy, ctx.retailer_id)
         hist = self.state.history(ctx.shopper_id, ctx.ts, ctx.vertical)
         x = pend.x[None, :]
         rng = np.random.default_rng(0)
@@ -606,7 +737,7 @@ class Engine:
 
     def preview(self, ctx: DecisionContext, policy_name: str, k: int = 4) -> list[dict[str, Any]]:
         """Rank offers for this context without logging or side effects."""
-        policy = self.policies[policy_name]
+        policy = self.pol(policy_name, ctx.retailer_id)
         elig = [o for o in self.offers.values() if self.chain.evaluate(ctx, o).eligible]
         if not elig:
             return []

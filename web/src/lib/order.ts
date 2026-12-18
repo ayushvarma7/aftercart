@@ -49,6 +49,7 @@ export function buildDecideRequest(p: {
   travel: boolean
   policy: string
   placement?: Placement
+  consent?: 'full' | 'contextual'
   sessionId?: string
 }): DecideRequest {
   return {
@@ -65,6 +66,7 @@ export function buildDecideRequest(p: {
     policy: p.policy,
     placement: p.placement ?? 'confirmation',
     session_id: p.sessionId ?? null,
+    consent: p.consent ?? 'full',
   }
 }
 

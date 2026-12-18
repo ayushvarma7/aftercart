@@ -6,6 +6,7 @@ Persistence is handled by ``tme.storage`` which hydrates this at startup and mir
 from __future__ import annotations
 
 import threading
+import time
 from collections import defaultdict
 
 from tme.core.context import ShopperHistory
@@ -104,6 +105,10 @@ class BudgetLedger:
         self._lock = threading.RLock()
         self._spent: dict[tuple[str, str], float] = defaultdict(float)
         self._spent_offer: dict[tuple[str, str], float] = defaultdict(float)
+        # holds placed when an offer is shown, released or converted when the shopper answers
+        self._holds: dict[str, tuple[str, str, str, float, float]] = {}
+        self._held: dict[tuple[str, str], float] = defaultdict(float)
+        self._held_offer: dict[tuple[str, str], float] = defaultdict(float)
 
     def spent(self, advertiser_id: str, day: str) -> float:
         with self._lock:
@@ -116,6 +121,67 @@ class BudgetLedger:
             self._spent[(advertiser_id, day)] += amount
             if offer_id:
                 self._spent_offer[(offer_id, day)] += amount
+
+    HOLD_TTL_S = 1800.0
+
+    def committed(self, advertiser_id: str, day: str) -> float:
+        """Spent plus currently held: what is already promised for the day."""
+        with self._lock:
+            return self._spent[(advertiser_id, day)] + self._held[(advertiser_id, day)]
+
+    def committed_offer(self, offer_id: str, day: str) -> float:
+        with self._lock:
+            return self._spent_offer[(offer_id, day)] + self._held_offer[(offer_id, day)]
+
+    def _drop(self, hold_id: str) -> tuple[str, str, str, float, float] | None:
+        h = self._holds.pop(hold_id, None)
+        if h is not None:
+            adv, offer, day, amount, _ = h
+            self._held[(adv, day)] -= amount
+            self._held_offer[(offer, day)] -= amount
+        return h
+
+    def reserve(
+        self,
+        hold_id: str,
+        advertiser_id: str,
+        offer_id: str,
+        day: str,
+        amount: float,
+        adv_cap: float,
+        offer_cap: float = 0.0,
+        now: float | None = None,
+    ) -> bool:
+        """Atomically hold ``amount`` if it fits under both caps. Never overspends."""
+        t = now if now is not None else time.time()
+        with self._lock:
+            for hid, h in list(self._holds.items()):  # expire abandoned holds
+                if t - h[4] > self.HOLD_TTL_S:
+                    self._drop(hid)
+            if (
+                self._spent[(advertiser_id, day)] + self._held[(advertiser_id, day)] + amount
+                > adv_cap
+            ):
+                return False
+            if offer_cap and (
+                self._spent_offer[(offer_id, day)] + self._held_offer[(offer_id, day)] + amount
+                > offer_cap
+            ):
+                return False
+            self._holds[hold_id] = (advertiser_id, offer_id, day, amount, t)
+            self._held[(advertiser_id, day)] += amount
+            self._held_offer[(offer_id, day)] += amount
+            return True
+
+    def settle(self, hold_id: str, accepted: bool) -> bool:
+        """Release the hold; on accept the amount becomes spend."""
+        with self._lock:
+            h = self._drop(hold_id)
+            if h is not None and accepted:
+                adv, offer, day, amount, _ = h
+                self._spent[(adv, day)] += amount
+                self._spent_offer[(offer, day)] += amount
+            return h is not None
 
     def spent_offer(self, offer_id: str, day: str) -> float:
         with self._lock:

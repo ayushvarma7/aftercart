@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tinker &amp; Thread (static demo store)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #faf6f0; color: #23201b; }
+      header { background: #23201b; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; }
+      main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+      .p { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+      button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #c2410c; background: #c2410c; color: #fff; cursor: pointer; }
+      button.alt { background: #fff; color: #c2410c; }
+      .panel { background: #fff; border-radius: 12px; padding: 16px; margin: 16px 0; }
+      .demo { background: #fffbe6; border: 1px solid #f0c36d; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header><strong>Tinker &amp; Thread</strong><span>A plain-HTML store using tme.js</span></header>
+    <main>
+      <p class="demo"><strong>Demo only.</strong> No real payments. This page has no framework: it only loads <code>tme.js</code>.</p>
+
+      <section id="shop">
+        <h1>Shop</h1>
+        <div class="grid" id="products"></div>
+      </section>
+
+      <section id="cart" class="panel" hidden>
+        <h2>Your cart</h2>
+        <ul id="lines"></ul>
+        <div id="slot-cart"></div>
+        <p>Total: <strong id="total">$0.00</strong></p>
+        <button id="to-pay" type="button">Checkout</button>
+      </section>
+
+      <section id="pay" class="panel" hidden>
+        <h2>Payment (demo)</h2>
+        <div id="slot-payment"></div>
+        <p>Pay <strong id="pay-total"></strong></p>
+        <button id="place" type="button">Place order (pretend)</button>
+      </section>
+
+      <section id="done" class="panel" hidden>
+        <h2 id="done-title">Order confirmed</h2>
+        <p id="done-note"></p>
+        <div id="slot-confirmation"></div>
+      </section>
+    </main>
+
+    <script>
+      // The SDK is served by the API. The page works without it: if it fails to load,
+      // nothing is rendered and the checkout below still completes.
+      var API = new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:8000'
+      var tag = document.createElement('script')
+      tag.src = API + '/sdk/tme.js'
+      tag.onload = start
+      tag.onerror = start // no SDK: the store still works, just without offers
+      document.head.appendChild(tag)
+      function start() {
+      var PRODUCTS = [
+        { product_id: 'tt_1', name: 'Wool coat', category: 'outerwear', price: 148 },
+        { product_id: 'tt_2', name: 'Canvas sneakers', category: 'shoes', price: 64 },
+        { product_id: 'tt_3', name: 'Linen shirt', category: 'tops', price: 52 },
+        { product_id: 'tt_4', name: 'Leather belt', category: 'accessories', price: 38 },
+      ]
+      var cart = []
+      var discount = 0
+      var $ = function (id) { return document.getElementById(id) }
+      var money = function (n) { return '$' + n.toFixed(2) }
+      var total = function () { return cart.reduce(function (a, l) { return a + l.price * l.qty }, 0) }
+
+      var hasTme = typeof window.TME !== 'undefined'
+      if (hasTme) TME.init({ retailerId: 'threadline', apiBase: API, timeoutMs: 800 })
+      function offer(name, slot, ctx) {
+        if (hasTme) TME.placement(name, slot, ctx)
+      }
+
+      PRODUCTS.forEach(function (p) {
+        var d = document.createElement('div')
+        d.className = 'p'
+        d.innerHTML = '<strong></strong><p></p>'
+        d.querySelector('strong').textContent = p.name
+        d.querySelector('p').textContent = money(p.price)
+        var b = document.createElement('button')
+        b.textContent = 'Add to cart'
+        b.setAttribute('data-testid', 'add-' + p.product_id)
+        b.onclick = function () { add(p) }
+        d.appendChild(b)
+        $('products').appendChild(d)
+      })
+
+      function add(p) {
+        var l = cart.filter(function (x) { return x.product_id === p.product_id })[0]
+        if (l) l.qty++
+        else cart.push({ product_id: p.product_id, name: p.name, category: p.category, price: p.price, qty: 1 })
+        draw()
+      }
+      function draw() {
+        $('cart').hidden = cart.length === 0
+        $('lines').innerHTML = ''
+        cart.forEach(function (l) {
+          var li = document.createElement('li')
+          li.textContent = l.qty + ' x ' + l.name + ' ' + money(l.price * l.qty)
+          $('lines').appendChild(li)
+        })
+        $('total').textContent = money(total())
+      }
+
+      // 1. Cart Boost
+      var cartShown = false
+      $('cart').addEventListener('click', function () {})
+      var showCartBoost = function () {
+        if (cartShown || !cart.length) return
+        cartShown = true
+        offer('cart', $('slot-cart'), {
+          items: cart,
+          onAccept: function (o) { add({ product_id: 'addon:' + o.offer_id, name: o.title, category: o.category, price: o.price }) },
+        })
+      }
+      $('products').addEventListener('click', function () { setTimeout(showCartBoost, 50) })
+
+      // 2. Pay Perk
+      $('to-pay').onclick = function () {
+        $('shop').hidden = $('cart').hidden = true
+        $('pay').hidden = false
+        $('pay-total').textContent = money(total())
+        offer('payment', $('slot-payment'), {
+          items: cart,
+          onAccept: function (o) { discount = o.discount; $('pay-total').textContent = money(total() - discount) },
+        })
+      }
+
+      // 3. Confirmation (and the order completes whether or not an offer appears)
+      $('place').onclick = function () {
+        $('pay').hidden = true
+        $('done').hidden = false
+        $('done-note').textContent = 'Demo order, nothing was charged. Total ' + money(total() - discount) + '.'
+        offer('confirmation', $('slot-confirmation'), { items: cart })
+      }
+      }
+    </script>
+  </body>
+</html>

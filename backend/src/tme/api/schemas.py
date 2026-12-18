@@ -33,6 +33,7 @@ class DecideRequest(BaseModel):
     policy: str | None = None
     placement: Placement = "confirmation"
     session_id: str | None = Field(default=None, max_length=64)
+    consent: Literal["full", "contextual"] = "full"
 
     model_config = {
         "json_schema_extra": {
@@ -66,6 +67,8 @@ class OfferCard(BaseModel):
     kind: str = "offer"
     price: float = 0.0
     discount: float = 0.0
+    creative: str = "plain"
+    layout: str = "card"
 
 
 class CandidateOut(BaseModel):
@@ -108,6 +111,7 @@ class DecideResponse(BaseModel):
     propensity: float
     explore: bool
     fallback_used: bool
+    tier: str = "primary"
     policy: str
     policy_version: str
     placement: str = "confirmation"
@@ -118,13 +122,15 @@ class DecideResponse(BaseModel):
 
 
 class FeedbackRequest(BaseModel):
-    decision_id: str
+    decision_id: str = Field(max_length=64)
     outcome: Outcome
+    idempotency_key: str | None = Field(default=None, max_length=64)
 
 
 class FeedbackResponse(BaseModel):
     recorded: bool
     duplicate: bool = False
+    learned: bool = True  # false when the decision was no longer pending (late or replayed)
     diff: dict[str, Any] | None = None
     second_offer_decision_id: str | None = None
 
@@ -148,6 +154,8 @@ class ShopperOut(BaseModel):
 
 class FlagsUpdate(BaseModel):
     offer_sequence: bool | None = None
+    network_learning: bool | None = None
+    creative_optimization: bool | None = None
     per_shopper_layer: bool | None = None
     explainer_detail: Literal["full", "summary"] | None = None
 

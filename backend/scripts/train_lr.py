@@ -21,12 +21,13 @@ from sklearn.metrics import log_loss, roc_auc_score
 from tme.config import data_dir, load_world, repo_root
 from tme.core.engine import Engine
 from tme.measurement.metrics import brier, ece, reliability
+from tme.policies.logistic import LogisticPolicy
 from tme_sim.funnel import FunnelConfig, FunnelRunner
 from tme_sim.hidden_rule import HiddenRule
 from tme_sim.runner import CrowdRunner, load_crowd, make_engine
 
 
-def collect(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+def collect(n: int, seed: int) -> tuple[np.ndarray, np.ndarray, str]:
     world = load_world()
     eng: Engine = make_engine(world, seed=seed)
     runner = CrowdRunner(eng, HiddenRule("rule_v1"), seed=seed)
@@ -47,7 +48,7 @@ def collect(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
     FunnelRunner(runner, FunnelConfig(confirmation_slots=2, policy="random", guardrail=False)).run(
         contexts
     )
-    return np.vstack(xs), np.array(ys)
+    return np.vstack(xs), np.array(ys), eng.features.schema_hash
 
 
 def main() -> None:
@@ -58,7 +59,7 @@ def main() -> None:
     ap.add_argument("--report", type=Path, default=repo_root() / "reports" / "lr_calibration.md")
     a = ap.parse_args()
 
-    X, y = collect(a.n_train, a.seed)
+    X, y, schema = collect(a.n_train, a.seed)
     n = len(y)
     cut = int(n * 0.8)
     Xtr, ytr, Xva, yva = X[:cut], y[:cut], X[cut:], y[cut:]
@@ -96,6 +97,10 @@ def main() -> None:
             {
                 "w": final.coef_[0].tolist(),
                 "b": float(final.intercept_[0]),
+                "schema": schema,
+                "checksum": LogisticPolicy.checksum(
+                    final.coef_[0].tolist(), float(final.intercept_[0])
+                ),
                 "n_train": int(n),
                 "C": C,
                 "metrics": metrics,

@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend backend
 COPY config config
 COPY docs docs
+COPY sdk sdk
 COPY reports reports
 RUN pip install --no-cache-dir -e backend --no-deps && mkdir -p /data
 COPY docker/api-entrypoint.sh /entrypoint.sh

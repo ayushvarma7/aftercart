@@ -5,7 +5,7 @@ API_PORT ?= 8000
 LOAD_PORT ?= 8010
 LOAD_DB := /tmp/tme-load-$(shell date +%s).db
 
-.PHONY: setup data train test gates lint typecheck imports gate-model gate-perf gate-web \
+.PHONY: setup data train train-gbm abtest test gates lint typecheck imports gate-model gate-perf gate-web \
         experiments ope openapi serve web web-install load e2e docker
 
 setup:
@@ -19,6 +19,12 @@ data:
 
 train:
 	cd backend && $(BIN)/python scripts/train_lr.py --seed 21 --n-train 60000
+
+train-gbm:
+	cd backend && $(BIN)/python scripts/train_gbm.py --seed 21 --n-train 60000
+
+abtest:
+	cd backend && $(BIN)/python scripts/run_abtest.py --n-max 8000
 
 lint:
 	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check .
@@ -69,7 +75,7 @@ ope:
 
 openapi:
 	cd backend && $(BIN)/python scripts/export_openapi.py
-	cd web && npm run gen:api
+	cd web && npm run gen:api && npx prettier --write src/api/openapi.json src/api/schema.ts
 
 serve:
 	$(PY) -m uvicorn tme_server.main:build_app --factory --port $(API_PORT) --app-dir backend/src

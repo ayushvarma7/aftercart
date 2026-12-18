@@ -26,6 +26,7 @@ export function usePayPerk(storeId: string, items: CartItem[], enabled: boolean)
           weekday,
           travel,
           policy: state.policy,
+          consent: state.consent,
           placement: 'payment',
           sessionId: sid,
         }),

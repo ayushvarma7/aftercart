@@ -23,6 +23,11 @@ export default defineConfig({
       env: { TME_DB: process.env.TME_E2E_DB ?? '/tmp/tme-e2e.db' },
     },
     {
+      command: 'python3 -m http.server 8090 --bind 127.0.0.1 --directory ../examples/static-store',
+      url: 'http://127.0.0.1:8090/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: 'npm run build && npm run preview',
       url: 'http://127.0.0.1:4173',
       reuseExistingServer: !process.env.CI,

@@ -48,6 +48,7 @@ class DecisionContext:
     session_id: str | None = None
     session_shown: frozenset[str] = frozenset()  # offers already shown in this session
     session_accepted_categories: frozenset[str] = frozenset()  # already bought in this session
+    consent: str = "full"  # full | contextual (no personal history used or learned)
 
     @property
     def hour_bucket(self) -> str:

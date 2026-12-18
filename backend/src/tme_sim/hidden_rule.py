@@ -45,6 +45,19 @@ BASE_LOGIT = {
 PLACEMENT_SHIFT = {"cart": 0.0, "payment": -0.2, "confirmation": 0.0, "order_status": -0.6}
 PERK_LIFT_PER_DOLLAR = 0.3  # a perk's discount makes it more attractive (logit per $)
 ADDON_PRICE_DRAG = 0.8  # an add-on costing a large share of the basket sells worse
+# How an offer is presented matters, differently by device. The service must discover this.
+CREATIVE_LIFT = {
+    ("urgency", "mobile"): 0.30,
+    ("urgency", "desktop"): -0.05,
+    ("social", "desktop"): 0.25,
+    ("social", "mobile"): 0.0,
+}
+LAYOUT_LIFT = {
+    ("compact", "mobile"): 0.20,
+    ("compact", "desktop"): -0.10,
+    ("banner", "desktop"): 0.15,
+    ("banner", "mobile"): -0.20,
+}
 ABANDON_BASE = {"cart": 0.001, "payment": 0.003}
 ABANDON_IRRELEVANT = {"cart": 0.007, "payment": 0.02}  # extra, when the offer is a poor fit
 VERTICAL_MEDIAN = {
@@ -72,6 +85,8 @@ class Situation:
     already_converted: bool = False  # candidate offer accepted before
     sibling_converted: bool = False  # accepted an offer sharing a tag
     placement: str = "confirmation"
+    creative: str = "plain"
+    layout: str = "card"
 
 
 def _hash_normal(key: str) -> float:
@@ -182,6 +197,9 @@ class HiddenRule:
 
         z += CONTEXT_GAIN * zi
         z += PLACEMENT_SHIFT.get(s.placement, 0.0)
+        z += CREATIVE_LIFT.get((s.creative, s.device), 0.0) + LAYOUT_LIFT.get(
+            (s.layout, s.device), 0.0
+        )
         if o.kind == "perk":
             z += PERK_LIFT_PER_DOLLAR * o.discount
         elif o.kind == "addon":

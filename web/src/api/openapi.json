@@ -386,6 +386,12 @@
           "client_time": {
             "$ref": "#/components/schemas/ClientTime"
           },
+          "consent": {
+            "default": "full",
+            "enum": ["full", "contextual"],
+            "title": "Consent",
+            "type": "string"
+          },
           "device": {
             "default": "desktop",
             "enum": ["mobile", "desktop", "tablet"],
@@ -517,6 +523,11 @@
             ],
             "title": "Session Id"
           },
+          "tier": {
+            "default": "primary",
+            "title": "Tier",
+            "type": "string"
+          },
           "timings_ms": {
             "additionalProperties": {
               "type": "number"
@@ -593,8 +604,21 @@
       "FeedbackRequest": {
         "properties": {
           "decision_id": {
+            "maxLength": 64,
             "title": "Decision Id",
             "type": "string"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
           },
           "outcome": {
             "enum": ["accept", "ignore", "dismiss", "abandon"],
@@ -625,6 +649,11 @@
             "title": "Duplicate",
             "type": "boolean"
           },
+          "learned": {
+            "default": true,
+            "title": "Learned",
+            "type": "boolean"
+          },
           "recorded": {
             "title": "Recorded",
             "type": "boolean"
@@ -647,6 +676,17 @@
       },
       "FlagsUpdate": {
         "properties": {
+          "creative_optimization": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creative Optimization"
+          },
           "explainer_detail": {
             "anyOf": [
               {
@@ -658,6 +698,17 @@
               }
             ],
             "title": "Explainer Detail"
+          },
+          "network_learning": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Network Learning"
           },
           "offer_sequence": {
             "anyOf": [
@@ -739,6 +790,11 @@
             "title": "Category",
             "type": "string"
           },
+          "creative": {
+            "default": "plain",
+            "title": "Creative",
+            "type": "string"
+          },
           "cta": {
             "title": "Cta",
             "type": "string"
@@ -755,6 +811,11 @@
           "kind": {
             "default": "offer",
             "title": "Kind",
+            "type": "string"
+          },
+          "layout": {
+            "default": "card",
+            "title": "Layout",
             "type": "string"
           },
           "offer_id": {

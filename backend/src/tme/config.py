@@ -88,12 +88,16 @@ class Flags:
     offer_sequence: bool = False
     per_shopper_layer: bool = True
     explainer_detail: str = "full"
+    network_learning: bool = True  # one model shared across retailers vs one per retailer
+    creative_optimization: bool = True
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "offer_sequence": self.offer_sequence,
             "per_shopper_layer": self.per_shopper_layer,
             "explainer_detail": self.explainer_detail,
+            "network_learning": self.network_learning,
+            "creative_optimization": self.creative_optimization,
         }
 
 

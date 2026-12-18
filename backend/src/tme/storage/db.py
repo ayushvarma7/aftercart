@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS decisions(
   explore INTEGER, fallback_used INTEGER, candidates TEXT, latency_ms REAL, source TEXT,
   rule_version TEXT, n_eligible INTEGER, segment TEXT, device TEXT, vertical TEXT,
   local_hour INTEGER, created_at REAL, seq INTEGER, logged_at REAL,
-  placement TEXT DEFAULT 'confirmation', session_id TEXT);
+  placement TEXT DEFAULT 'confirmation', session_id TEXT, tier TEXT DEFAULT 'primary');
 CREATE INDEX IF NOT EXISTS ix_dec_logged ON decisions(logged_at);
 CREATE INDEX IF NOT EXISTS ix_dec_time ON decisions(created_at);
 CREATE INDEX IF NOT EXISTS ix_dec_shopper ON decisions(shopper_id, created_at);
@@ -49,6 +49,27 @@ CREATE TABLE IF NOT EXISTS sim_truth(
 """
 
 
+# Version 1 is the base SCHEMA (CREATE IF NOT EXISTS). Later versions alter existing databases.
+MIGRATIONS: list[tuple[int, list[str]]] = [
+    (1, []),
+    (
+        2,
+        [
+            "ALTER TABLE decisions ADD COLUMN placement TEXT DEFAULT 'confirmation'",
+            "ALTER TABLE decisions ADD COLUMN session_id TEXT",
+        ],
+    ),
+    (3, ["ALTER TABLE decisions ADD COLUMN tier TEXT DEFAULT 'primary'"]),
+    (
+        4,
+        [
+            "CREATE TABLE IF NOT EXISTS idempotency("
+            "key TEXT PRIMARY KEY, response TEXT, created_at REAL)"
+        ],
+    ),
+]
+
+
 class Database:
     def __init__(self, path: str = ":memory:") -> None:
         self.path = path
@@ -60,14 +81,32 @@ class Database:
                 self.conn.execute("PRAGMA journal_mode=WAL")
                 self.conn.execute("PRAGMA synchronous=NORMAL")
             self.conn.executescript(SCHEMA)
-            cols = {r[1] for r in self.conn.execute("PRAGMA table_info(decisions)")}
-            if "placement" not in cols:  # migrate databases created before placements
-                self.conn.execute(
-                    "ALTER TABLE decisions ADD COLUMN placement TEXT DEFAULT 'confirmation'"
-                )
-                self.conn.execute("ALTER TABLE decisions ADD COLUMN session_id TEXT")
-            self.conn.commit()
+            self._migrate()
         self._seq = 0
+
+    def _migrate(self) -> None:
+        """Apply pending migrations, each in one explicit transaction, tracked by user_version."""
+        cur = int(self.conn.execute("PRAGMA user_version").fetchone()[0])
+        if cur == 0:  # a database created before versioning: detect what it already has
+            cols = {r[1] for r in self.conn.execute("PRAGMA table_info(decisions)")}
+            cur = 3 if "tier" in cols else (2 if "placement" in cols else 1)
+        for version, stmts in MIGRATIONS:
+            if version <= cur:
+                continue
+            try:
+                self.conn.execute("BEGIN")
+                for sql in stmts:
+                    self.conn.execute(sql)
+                self.conn.execute(f"PRAGMA user_version = {version}")
+                self.conn.execute("COMMIT")
+            except Exception:
+                self.conn.execute("ROLLBACK")
+                raise
+        self.conn.commit()
+
+    def schema_version(self) -> int:
+        with self.lock:
+            return int(self.conn.execute("PRAGMA user_version").fetchone()[0])
 
     def next_seq(self) -> int:
         with self.lock:
@@ -134,8 +173,8 @@ class SqliteSink:
                 "INSERT OR IGNORE INTO decisions(decision_id, order_id, shopper_id, policy,"
                 " policy_version, chosen_offer_id, p_accept, p_std, expected_value, propensity,"
                 " explore, fallback_used, candidates, latency_ms, source, rule_version, n_eligible,"
-                " segment, device, vertical, local_hour, created_at, seq, logged_at, placement, session_id)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " segment, device, vertical, local_hour, created_at, seq, logged_at, placement, session_id, tier)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     row["decision_id"],
                     row["order_id"],
@@ -163,6 +202,7 @@ class SqliteSink:
                     time.time(),
                     row.get("placement", "confirmation"),
                     row.get("session_id"),
+                    row.get("tier", "primary"),
                 ),
             )
         ]

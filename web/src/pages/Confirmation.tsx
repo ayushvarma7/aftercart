@@ -48,6 +48,7 @@ export function Confirmation() {
         weekday,
         travel: p.hour !== undefined ? true : travel,
         policy: state.policy,
+        consent: state.consent,
         sessionId: snap.sessionId,
       })
       const res = await api.decide(req)

@@ -16,12 +16,14 @@ def build_policy(cls_path: str, params: dict[str, Any]) -> Policy:
     return policy
 
 
-def build_policies(world: World, dim: int) -> dict[str, Policy]:
+def build_policies(world: World, dim: int, schema: str | None = None) -> dict[str, Policy]:
     out: dict[str, Policy] = {}
     for name, cfg in world.policies.items():
         params = dict(cfg.params)
         if cfg.cls.endswith(("LinTSPolicy", "EpsilonGreedyPolicy", "LogisticPolicy")):
             params["dim"] = dim
+        if cfg.cls.endswith(("LogisticPolicy", "GbmPolicy")):
+            params["schema"] = schema
         p = build_policy(cfg.cls, params)
         p.name = name
         out[name] = p

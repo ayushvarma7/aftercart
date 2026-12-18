@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
+import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -39,7 +41,7 @@ def make_engine(
         for name, params in policy_overrides.items():
             world.policies[name].params.update(params)
     fs = FeatureSpace(world)
-    pols = build_policies(world, fs.dim)
+    pols = build_policies(world, fs.dim, fs.schema_hash)
     return Engine(world, pols, features=fs, sink=sink or MemorySink(), seed=seed)
 
 
@@ -85,6 +87,12 @@ class CrowdRunner:
             placement=ctx.placement,
         )
 
+    consent_share: float = 0.0  # fraction of crowd shoppers on contextual consent
+
+    def consent_for(self, shopper_id: str) -> str:
+        h = int(hashlib.sha256(f"consent:{shopper_id}".encode()).hexdigest()[:8], 16) / 2**32
+        return "contextual" if h < self.consent_share else "full"
+
     def context_for(
         self, row_: Any, placement: str = "confirmation", session_id: str | None = None
     ) -> Any:
@@ -106,6 +114,7 @@ class CrowdRunner:
             persona=persona,
             placement=placement,
             session_id=session_id,
+            consent=self.consent_for(str(row.shopper_id)),
         )
 
     def step(self, row_: Any, policy: str, with_diff: bool = False) -> tuple[StepResult, Any]:
@@ -123,7 +132,9 @@ class CrowdRunner:
         if d.offer is None:
             res = StepResult("none", 0.0, oracle, 0.0, 0.0)
         else:
-            s = self._situation(ctx, d.offer)
+            s = dataclasses.replace(
+                self._situation(ctx, d.offer), creative=d.creative, layout=d.layout
+            )
             outcome = self.rule.outcome(s, d.offer, noise, ua, ud)
             ptrue = p_by_offer[d.offer.id]
             reward = d.offer.payout if outcome == "accept" else 0.0

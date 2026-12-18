@@ -770,6 +770,12 @@ export interface components {
     DecideRequest: {
       client_time: components['schemas']['ClientTime']
       /**
+       * Consent
+       * @default full
+       * @enum {string}
+       */
+      consent: 'full' | 'contextual'
+      /**
        * Device
        * @default desktop
        * @enum {string}
@@ -825,6 +831,11 @@ export interface components {
       propensity: number
       /** Session Id */
       session_id?: string | null
+      /**
+       * Tier
+       * @default primary
+       */
+      tier: string
       /** Timings Ms */
       timings_ms?: {
         [key: string]: number
@@ -855,6 +866,8 @@ export interface components {
     FeedbackRequest: {
       /** Decision Id */
       decision_id: string
+      /** Idempotency Key */
+      idempotency_key?: string | null
       /**
        * Outcome
        * @enum {string}
@@ -872,6 +885,11 @@ export interface components {
        * @default false
        */
       duplicate: boolean
+      /**
+       * Learned
+       * @default true
+       */
+      learned: boolean
       /** Recorded */
       recorded: boolean
       /** Second Offer Decision Id */
@@ -879,8 +897,12 @@ export interface components {
     }
     /** FlagsUpdate */
     FlagsUpdate: {
+      /** Creative Optimization */
+      creative_optimization?: boolean | null
       /** Explainer Detail */
       explainer_detail?: ('full' | 'summary') | null
+      /** Network Learning */
+      network_learning?: boolean | null
       /** Offer Sequence */
       offer_sequence?: boolean | null
       /** Per Shopper Layer */
@@ -913,6 +935,11 @@ export interface components {
       body: string
       /** Category */
       category: string
+      /**
+       * Creative
+       * @default plain
+       */
+      creative: string
       /** Cta */
       cta: string
       /**
@@ -927,6 +954,11 @@ export interface components {
        * @default offer
        */
       kind: string
+      /**
+       * Layout
+       * @default card
+       */
+      layout: string
       /** Offer Id */
       offer_id: string
       /** Payout */

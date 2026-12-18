@@ -12,6 +12,7 @@ export interface SessionState {
   shopperId: string
   device: Device
   policy: string
+  consent: 'full' | 'contextual'
   clock: Clock
   carts: Record<string, CartItem[]>
 }
@@ -20,6 +21,7 @@ export type Action =
   | { type: 'shopper'; id: string }
   | { type: 'device'; device: Device }
   | { type: 'policy'; policy: string }
+  | { type: 'consent'; consent: 'full' | 'contextual' }
   | { type: 'clock'; clock: Partial<Clock> }
   | { type: 'add'; store: string; item: Omit<CartItem, 'qty'> }
   | { type: 'qty'; store: string; product_id: string; qty: number }
@@ -33,6 +35,7 @@ export function defaultState(): SessionState {
     shopperId: 'shp_demo_maya',
     device: narrow ? 'mobile' : 'desktop',
     policy: 'lin_ts',
+    consent: 'full',
     clock: { mode: 'real', hour: 20, weekday: 4 },
     carts: {},
   }
@@ -46,6 +49,8 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, device: a.device }
     case 'policy':
       return { ...s, policy: a.policy }
+    case 'consent':
+      return { ...s, consent: a.consent }
     case 'clock':
       return { ...s, clock: { ...s.clock, ...a.clock } }
     case 'add': {

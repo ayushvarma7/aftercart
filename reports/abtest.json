@@ -1,0 +1,3270 @@
+{
+ "n_max": 8000,
+ "seeds": [
+  31,
+  32,
+  33,
+  34,
+  35
+ ],
+ "scenarios": {
+  "Thompson sampling vs popularity": [
+   {
+    "seed": 31,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 7250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.384,
+      "treatment_rpt": 1.512,
+      "uplift": 0.12799999999999997,
+      "lo": -0.637284296466126,
+      "hi": 0.8932842964661261,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.24,
+      "treatment_rpt": 1.454,
+      "uplift": 0.21399999999999994,
+      "lo": -0.3554994489367982,
+      "hi": 0.7834994489367981,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.4906666666666666,
+      "treatment_rpt": 1.7906666666666666,
+      "uplift": 0.29999999999999993,
+      "lo": -0.18953769013277766,
+      "hi": 0.7895376901327775,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.741,
+      "treatment_rpt": 1.971,
+      "uplift": 0.22999999999999965,
+      "lo": -0.17705156895544505,
+      "hi": 0.6370515689554443,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.7064,
+      "treatment_rpt": 1.9848,
+      "uplift": 0.2783999999999997,
+      "lo": -0.07772468987551212,
+      "hi": 0.6345246898755115,
+      "p": 0.47926107482935004,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.74,
+      "treatment_rpt": 2.004,
+      "uplift": 0.2639999999999999,
+      "lo": -0.05264801658693846,
+      "hi": 0.5806480165869383,
+      "p": 0.3060884189070175,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.8462857142857143,
+      "treatment_rpt": 2.0348571428571427,
+      "uplift": 0.18857142857142853,
+      "lo": -0.13838632080173888,
+      "hi": 0.515529177944596,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.691,
+      "treatment_rpt": 1.8805,
+      "uplift": 0.1895,
+      "lo": -0.10435896982201465,
+      "hi": 0.48335896982201465,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.6573333333333333,
+      "treatment_rpt": 1.8568888888888888,
+      "uplift": 0.19955555555555549,
+      "lo": -0.08282926036537352,
+      "hi": 0.4819403714764845,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6168,
+      "treatment_rpt": 1.7908,
+      "uplift": 0.174,
+      "lo": -0.10208592943536288,
+      "hi": 0.45008592943536285,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.584,
+      "treatment_rpt": 1.7534545454545454,
+      "uplift": 0.16945454545454539,
+      "lo": -0.09433419822857084,
+      "hi": 0.43324328913766164,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.5716666666666668,
+      "treatment_rpt": 1.7193333333333334,
+      "uplift": 0.14766666666666636,
+      "lo": -0.10559825949148557,
+      "hi": 0.4009315928248183,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.5258461538461539,
+      "treatment_rpt": 1.668923076923077,
+      "uplift": 0.14307692307692288,
+      "lo": -0.0938887237102358,
+      "hi": 0.3800425698640816,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.5431428571428571,
+      "treatment_rpt": 1.704,
+      "uplift": 0.16085714285714284,
+      "lo": -0.07254008432782344,
+      "hi": 0.3942543700421091,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.584,
+      "treatment_rpt": 1.7242666666666666,
+      "uplift": 0.14026666666666665,
+      "lo": -0.08193067599425499,
+      "hi": 0.36246400932758827,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.569,
+      "treatment_rpt": 1.7165,
+      "uplift": 0.14750000000000008,
+      "lo": -0.06760550197572593,
+      "hi": 0.36260550197572605,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.5955294117647059,
+      "treatment_rpt": 1.7484705882352942,
+      "uplift": 0.15294117647058827,
+      "lo": -0.05591976952922462,
+      "hi": 0.36180212247040117,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.5795555555555556,
+      "treatment_rpt": 1.743111111111111,
+      "uplift": 0.16355555555555573,
+      "lo": -0.03683445353877948,
+      "hi": 0.3639455646498909,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.5682105263157895,
+      "treatment_rpt": 1.7223157894736842,
+      "uplift": 0.15410526315789472,
+      "lo": -0.037365050818895046,
+      "hi": 0.34557557713468445,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.5754,
+      "treatment_rpt": 1.7352,
+      "uplift": 0.15980000000000008,
+      "lo": -0.029732750513215028,
+      "hi": 0.3493327505132152,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.5575238095238095,
+      "treatment_rpt": 1.7161904761904763,
+      "uplift": 0.1586666666666669,
+      "lo": -0.023386088067837596,
+      "hi": 0.3407194214011714,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.55,
+      "treatment_rpt": 1.7054545454545456,
+      "uplift": 0.15545454545454543,
+      "lo": -0.020551210786842855,
+      "hi": 0.3314603016959337,
+      "p": 0.18442905431095566,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.5361739130434782,
+      "treatment_rpt": 1.6831304347826086,
+      "uplift": 0.1469565217391305,
+      "lo": -0.024758244617736513,
+      "hi": 0.31867128809599754,
+      "p": 0.15282134933934577,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.516,
+      "treatment_rpt": 1.6623333333333334,
+      "uplift": 0.14633333333333357,
+      "lo": -0.021439785215672275,
+      "hi": 0.31410645188233943,
+      "p": 0.15282134933934577,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.49632,
+      "treatment_rpt": 1.63376,
+      "uplift": 0.1374400000000003,
+      "lo": -0.0256952231900745,
+      "hi": 0.3005752231900751,
+      "p": 0.15282134933934577,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.5,
+      "treatment_rpt": 1.6386153846153846,
+      "uplift": 0.13861538461538475,
+      "lo": -0.02308513111456406,
+      "hi": 0.30031590034533356,
+      "p": 0.15282134933934577,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.4885925925925927,
+      "treatment_rpt": 1.630074074074074,
+      "uplift": 0.14148148148148174,
+      "lo": -0.017291184699659845,
+      "hi": 0.3002541476626233,
+      "p": 0.15282134933934577,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.4717142857142858,
+      "treatment_rpt": 1.6158571428571429,
+      "uplift": 0.1441428571428575,
+      "lo": -0.0117828890381306,
+      "hi": 0.30006860332384555,
+      "p": 0.13270823805011292,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.4750344827586206,
+      "treatment_rpt": 1.6324137931034484,
+      "uplift": 0.15737931034482774,
+      "lo": 0.0019556776042614354,
+      "hi": 0.312802943085394,
+      "p": 0.042146652342020356,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.22055172413793103,
+      "treatment": 0.18786206896551724,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.004965517241379311,
+      "treatment": 0.016965517241379312,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 0.3384021983947604,
+      "treatment": 6.228972825920208,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 32,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 500,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.116,
+      "treatment_rpt": 1.628,
+      "uplift": 0.5120000000000002,
+      "lo": -0.17516315598471321,
+      "hi": 1.1991631559847136,
+      "p": 0.46752093855949495,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.218,
+      "treatment_rpt": 1.828,
+      "uplift": 0.6100000000000001,
+      "lo": 0.01772584380119102,
+      "hi": 1.202274156198809,
+      "p": 0.031925695541082974,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.23,
+      "treatment": 0.194,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.01,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 0.35286609199829394,
+      "treatment": 6.706879142438993,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 33,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 1000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.028,
+      "treatment_rpt": 1.688,
+      "uplift": 0.6599999999999998,
+      "lo": -0.38747654164884426,
+      "hi": 1.7074765416488438,
+      "p": 0.4101670768481837,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.046,
+      "treatment_rpt": 1.55,
+      "uplift": 0.5039999999999999,
+      "lo": -0.12599817861286955,
+      "hi": 1.1339981786128694,
+      "p": 0.22008677572858432,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.2,
+      "treatment_rpt": 1.7093333333333334,
+      "uplift": 0.509333333333333,
+      "lo": -0.018184995069121523,
+      "hi": 1.0368516617357875,
+      "p": 0.07309666282985913,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.35,
+      "treatment_rpt": 1.832,
+      "uplift": 0.48199999999999976,
+      "lo": 0.022551341343510056,
+      "hi": 0.9414486586564894,
+      "p": 0.027864622235347542,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.217,
+      "treatment": 0.177,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.002,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 0.35019099595956504,
+      "treatment": 6.681053529609926,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 34,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 1250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.476,
+      "treatment_rpt": 1.868,
+      "uplift": 0.39200000000000007,
+      "lo": -0.8803598910998041,
+      "hi": 1.6643598910998043,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.258,
+      "treatment_rpt": 1.532,
+      "uplift": 0.2740000000000002,
+      "lo": -0.48160289207274093,
+      "hi": 1.0296028920727414,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.604,
+      "treatment_rpt": 1.888,
+      "uplift": 0.28400000000000025,
+      "lo": -0.3264429339221695,
+      "hi": 0.89444293392217,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.425,
+      "treatment_rpt": 1.936,
+      "uplift": 0.5109999999999997,
+      "lo": -0.05135106475947193,
+      "hi": 1.0733510647594713,
+      "p": 0.13448324056718738,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.4696,
+      "treatment_rpt": 2.0136,
+      "uplift": 0.544,
+      "lo": 0.049402429150267824,
+      "hi": 1.0385975708497321,
+      "p": 0.010315007413958436,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.2112,
+      "treatment": 0.1808,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.0072,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 0.35217485565226525,
+      "treatment": 6.68817046971526,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 35,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 1250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.444,
+      "treatment_rpt": 1.528,
+      "uplift": 0.08400000000000012,
+      "lo": -0.6777428935869964,
+      "hi": 0.8457428935869965,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.422,
+      "treatment_rpt": 1.712,
+      "uplift": 0.29000000000000026,
+      "lo": -0.25351407722836017,
+      "hi": 0.8335140772283607,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.5493333333333332,
+      "treatment_rpt": 1.8453333333333333,
+      "uplift": 0.29600000000000026,
+      "lo": -0.13518325180852991,
+      "hi": 0.7271832518085304,
+      "p": 0.6212268857501334,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.476,
+      "treatment_rpt": 1.819,
+      "uplift": 0.3430000000000006,
+      "lo": -0.0232851134532554,
+      "hi": 0.7092851134532565,
+      "p": 0.09948679965701863,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.4216,
+      "treatment_rpt": 1.7936,
+      "uplift": 0.37200000000000083,
+      "lo": 0.03713070685411479,
+      "hi": 0.7068692931458869,
+      "p": 0.01197715421854769,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.2144,
+      "treatment": 0.1864,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.0056,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 0.34687760053202504,
+      "treatment": 6.6898189194034785,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "Random offers vs Thompson sampling (harm)": [
+   {
+    "seed": 31,
+    "verdict": "do_not_ship",
+    "reason": "A guardrail is breached.",
+    "stopped_at": 250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.324,
+      "treatment_rpt": 0.504,
+      "uplift": -0.8200000000000003,
+      "lo": -1.8599268341463118,
+      "hi": 0.2199268341463112,
+      "p": 0.13230258010297702,
+      "verdict": "do_not_ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.204,
+      "treatment": 0.26,
+      "limit": "+2% max",
+      "ok": false
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.004,
+      "treatment": 0.0,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.6985231038415805,
+      "treatment": 0.34144812379963696,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 32,
+    "verdict": "do_not_ship",
+    "reason": "A guardrail is breached.",
+    "stopped_at": 250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.552,
+      "treatment_rpt": 0.456,
+      "uplift": -1.0960000000000005,
+      "lo": -2.2572183193621385,
+      "hi": 0.0652183193621374,
+      "p": 0.08497502220708798,
+      "verdict": "do_not_ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.196,
+      "treatment": 0.252,
+      "limit": "+2% max",
+      "ok": false
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.008,
+      "treatment": 0.0,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.641222833422943,
+      "treatment": 0.3337749803904444,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 33,
+    "verdict": "do_not_ship",
+    "reason": "A guardrail is breached.",
+    "stopped_at": 250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.26,
+      "treatment_rpt": 0.212,
+      "uplift": -1.0479999999999996,
+      "lo": -2.1214920257500767,
+      "hi": 0.025492025750077474,
+      "p": 0.06162134809367458,
+      "verdict": "do_not_ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.2,
+      "treatment": 0.26,
+      "limit": "+2% max",
+      "ok": false
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.0,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.688704053522088,
+      "treatment": 0.3332768887048586,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 34,
+    "verdict": "do_not_ship",
+    "reason": "A guardrail is breached.",
+    "stopped_at": 250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 2.3,
+      "treatment_rpt": 0.472,
+      "uplift": -1.8279999999999992,
+      "lo": -3.229387051850329,
+      "hi": -0.42661294814966944,
+      "p": 0.0013771946099523352,
+      "verdict": "do_not_ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.172,
+      "treatment": 0.232,
+      "limit": "+2% max",
+      "ok": false
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0,
+      "treatment": 0.0,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.643651888589375,
+      "treatment": 0.3390649508219212,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 35,
+    "verdict": "do_not_ship",
+    "reason": "A guardrail is breached.",
+    "stopped_at": 250,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.444,
+      "treatment_rpt": 0.508,
+      "uplift": -0.9359999999999995,
+      "lo": -2.100867722159178,
+      "hi": 0.22886772215917883,
+      "p": 0.2959292593709535,
+      "verdict": "do_not_ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.168,
+      "treatment": 0.232,
+      "limit": "+2% max",
+      "ok": false
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.012,
+      "treatment": 0.0,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.754805945092812,
+      "treatment": 0.3621123410994186,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "A/A: Thompson sampling vs itself": [
+   {
+    "seed": 31,
+    "verdict": "no_effect",
+    "reason": "No detectable difference at the maximum sample size.",
+    "stopped_at": 8000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.324,
+      "treatment_rpt": 1.512,
+      "uplift": 0.188,
+      "lo": -0.6724163219175676,
+      "hi": 1.0484163219175677,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.258,
+      "treatment_rpt": 1.454,
+      "uplift": 0.19600000000000004,
+      "lo": -0.33890813057157465,
+      "hi": 0.7309081305715748,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.584,
+      "treatment_rpt": 1.7906666666666666,
+      "uplift": 0.20666666666666664,
+      "lo": -0.22829152725465887,
+      "hi": 0.6416248605879922,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.824,
+      "treatment_rpt": 1.971,
+      "uplift": 0.1470000000000001,
+      "lo": -0.2172577434677507,
+      "hi": 0.5112577434677509,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.8104,
+      "treatment_rpt": 1.9848,
+      "uplift": 0.17440000000000003,
+      "lo": -0.13894041817976507,
+      "hi": 0.4877404181797651,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.868,
+      "treatment_rpt": 2.004,
+      "uplift": 0.13600000000000023,
+      "lo": -0.14384902173742176,
+      "hi": 0.4158490217374222,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.9148571428571428,
+      "treatment_rpt": 2.0348571428571427,
+      "uplift": 0.1200000000000002,
+      "lo": -0.1579528912586079,
+      "hi": 0.39795289125860833,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.761,
+      "treatment_rpt": 1.8805,
+      "uplift": 0.1195000000000002,
+      "lo": -0.12982152947716347,
+      "hi": 0.36882152947716385,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.747111111111111,
+      "treatment_rpt": 1.8568888888888888,
+      "uplift": 0.10977777777777793,
+      "lo": -0.11726712744946242,
+      "hi": 0.3368226830050183,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6636,
+      "treatment_rpt": 1.7908,
+      "uplift": 0.12720000000000004,
+      "lo": -0.0864742109145401,
+      "hi": 0.3408742109145402,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.6243636363636365,
+      "treatment_rpt": 1.7534545454545454,
+      "uplift": 0.12909090909090892,
+      "lo": -0.0690888509931809,
+      "hi": 0.32727066917499875,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.6093333333333333,
+      "treatment_rpt": 1.7193333333333334,
+      "uplift": 0.10999999999999983,
+      "lo": -0.08151289889388662,
+      "hi": 0.30151289889388627,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.5547692307692307,
+      "treatment_rpt": 1.668923076923077,
+      "uplift": 0.11415384615384587,
+      "lo": -0.06547791100056734,
+      "hi": 0.2937856033082591,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.5797142857142856,
+      "treatment_rpt": 1.704,
+      "uplift": 0.12428571428571403,
+      "lo": -0.048099377931278886,
+      "hi": 0.29667080650270694,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.6112,
+      "treatment_rpt": 1.7242666666666666,
+      "uplift": 0.11306666666666651,
+      "lo": -0.05179703315099085,
+      "hi": 0.2779303664843239,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.59725,
+      "treatment_rpt": 1.7165,
+      "uplift": 0.11924999999999981,
+      "lo": -0.045032700016508956,
+      "hi": 0.2835327000165086,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.623764705882353,
+      "treatment_rpt": 1.7484705882352942,
+      "uplift": 0.12470588235294097,
+      "lo": -0.039567604410124274,
+      "hi": 0.2889793691160062,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.6222222222222222,
+      "treatment_rpt": 1.743111111111111,
+      "uplift": 0.1208888888888887,
+      "lo": -0.035532085026299884,
+      "hi": 0.27730986280407727,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.6221052631578947,
+      "treatment_rpt": 1.7223157894736842,
+      "uplift": 0.10021052631578928,
+      "lo": -0.05182012063724725,
+      "hi": 0.2522411732688258,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.6374,
+      "treatment_rpt": 1.7352,
+      "uplift": 0.0977999999999998,
+      "lo": -0.04792290835479443,
+      "hi": 0.24352290835479404,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.630095238095238,
+      "treatment_rpt": 1.7161904761904763,
+      "uplift": 0.08609523809523788,
+      "lo": -0.05356047052536174,
+      "hi": 0.2257509467158375,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.6274545454545455,
+      "treatment_rpt": 1.7054545454545456,
+      "uplift": 0.07799999999999989,
+      "lo": -0.0585493439416772,
+      "hi": 0.21454934394167696,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.622608695652174,
+      "treatment_rpt": 1.6831304347826086,
+      "uplift": 0.06052173913043458,
+      "lo": -0.07606868549022941,
+      "hi": 0.19711216375109855,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.6116666666666666,
+      "treatment_rpt": 1.6623333333333334,
+      "uplift": 0.05066666666666645,
+      "lo": -0.08241634318303326,
+      "hi": 0.18374967651636614,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.59312,
+      "treatment_rpt": 1.63376,
+      "uplift": 0.04063999999999979,
+      "lo": -0.08947441890027907,
+      "hi": 0.17075441890027865,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.613846153846154,
+      "treatment_rpt": 1.6386153846153846,
+      "uplift": 0.02476923076923058,
+      "lo": -0.10409442836363335,
+      "hi": 0.1536328899020945,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.613925925925926,
+      "treatment_rpt": 1.630074074074074,
+      "uplift": 0.016148148148147974,
+      "lo": -0.11075475020105102,
+      "hi": 0.14305104649734696,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.6098571428571429,
+      "treatment_rpt": 1.6158571428571429,
+      "uplift": 0.005999999999999852,
+      "lo": -0.11969991273551238,
+      "hi": 0.13169991273551207,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.6226206896551725,
+      "treatment_rpt": 1.6324137931034484,
+      "uplift": 0.00979310344827572,
+      "lo": -0.11423833284143774,
+      "hi": 0.1338245397379892,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7500,
+      "control_rpt": 1.6401333333333334,
+      "treatment_rpt": 1.6405333333333334,
+      "uplift": 0.0003999999999998614,
+      "lo": -0.12113314801063116,
+      "hi": 0.12193314801063088,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7750,
+      "control_rpt": 1.6238709677419354,
+      "treatment_rpt": 1.6211612903225807,
+      "uplift": -0.002709677419354973,
+      "lo": -0.12156536597033955,
+      "hi": 0.1161460111316296,
+      "p": 0.4724641506629792,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 8000,
+      "control_rpt": 1.616375,
+      "treatment_rpt": 1.618,
+      "uplift": 0.0016249999999998716,
+      "lo": -0.1148129325161737,
+      "hi": 0.11806293251617345,
+      "p": 0.4724641506629792,
+      "verdict": "no_effect"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.182875,
+      "treatment": 0.18625,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.02175,
+      "treatment": 0.019,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.670848550857043,
+      "treatment": 6.643711047945542,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 32,
+    "verdict": "no_effect",
+    "reason": "No detectable difference at the maximum sample size.",
+    "stopped_at": 8000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.552,
+      "treatment_rpt": 1.628,
+      "uplift": 0.07600000000000008,
+      "lo": -0.539906825546876,
+      "hi": 0.6919068255468761,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.82,
+      "treatment_rpt": 1.828,
+      "uplift": 0.008000000000000061,
+      "lo": -0.403344283395444,
+      "hi": 0.4193442833954441,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 2.152,
+      "treatment_rpt": 2.082666666666667,
+      "uplift": -0.06933333333333332,
+      "lo": -0.40291162259735525,
+      "hi": 0.26424495593068864,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 2.041,
+      "treatment_rpt": 2.01,
+      "uplift": -0.031,
+      "lo": -0.2982800665488684,
+      "hi": 0.23628006654886843,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 2.0584,
+      "treatment_rpt": 2.1216,
+      "uplift": 0.0632,
+      "lo": -0.2022309580108411,
+      "hi": 0.3286309580108411,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.9353333333333333,
+      "treatment_rpt": 1.9993333333333334,
+      "uplift": 0.064,
+      "lo": -0.16396415417498955,
+      "hi": 0.29196415417498955,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.9217142857142857,
+      "treatment_rpt": 2.0022857142857142,
+      "uplift": 0.08057142857142857,
+      "lo": -0.13674401672383793,
+      "hi": 0.2978868738666951,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.7525,
+      "treatment_rpt": 1.807,
+      "uplift": 0.05450000000000005,
+      "lo": -0.14380754669478732,
+      "hi": 0.25280754669478744,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.8106666666666666,
+      "treatment_rpt": 1.8293333333333333,
+      "uplift": 0.018666666666666692,
+      "lo": -0.16493775934612548,
+      "hi": 0.20227109267945886,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6992,
+      "treatment_rpt": 1.7736,
+      "uplift": 0.07440000000000006,
+      "lo": -0.11848328838295262,
+      "hi": 0.26728328838295273,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.7458181818181817,
+      "treatment_rpt": 1.8327272727272728,
+      "uplift": 0.0869090909090909,
+      "lo": -0.09733848120628287,
+      "hi": 0.2711566630244647,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.7256666666666667,
+      "treatment_rpt": 1.8093333333333332,
+      "uplift": 0.08366666666666672,
+      "lo": -0.1003639572427068,
+      "hi": 0.26769729057604025,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.7175384615384615,
+      "treatment_rpt": 1.7993846153846154,
+      "uplift": 0.08184615384615396,
+      "lo": -0.1006886448476933,
+      "hi": 0.2643809525400012,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.7408571428571429,
+      "treatment_rpt": 1.8202857142857143,
+      "uplift": 0.07942857142857157,
+      "lo": -0.09288683065764256,
+      "hi": 0.2517439735147857,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.7226666666666666,
+      "treatment_rpt": 1.7722666666666667,
+      "uplift": 0.04960000000000018,
+      "lo": -0.1187654751892793,
+      "hi": 0.21796547518927964,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.67775,
+      "treatment_rpt": 1.73675,
+      "uplift": 0.05900000000000018,
+      "lo": -0.10232231496103107,
+      "hi": 0.22032231496103144,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.6534117647058824,
+      "treatment_rpt": 1.7218823529411764,
+      "uplift": 0.06847058823529435,
+      "lo": -0.08891316820550758,
+      "hi": 0.22585434467609627,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.6655555555555555,
+      "treatment_rpt": 1.7406666666666666,
+      "uplift": 0.07511111111111143,
+      "lo": -0.07729702820326367,
+      "hi": 0.22751925042548654,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.6766315789473685,
+      "treatment_rpt": 1.7372631578947368,
+      "uplift": 0.060631578947368765,
+      "lo": -0.09063463020177853,
+      "hi": 0.21189778809651605,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.6606,
+      "treatment_rpt": 1.7182,
+      "uplift": 0.057600000000000325,
+      "lo": -0.08684487153814188,
+      "hi": 0.20204487153814252,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.6266666666666667,
+      "treatment_rpt": 1.6784761904761905,
+      "uplift": 0.05180952380952409,
+      "lo": -0.0879331967667222,
+      "hi": 0.19155224438577037,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.6096363636363635,
+      "treatment_rpt": 1.6569090909090909,
+      "uplift": 0.04727272727272757,
+      "lo": -0.08847699935609227,
+      "hi": 0.18302245390154742,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.6224347826086956,
+      "treatment_rpt": 1.670782608695652,
+      "uplift": 0.048347826086956744,
+      "lo": -0.08268523293730477,
+      "hi": 0.17938088511121825,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.6205,
+      "treatment_rpt": 1.6521666666666666,
+      "uplift": 0.0316666666666669,
+      "lo": -0.09951745754916716,
+      "hi": 0.16285079088250096,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.608,
+      "treatment_rpt": 1.64464,
+      "uplift": 0.036640000000000235,
+      "lo": -0.09196634210043175,
+      "hi": 0.1652463421004322,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.634,
+      "treatment_rpt": 1.6627692307692308,
+      "uplift": 0.028769230769230974,
+      "lo": -0.09681557116214902,
+      "hi": 0.15435403270061096,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.6278518518518519,
+      "treatment_rpt": 1.6641481481481482,
+      "uplift": 0.03629629629629647,
+      "lo": -0.08757202461285987,
+      "hi": 0.16016461720545283,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.613,
+      "treatment_rpt": 1.6357142857142857,
+      "uplift": 0.022714285714285902,
+      "lo": -0.10209203836237335,
+      "hi": 0.14752060979094514,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.6248275862068966,
+      "treatment_rpt": 1.6529655172413793,
+      "uplift": 0.028137931034482918,
+      "lo": -0.09409493821686928,
+      "hi": 0.1503708002858351,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7500,
+      "control_rpt": 1.6434666666666666,
+      "treatment_rpt": 1.6685333333333334,
+      "uplift": 0.02506666666666685,
+      "lo": -0.09650240613376017,
+      "hi": 0.14663573946709388,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7750,
+      "control_rpt": 1.624516129032258,
+      "treatment_rpt": 1.6465806451612903,
+      "uplift": 0.022064516129032426,
+      "lo": -0.0969699896363774,
+      "hi": 0.14109902189444226,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 8000,
+      "control_rpt": 1.610875,
+      "treatment_rpt": 1.636125,
+      "uplift": 0.025250000000000185,
+      "lo": -0.09093571073815786,
+      "hi": 0.14143571073815822,
+      "p": 1.0,
+      "verdict": "no_effect"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.195875,
+      "treatment": 0.1975,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.013375,
+      "treatment": 0.009375,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.321954121813177,
+      "treatment": 6.316344035440124,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 33,
+    "verdict": "no_effect",
+    "reason": "No detectable difference at the maximum sample size.",
+    "stopped_at": 8000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.26,
+      "treatment_rpt": 1.688,
+      "uplift": 0.42800000000000027,
+      "lo": -0.266440799506501,
+      "hi": 1.1224407995065016,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.4,
+      "treatment_rpt": 1.55,
+      "uplift": 0.14999999999999988,
+      "lo": -0.332221204859679,
+      "hi": 0.6322212048596787,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.6266666666666667,
+      "treatment_rpt": 1.7093333333333334,
+      "uplift": 0.08266666666666658,
+      "lo": -0.3837301428474431,
+      "hi": 0.5490634761807762,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.731,
+      "treatment_rpt": 1.832,
+      "uplift": 0.10099999999999991,
+      "lo": -0.30624628872788684,
+      "hi": 0.5082462887278867,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.7464,
+      "treatment_rpt": 1.8416,
+      "uplift": 0.09519999999999995,
+      "lo": -0.25976369404423,
+      "hi": 0.4501636940442299,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.688,
+      "treatment_rpt": 1.734,
+      "uplift": 0.04599999999999995,
+      "lo": -0.2680212837820253,
+      "hi": 0.36002128378202514,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.6925714285714286,
+      "treatment_rpt": 1.725142857142857,
+      "uplift": 0.03257142857142858,
+      "lo": -0.2421069342657054,
+      "hi": 0.30724979140856257,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.6945,
+      "treatment_rpt": 1.707,
+      "uplift": 0.01250000000000001,
+      "lo": -0.24287328770742184,
+      "hi": 0.26787328770742186,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.6408888888888888,
+      "treatment_rpt": 1.6697777777777778,
+      "uplift": 0.028888888888888888,
+      "lo": -0.21074270787908841,
+      "hi": 0.2685204856568662,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6444,
+      "treatment_rpt": 1.6808,
+      "uplift": 0.036399999999999995,
+      "lo": -0.18695150887453782,
+      "hi": 0.2597515088745378,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.7261818181818183,
+      "treatment_rpt": 1.778909090909091,
+      "uplift": 0.05272727272727274,
+      "lo": -0.16358040828664294,
+      "hi": 0.2690349537411884,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.6783333333333332,
+      "treatment_rpt": 1.7226666666666666,
+      "uplift": 0.04433333333333332,
+      "lo": -0.16418959923633497,
+      "hi": 0.2528562659030016,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.6233846153846154,
+      "treatment_rpt": 1.6726153846153846,
+      "uplift": 0.04923076923076923,
+      "lo": -0.14876951868937832,
+      "hi": 0.24723105715091676,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.622,
+      "treatment_rpt": 1.6842857142857144,
+      "uplift": 0.06228571428571433,
+      "lo": -0.12705193240841348,
+      "hi": 0.25162336097984217,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.5936,
+      "treatment_rpt": 1.6514666666666666,
+      "uplift": 0.05786666666666673,
+      "lo": -0.12214641230385032,
+      "hi": 0.23787974563718378,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.55225,
+      "treatment_rpt": 1.608,
+      "uplift": 0.05575000000000007,
+      "lo": -0.11420007624393588,
+      "hi": 0.22570007624393604,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.54,
+      "treatment_rpt": 1.588,
+      "uplift": 0.04800000000000005,
+      "lo": -0.11380220833571622,
+      "hi": 0.2098022083357163,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.5517777777777777,
+      "treatment_rpt": 1.5882222222222222,
+      "uplift": 0.036444444444444536,
+      "lo": -0.123897316219823,
+      "hi": 0.19678620510871206,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.5597894736842106,
+      "treatment_rpt": 1.6096842105263158,
+      "uplift": 0.049894736842105346,
+      "lo": -0.1039238613847702,
+      "hi": 0.2037133350689809,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.5726,
+      "treatment_rpt": 1.613,
+      "uplift": 0.0404000000000001,
+      "lo": -0.10981969890211538,
+      "hi": 0.19061969890211558,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.5489523809523809,
+      "treatment_rpt": 1.5921904761904762,
+      "uplift": 0.04323809523809535,
+      "lo": -0.10390329891279229,
+      "hi": 0.190379489388983,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.5558181818181818,
+      "treatment_rpt": 1.5947272727272728,
+      "uplift": 0.03890909090909099,
+      "lo": -0.10773479038303517,
+      "hi": 0.18555297220121714,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.5549565217391303,
+      "treatment_rpt": 1.5902608695652174,
+      "uplift": 0.03530434782608706,
+      "lo": -0.11027426274930553,
+      "hi": 0.18088295840147967,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.553,
+      "treatment_rpt": 1.5808333333333333,
+      "uplift": 0.027833333333333432,
+      "lo": -0.11385958952374553,
+      "hi": 0.1695262561904124,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.55472,
+      "treatment_rpt": 1.58432,
+      "uplift": 0.029600000000000102,
+      "lo": -0.11377696169221424,
+      "hi": 0.17297696169221444,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.562,
+      "treatment_rpt": 1.5787692307692307,
+      "uplift": 0.016769230769230863,
+      "lo": -0.12399252515407685,
+      "hi": 0.1575309866925386,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.5549629629629629,
+      "treatment_rpt": 1.5675555555555556,
+      "uplift": 0.012592592592592669,
+      "lo": -0.12621886401407711,
+      "hi": 0.15140404919926248,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.589,
+      "treatment_rpt": 1.5982857142857143,
+      "uplift": 0.009285714285714357,
+      "lo": -0.1275347910685719,
+      "hi": 0.14610621964000065,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.5824827586206895,
+      "treatment_rpt": 1.588551724137931,
+      "uplift": 0.006068965517241459,
+      "lo": -0.1302926883914001,
+      "hi": 0.142430619425883,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7500,
+      "control_rpt": 1.5708,
+      "treatment_rpt": 1.5777333333333334,
+      "uplift": 0.0069333333333334145,
+      "lo": -0.12693510734018487,
+      "hi": 0.14080177400685168,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7750,
+      "control_rpt": 1.5652903225806452,
+      "treatment_rpt": 1.5761290322580646,
+      "uplift": 0.01083870967741943,
+      "lo": -0.12447913935132329,
+      "hi": 0.14615655870616215,
+      "p": 0.5096110989771816,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 8000,
+      "control_rpt": 1.5595,
+      "treatment_rpt": 1.574875,
+      "uplift": 0.015375000000000087,
+      "lo": -0.12077480307494509,
+      "hi": 0.15152480307494526,
+      "p": 0.5096110989771816,
+      "verdict": "no_effect"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.195125,
+      "treatment": 0.189875,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0135,
+      "treatment": 0.0145,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.24828326399438,
+      "treatment": 6.230294075794518,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 34,
+    "verdict": "no_effect",
+    "reason": "No detectable difference at the maximum sample size.",
+    "stopped_at": 8000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 2.3,
+      "treatment_rpt": 1.868,
+      "uplift": -0.432,
+      "lo": -1.1406154417625065,
+      "hi": 0.2766154417625066,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.852,
+      "treatment_rpt": 1.532,
+      "uplift": -0.32000000000000023,
+      "lo": -0.7932036768975769,
+      "hi": 0.1532036768975764,
+      "p": 0.5867606522234589,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 2.1373333333333333,
+      "treatment_rpt": 1.888,
+      "uplift": -0.24933333333333366,
+      "lo": -0.6543186763385475,
+      "hi": 0.15565200967188011,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 2.076,
+      "treatment_rpt": 1.936,
+      "uplift": -0.14000000000000015,
+      "lo": -0.5001194203050386,
+      "hi": 0.22011942030503837,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 2.0856,
+      "treatment_rpt": 2.0136,
+      "uplift": -0.07200000000000002,
+      "lo": -0.411338995814319,
+      "hi": 0.26733899581431897,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 2.004,
+      "treatment_rpt": 1.952,
+      "uplift": -0.05200000000000003,
+      "lo": -0.34614553345750454,
+      "hi": 0.24214553345750445,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.9948571428571429,
+      "treatment_rpt": 1.9737142857142858,
+      "uplift": -0.02114285714285717,
+      "lo": -0.29106614252602836,
+      "hi": 0.248780428240314,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.9095,
+      "treatment_rpt": 1.8925,
+      "uplift": -0.017000000000000026,
+      "lo": -0.26653608821218683,
+      "hi": 0.2325360882121868,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.9328888888888889,
+      "treatment_rpt": 1.9066666666666667,
+      "uplift": -0.0262222222222222,
+      "lo": -0.2665367727075997,
+      "hi": 0.2140923282631553,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.8312,
+      "treatment_rpt": 1.8256,
+      "uplift": -0.005599999999999971,
+      "lo": -0.22625047277102142,
+      "hi": 0.2150504727710215,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.8261818181818181,
+      "treatment_rpt": 1.8247272727272728,
+      "uplift": -0.0014545454545454451,
+      "lo": -0.2107230458713494,
+      "hi": 0.2078139549622585,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.7666666666666666,
+      "treatment_rpt": 1.7673333333333334,
+      "uplift": 0.0006666666666666766,
+      "lo": -0.19736267349505196,
+      "hi": 0.1986960068283853,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.732,
+      "treatment_rpt": 1.7338461538461538,
+      "uplift": 0.0018461538461538535,
+      "lo": -0.18963987616754813,
+      "hi": 0.19333218385985584,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.7294285714285715,
+      "treatment_rpt": 1.772,
+      "uplift": 0.04257142857142857,
+      "lo": -0.1563578010914903,
+      "hi": 0.24150065823434744,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.6970666666666667,
+      "treatment_rpt": 1.7317333333333333,
+      "uplift": 0.034666666666666644,
+      "lo": -0.15436875235941053,
+      "hi": 0.22370208569274383,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.69125,
+      "treatment_rpt": 1.744,
+      "uplift": 0.052750000000000005,
+      "lo": -0.12968381318356187,
+      "hi": 0.2351838131835619,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.708705882352941,
+      "treatment_rpt": 1.7745882352941176,
+      "uplift": 0.06588235294117648,
+      "lo": -0.11243977535781263,
+      "hi": 0.24420448124016558,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.6717777777777778,
+      "treatment_rpt": 1.7335555555555555,
+      "uplift": 0.06177777777777777,
+      "lo": -0.11083193462172347,
+      "hi": 0.234387490177279,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.6216842105263158,
+      "treatment_rpt": 1.6869473684210525,
+      "uplift": 0.0652631578947369,
+      "lo": -0.09953645235767734,
+      "hi": 0.23006276814715115,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.626,
+      "treatment_rpt": 1.7156,
+      "uplift": 0.08960000000000001,
+      "lo": -0.07499391613565543,
+      "hi": 0.25419391613565545,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.6083809523809525,
+      "treatment_rpt": 1.700952380952381,
+      "uplift": 0.09257142857142858,
+      "lo": -0.06694871042995895,
+      "hi": 0.25209156757281614,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.612,
+      "treatment_rpt": 1.7172727272727273,
+      "uplift": 0.10527272727272731,
+      "lo": -0.051530237411253746,
+      "hi": 0.2620756919567084,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.6370434782608696,
+      "treatment_rpt": 1.7471304347826087,
+      "uplift": 0.11008695652173923,
+      "lo": -0.04195011558376567,
+      "hi": 0.26212402862724415,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.614,
+      "treatment_rpt": 1.7331666666666667,
+      "uplift": 0.11916666666666674,
+      "lo": -0.029292465659016706,
+      "hi": 0.2676257989923502,
+      "p": 0.3160360060325921,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.5912,
+      "treatment_rpt": 1.71552,
+      "uplift": 0.1243200000000001,
+      "lo": -0.021852060930026035,
+      "hi": 0.2704920609300262,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.624,
+      "treatment_rpt": 1.734,
+      "uplift": 0.11000000000000006,
+      "lo": -0.03467740939857013,
+      "hi": 0.25467740939857025,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.6091851851851853,
+      "treatment_rpt": 1.7155555555555555,
+      "uplift": 0.10637037037037045,
+      "lo": -0.037078428738066826,
+      "hi": 0.24981916947880772,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.600142857142857,
+      "treatment_rpt": 1.7084285714285714,
+      "uplift": 0.10828571428571442,
+      "lo": -0.03229186911042729,
+      "hi": 0.2488632976818561,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.6198620689655172,
+      "treatment_rpt": 1.7350344827586206,
+      "uplift": 0.11517241379310351,
+      "lo": -0.02577974336570167,
+      "hi": 0.2561245709519087,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7500,
+      "control_rpt": 1.6164,
+      "treatment_rpt": 1.7365333333333333,
+      "uplift": 0.12013333333333344,
+      "lo": -0.019033555994614912,
+      "hi": 0.2593002226612818,
+      "p": 0.26791273537569193,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7750,
+      "control_rpt": 1.599741935483871,
+      "treatment_rpt": 1.7267096774193549,
+      "uplift": 0.12696774193548396,
+      "lo": -0.010679196880005848,
+      "hi": 0.2646146807509738,
+      "p": 0.13746036819898907,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 8000,
+      "control_rpt": 1.579625,
+      "treatment_rpt": 1.70925,
+      "uplift": 0.1296250000000001,
+      "lo": -0.005255676045293783,
+      "hi": 0.26450567604529396,
+      "p": 0.08378451221462549,
+      "verdict": "no_effect"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.1915,
+      "treatment": 0.18825,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.01275,
+      "treatment": 0.011375,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.036179480724968,
+      "treatment": 6.047826434951275,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 35,
+    "verdict": "no_effect",
+    "reason": "No detectable difference at the maximum sample size.",
+    "stopped_at": 8000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.444,
+      "treatment_rpt": 1.528,
+      "uplift": 0.08400000000000007,
+      "lo": -0.4935807841133951,
+      "hi": 0.6615807841133953,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.446,
+      "treatment_rpt": 1.712,
+      "uplift": 0.2660000000000001,
+      "lo": -0.23131025403456623,
+      "hi": 0.7633102540345664,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.532,
+      "treatment_rpt": 1.8453333333333333,
+      "uplift": 0.31333333333333313,
+      "lo": -0.08572752591510185,
+      "hi": 0.7123941925817681,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.586,
+      "treatment_rpt": 1.819,
+      "uplift": 0.23299999999999968,
+      "lo": -0.08663306081270297,
+      "hi": 0.5526330608127024,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.5824,
+      "treatment_rpt": 1.7936,
+      "uplift": 0.2111999999999998,
+      "lo": -0.07871072753078326,
+      "hi": 0.5011107275307829,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.5566666666666666,
+      "treatment_rpt": 1.7406666666666666,
+      "uplift": 0.18399999999999983,
+      "lo": -0.08108918755334776,
+      "hi": 0.4490891875533474,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.6765714285714286,
+      "treatment_rpt": 1.8514285714285714,
+      "uplift": 0.17485714285714263,
+      "lo": -0.057757269553255636,
+      "hi": 0.40747155526754086,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.7075,
+      "treatment_rpt": 1.826,
+      "uplift": 0.11849999999999987,
+      "lo": -0.09929237595148012,
+      "hi": 0.33629237595147987,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.7093333333333334,
+      "treatment_rpt": 1.8191111111111111,
+      "uplift": 0.10977777777777775,
+      "lo": -0.11037011699533614,
+      "hi": 0.32992567255089167,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6524,
+      "treatment_rpt": 1.738,
+      "uplift": 0.08560000000000005,
+      "lo": -0.11994574686485644,
+      "hi": 0.29114574686485656,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.648,
+      "treatment_rpt": 1.7356363636363636,
+      "uplift": 0.08763636363636375,
+      "lo": -0.11278597919984733,
+      "hi": 0.2880587064725748,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.6373333333333333,
+      "treatment_rpt": 1.7253333333333334,
+      "uplift": 0.08800000000000015,
+      "lo": -0.09780988086571933,
+      "hi": 0.2738098808657196,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3250,
+      "control_rpt": 1.628,
+      "treatment_rpt": 1.6916923076923076,
+      "uplift": 0.06369230769230785,
+      "lo": -0.11805480767284832,
+      "hi": 0.24543942305746402,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3500,
+      "control_rpt": 1.6805714285714286,
+      "treatment_rpt": 1.7305714285714286,
+      "uplift": 0.05000000000000017,
+      "lo": -0.1401567294086773,
+      "hi": 0.2401567294086776,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3750,
+      "control_rpt": 1.6341333333333334,
+      "treatment_rpt": 1.6717333333333333,
+      "uplift": 0.03760000000000018,
+      "lo": -0.14331775348124026,
+      "hi": 0.21851775348124064,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4000,
+      "control_rpt": 1.6525,
+      "treatment_rpt": 1.688,
+      "uplift": 0.035500000000000156,
+      "lo": -0.13535585176989973,
+      "hi": 0.2063558517699,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4250,
+      "control_rpt": 1.6828235294117646,
+      "treatment_rpt": 1.7143529411764706,
+      "uplift": 0.03152941176470601,
+      "lo": -0.1324592857889165,
+      "hi": 0.1955181093183285,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4500,
+      "control_rpt": 1.6673333333333333,
+      "treatment_rpt": 1.6942222222222223,
+      "uplift": 0.02688888888888902,
+      "lo": -0.1303313366178165,
+      "hi": 0.18410911439559455,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 4750,
+      "control_rpt": 1.6503157894736842,
+      "treatment_rpt": 1.6734736842105262,
+      "uplift": 0.023157894736842242,
+      "lo": -0.12668086978648882,
+      "hi": 0.1729966592601733,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5000,
+      "control_rpt": 1.645,
+      "treatment_rpt": 1.6722,
+      "uplift": 0.02720000000000013,
+      "lo": -0.11707905881457724,
+      "hi": 0.1714790588145775,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5250,
+      "control_rpt": 1.6302857142857143,
+      "treatment_rpt": 1.6638095238095238,
+      "uplift": 0.03352380952380965,
+      "lo": -0.10870620743561632,
+      "hi": 0.17575382648323562,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5500,
+      "control_rpt": 1.5910909090909091,
+      "treatment_rpt": 1.6298181818181818,
+      "uplift": 0.038727272727272784,
+      "lo": -0.10008579472617046,
+      "hi": 0.17754034018071602,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 5750,
+      "control_rpt": 1.609217391304348,
+      "treatment_rpt": 1.646608695652174,
+      "uplift": 0.03739130434782611,
+      "lo": -0.09728095871939024,
+      "hi": 0.17206356741504247,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6000,
+      "control_rpt": 1.5896666666666666,
+      "treatment_rpt": 1.6295,
+      "uplift": 0.039833333333333325,
+      "lo": -0.09654275284304653,
+      "hi": 0.1762094195097132,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6250,
+      "control_rpt": 1.59088,
+      "treatment_rpt": 1.6176,
+      "uplift": 0.026720000000000004,
+      "lo": -0.10785240056546612,
+      "hi": 0.16129240056546612,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6500,
+      "control_rpt": 1.5949230769230769,
+      "treatment_rpt": 1.6344615384615384,
+      "uplift": 0.039538461538461515,
+      "lo": -0.09227327084028483,
+      "hi": 0.17135019391720788,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 6750,
+      "control_rpt": 1.5705185185185184,
+      "treatment_rpt": 1.6105185185185185,
+      "uplift": 0.03999999999999996,
+      "lo": -0.0885509441387882,
+      "hi": 0.1685509441387881,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7000,
+      "control_rpt": 1.559,
+      "treatment_rpt": 1.5898571428571429,
+      "uplift": 0.030857142857142784,
+      "lo": -0.09751245404035955,
+      "hi": 0.1592267397546451,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7250,
+      "control_rpt": 1.5891034482758621,
+      "treatment_rpt": 1.6128275862068966,
+      "uplift": 0.023724137931034416,
+      "lo": -0.10158454309916795,
+      "hi": 0.1490328189612368,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7500,
+      "control_rpt": 1.5785333333333333,
+      "treatment_rpt": 1.5874666666666666,
+      "uplift": 0.008933333333333274,
+      "lo": -0.11529222708981406,
+      "hi": 0.1331588937564806,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 7750,
+      "control_rpt": 1.5769032258064517,
+      "treatment_rpt": 1.5867096774193548,
+      "uplift": 0.009806451612903179,
+      "lo": -0.11400810764695755,
+      "hi": 0.1336210108727639,
+      "p": 0.39146322463736666,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 8000,
+      "control_rpt": 1.5715,
+      "treatment_rpt": 1.57925,
+      "uplift": 0.007749999999999945,
+      "lo": -0.11256447965909241,
+      "hi": 0.12806447965909232,
+      "p": 0.39146322463736666,
+      "verdict": "no_effect"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.204875,
+      "treatment": 0.202875,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.007875,
+      "treatment": 0.008625,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.220728543121367,
+      "treatment": 6.23625414154958,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "Creative optimization on vs off": [
+   {
+    "seed": 31,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 2500,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.204,
+      "treatment_rpt": 1.512,
+      "uplift": 0.30799999999999994,
+      "lo": -0.2994806921865226,
+      "hi": 0.9154806921865225,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.248,
+      "treatment_rpt": 1.454,
+      "uplift": 0.20599999999999996,
+      "lo": -0.2193464860225411,
+      "hi": 0.6313464860225411,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.5973333333333333,
+      "treatment_rpt": 1.7906666666666666,
+      "uplift": 0.19333333333333325,
+      "lo": -0.18936594894902992,
+      "hi": 0.5760326156156964,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.786,
+      "treatment_rpt": 1.971,
+      "uplift": 0.18500000000000014,
+      "lo": -0.12922915946871025,
+      "hi": 0.4992291594687105,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.7824,
+      "treatment_rpt": 1.9848,
+      "uplift": 0.20240000000000008,
+      "lo": -0.06506625543431221,
+      "hi": 0.4698662554343124,
+      "p": 0.6007843983365372,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.8173333333333332,
+      "treatment_rpt": 2.004,
+      "uplift": 0.18666666666666687,
+      "lo": -0.048278182317506274,
+      "hi": 0.42161151565084,
+      "p": 0.34162432189916847,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.8342857142857143,
+      "treatment_rpt": 2.0348571428571427,
+      "uplift": 0.20057142857142862,
+      "lo": -0.03740457946167183,
+      "hi": 0.4385474366045291,
+      "p": 0.18068845671962,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.695,
+      "treatment_rpt": 1.8805,
+      "uplift": 0.1855,
+      "lo": -0.027959316240725535,
+      "hi": 0.39895931624072556,
+      "p": 0.18068845671962,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.6631111111111112,
+      "treatment_rpt": 1.8568888888888888,
+      "uplift": 0.19377777777777797,
+      "lo": -0.009997901993854447,
+      "hi": 0.3975534575494104,
+      "p": 0.08996335740346594,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.5888,
+      "treatment_rpt": 1.7908,
+      "uplift": 0.20199999999999996,
+      "lo": 0.008472909689557079,
+      "hi": 0.39552709031044286,
+      "p": 0.02826625208836103,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.202,
+      "treatment": 0.1928,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.0148,
+      "treatment": 0.0064,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.421431576018221,
+      "treatment": 6.443279114319011,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 32,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 2750,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.504,
+      "treatment_rpt": 1.628,
+      "uplift": 0.12400000000000011,
+      "lo": -0.47190800549973266,
+      "hi": 0.7199080054997329,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.796,
+      "treatment_rpt": 1.828,
+      "uplift": 0.03200000000000006,
+      "lo": -0.3715887103684206,
+      "hi": 0.4355887103684208,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 2.022666666666667,
+      "treatment_rpt": 2.082666666666667,
+      "uplift": 0.06000000000000003,
+      "lo": -0.30317194888385174,
+      "hi": 0.42317194888385185,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.91,
+      "treatment_rpt": 2.01,
+      "uplift": 0.10000000000000003,
+      "lo": -0.208227166466735,
+      "hi": 0.40822716646673507,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.9296,
+      "treatment_rpt": 2.1216,
+      "uplift": 0.19200000000000006,
+      "lo": -0.10558465828892888,
+      "hi": 0.489584658288929,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.802,
+      "treatment_rpt": 1.9993333333333334,
+      "uplift": 0.1973333333333334,
+      "lo": -0.061468506655476735,
+      "hi": 0.4561351733221435,
+      "p": 0.6041388658717138,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.7674285714285713,
+      "treatment_rpt": 2.0022857142857142,
+      "uplift": 0.23485714285714293,
+      "lo": -0.024214817415506296,
+      "hi": 0.49392910312979216,
+      "p": 0.14572042541172456,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.6105,
+      "treatment_rpt": 1.807,
+      "uplift": 0.19650000000000012,
+      "lo": -0.03654104283121312,
+      "hi": 0.42954104283121336,
+      "p": 0.13702805059337658,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.6844444444444444,
+      "treatment_rpt": 1.8293333333333333,
+      "uplift": 0.14488888888888904,
+      "lo": -0.06893273599698366,
+      "hi": 0.3587105137747617,
+      "p": 0.13702805059337658,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.5704,
+      "treatment_rpt": 1.7736,
+      "uplift": 0.2032000000000002,
+      "lo": -0.013811526919681905,
+      "hi": 0.42021152691968233,
+      "p": 0.10722336142353239,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.6076363636363635,
+      "treatment_rpt": 1.8327272727272728,
+      "uplift": 0.2250909090909095,
+      "lo": 0.016490822753556178,
+      "hi": 0.43369099542826284,
+      "p": 0.01778628590407601,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.2061818181818182,
+      "treatment": 0.20036363636363635,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.012,
+      "treatment": 0.009454545454545455,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.782960897544398,
+      "treatment": 6.808556069154292,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 33,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 2750,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.312,
+      "treatment_rpt": 1.688,
+      "uplift": 0.37600000000000006,
+      "lo": -0.3245464449863082,
+      "hi": 1.0765464449863082,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.248,
+      "treatment_rpt": 1.55,
+      "uplift": 0.3020000000000001,
+      "lo": -0.1463586938774602,
+      "hi": 0.7503586938774605,
+      "p": 0.20040570845875116,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.4706666666666666,
+      "treatment_rpt": 1.7093333333333334,
+      "uplift": 0.23866666666666664,
+      "lo": -0.209251937442349,
+      "hi": 0.6865852707756823,
+      "p": 0.20040570845875116,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.52,
+      "treatment_rpt": 1.832,
+      "uplift": 0.31200000000000017,
+      "lo": -0.09236347938208495,
+      "hi": 0.7163634793820852,
+      "p": 0.20040570845875116,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.5224,
+      "treatment_rpt": 1.8416,
+      "uplift": 0.3192000000000004,
+      "lo": -0.048579878505160545,
+      "hi": 0.6869798785051613,
+      "p": 0.09709395354864227,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.4566666666666668,
+      "treatment_rpt": 1.734,
+      "uplift": 0.27733333333333376,
+      "lo": -0.042979913563826855,
+      "hi": 0.5976465802304944,
+      "p": 0.09709395354864227,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.449142857142857,
+      "treatment_rpt": 1.725142857142857,
+      "uplift": 0.2760000000000003,
+      "lo": -0.012896730173349302,
+      "hi": 0.5648967301733498,
+      "p": 0.08439119994077517,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.459,
+      "treatment_rpt": 1.707,
+      "uplift": 0.24800000000000044,
+      "lo": -0.019888226687722776,
+      "hi": 0.5158882266877236,
+      "p": 0.039473686095830476,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.443111111111111,
+      "treatment_rpt": 1.6697777777777778,
+      "uplift": 0.2266666666666669,
+      "lo": -0.024223625769781987,
+      "hi": 0.4775569591031158,
+      "p": 0.039473686095830476,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.462,
+      "treatment_rpt": 1.6808,
+      "uplift": 0.21880000000000027,
+      "lo": -0.014986618316974787,
+      "hi": 0.45258661831697533,
+      "p": 0.039473686095830476,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.5447272727272727,
+      "treatment_rpt": 1.778909090909091,
+      "uplift": 0.23418181818181846,
+      "lo": 0.008048656407637161,
+      "hi": 0.4603149799559998,
+      "p": 0.01339709004515898,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.196,
+      "treatment": 0.18836363636363637,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.012,
+      "treatment": 0.0036363636363636364,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.689616429503076,
+      "treatment": 6.715277212788349,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 34,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 3000,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 2.348,
+      "treatment_rpt": 1.868,
+      "uplift": -0.4800000000000001,
+      "lo": -1.2039901674275209,
+      "hi": 0.24399016742752078,
+      "p": 0.8423982762804169,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.678,
+      "treatment_rpt": 1.532,
+      "uplift": -0.1460000000000003,
+      "lo": -0.6717334314955417,
+      "hi": 0.379733431495541,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.9973333333333334,
+      "treatment_rpt": 1.888,
+      "uplift": -0.10933333333333344,
+      "lo": -0.5325834184683693,
+      "hi": 0.3139167518017025,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1000,
+      "control_rpt": 1.953,
+      "treatment_rpt": 1.936,
+      "uplift": -0.017000000000000078,
+      "lo": -0.41987306418810955,
+      "hi": 0.3858730641881094,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1250,
+      "control_rpt": 1.8712,
+      "treatment_rpt": 2.0136,
+      "uplift": 0.14240000000000003,
+      "lo": -0.24099513056155936,
+      "hi": 0.5257951305615594,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1500,
+      "control_rpt": 1.776,
+      "treatment_rpt": 1.952,
+      "uplift": 0.17600000000000024,
+      "lo": -0.15699789371395254,
+      "hi": 0.508997893713953,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 1750,
+      "control_rpt": 1.764,
+      "treatment_rpt": 1.9737142857142858,
+      "uplift": 0.20971428571428594,
+      "lo": -0.09664167710820651,
+      "hi": 0.5160702485367784,
+      "p": 0.7190574666468124,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2000,
+      "control_rpt": 1.671,
+      "treatment_rpt": 1.8925,
+      "uplift": 0.22149999999999992,
+      "lo": -0.05521920378401096,
+      "hi": 0.4982192037840108,
+      "p": 0.34546521908741534,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2250,
+      "control_rpt": 1.6924444444444444,
+      "treatment_rpt": 1.9066666666666667,
+      "uplift": 0.21422222222222223,
+      "lo": -0.04428609143599635,
+      "hi": 0.4727305358804408,
+      "p": 0.3434693901976811,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2500,
+      "control_rpt": 1.6164,
+      "treatment_rpt": 1.8256,
+      "uplift": 0.20919999999999986,
+      "lo": -0.027788111124168707,
+      "hi": 0.44618811112416845,
+      "p": 0.19577767839710297,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 2750,
+      "control_rpt": 1.6192727272727272,
+      "treatment_rpt": 1.8247272727272728,
+      "uplift": 0.20545454545454533,
+      "lo": -0.01863580752298566,
+      "hi": 0.4295448984320763,
+      "p": 0.13561743341833116,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 3000,
+      "control_rpt": 1.556,
+      "treatment_rpt": 1.7673333333333334,
+      "uplift": 0.21133333333333312,
+      "lo": 9.188226117889942e-05,
+      "hi": 0.42257478440548735,
+      "p": 0.049512337868857136,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.19166666666666668,
+      "treatment": 0.183,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.006333333333333333,
+      "treatment": 0.005666666666666667,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.596216670004649,
+      "treatment": 6.609841631143353,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "seed": 35,
+    "verdict": "ship",
+    "reason": "Revenue uplift is statistically credible and guardrails hold.",
+    "stopped_at": 750,
+    "looks": [
+     {
+      "n": 250,
+      "control_rpt": 1.212,
+      "treatment_rpt": 1.528,
+      "uplift": 0.31600000000000017,
+      "lo": -0.2926719856745331,
+      "hi": 0.9246719856745335,
+      "p": 1.0,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 500,
+      "control_rpt": 1.284,
+      "treatment_rpt": 1.712,
+      "uplift": 0.42799999999999994,
+      "lo": -0.08790910698518417,
+      "hi": 0.943909106985184,
+      "p": 0.26218111163145025,
+      "verdict": "keep_running"
+     },
+     {
+      "n": 750,
+      "control_rpt": 1.3853333333333333,
+      "treatment_rpt": 1.8453333333333333,
+      "uplift": 0.45999999999999996,
+      "lo": 0.024549195357482845,
+      "hi": 0.8954508046425171,
+      "p": 0.026057021116997453,
+      "verdict": "ship"
+     }
+    ],
+    "guardrails": [
+     {
+      "key": "dismiss_rate",
+      "label": "Dismiss rate",
+      "control": 0.204,
+      "treatment": 0.192,
+      "limit": "+2% max",
+      "ok": true
+     },
+     {
+      "key": "show_nothing_rate",
+      "label": "Shows nothing",
+      "control": 0.008,
+      "treatment": 0.004,
+      "limit": "+10% max",
+      "ok": true
+     },
+     {
+      "key": "p95_ms",
+      "label": "p95 latency (ms)",
+      "control": 6.42638924473431,
+      "treatment": 6.39375637692865,
+      "limit": "<= 40",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import type { ExperimentsReport, OpeReport, ResultsReport } from '../api/types'
 import { LineCard } from '../components/charts/LineCard'
 import { colorFor } from '../components/charts/colors'
+import { Switches } from '../components/insights/Switches'
 import { CrowdPanel } from '../components/insights/CrowdPanel'
 import { money, num, pct, titleCase } from '../lib/format'
 import { useMetricsStream } from '../lib/useMetricsStream'
@@ -144,6 +145,8 @@ export function Insights() {
           hint={`p50 ${s?.p50_ms?.toFixed(1) ?? '–'} · p99 ${s?.p99_ms?.toFixed(1) ?? '–'}`}
         />
       </section>
+
+      <Switches />
 
       <CrowdPanel />
 

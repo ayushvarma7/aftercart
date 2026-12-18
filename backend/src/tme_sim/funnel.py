@@ -9,6 +9,7 @@ costs the retailer the order margin, which is what the guardrail protects.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -58,7 +59,7 @@ class FunnelRunner:
         if d.offer is None:
             return None
         noise, ua, ud, uab = self._draws(int(row.ctx_id), step)
-        s = r._situation(ctx, d.offer)
+        s = dataclasses.replace(r._situation(ctx, d.offer), creative=d.creative, layout=d.layout)
         ptrue = r.rule.p_true(s, d.offer)
         outcome = r.rule.outcome(s, d.offer, noise, ua, ud)
         abandon = uab < r.rule.abandon_prob(s, ptrue)

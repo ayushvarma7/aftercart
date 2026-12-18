@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Checkout } from './pages/Checkout'
 import { Confirmation } from './pages/Confirmation'
+import { Experiments } from './pages/Experiments'
 import { Home } from './pages/Home'
 import { Insights } from './pages/Insights'
 import { OrderStatus } from './pages/OrderStatus'
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="partner" element={<Partner />} />
               <Route path="partner/:retailerId" element={<Partner />} />
               <Route path="journey" element={<Journey />} />
+              <Route path="experiments" element={<Experiments />} />
               <Route path="insights" element={<Insights />} />
               <Route
                 path="*"
