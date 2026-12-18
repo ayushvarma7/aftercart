@@ -84,12 +84,11 @@ class CrowdRunner:
             and offer.id not in h.converted,
         )
 
-    def step(self, row_: Any, policy: str, with_diff: bool = False) -> tuple[StepResult, Any]:
+    def context_for(self, row_: Any) -> Any:
         row: Any = row_
-        eng = self.engine
         ts = float(row.ts)
         persona = None if (row.persona is None or row.persona != row.persona) else str(row.persona)
-        ctx = eng.build_context(
+        return self.engine.build_context(
             shopper_id=row.shopper_id,
             retailer_id=row.retailer_id,
             basket_value=float(row.basket_value),
@@ -103,6 +102,12 @@ class CrowdRunner:
             segment=row.segment,
             persona=persona,
         )
+
+    def step(self, row_: Any, policy: str, with_diff: bool = False) -> tuple[StepResult, Any]:
+        row: Any = row_
+        eng = self.engine
+        ts = float(row.ts)
+        ctx = self.context_for(row)
         d = eng.decide(ctx, policy, source="crowd", rule_version=self.rule.version, explain=False)
         # truth, from the simulator's side only
         draws = np.random.default_rng([self.seed, int(row.ctx_id)])

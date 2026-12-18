@@ -91,6 +91,7 @@ class Pending:
     policy: str
     p_policy: float
     std_policy: float
+    p_shown: float
     ranking_before: list[tuple[str, float]]
     shown_at: float = field(default_factory=time.time)
 
@@ -218,7 +219,9 @@ class Engine:
         timeout_ms: float | None = None,
         rng: np.random.Generator | None = None,
         explain: bool = True,
+        commit: bool = True,
     ) -> Decision:
+        """Pick an offer. With commit=False nothing is recorded (what-if scoring for OPE)."""
         t0 = time.perf_counter()
         rng = rng or self.rng
         pname = policy_name or self.world.default_policy
@@ -277,7 +280,8 @@ class Engine:
             ev_dec = p_dec * payouts
             # 5. relevance floor, 6. selection
             is_random = pname == "random" or policy.name == "random"
-            mask = np.ones(len(eligible), dtype=bool) if is_random else p_adj >= floor
+            # the floor tests the policy's own P(accept); the shopper layer only re-ranks
+            mask = np.ones(len(eligible), dtype=bool) if is_random else scores.p >= floor
             if fallback_used:
                 mask = np.ones(len(eligible), dtype=bool)
                 choice = Choice(int(np.argmax(ev_dec)), 1.0, False)
@@ -298,7 +302,7 @@ class Engine:
             for rank, i in enumerate(order, start=1):
                 c = cand_by_id[eligible[int(i)].id]
                 c.p, c.std, c.ev = float(p_adj[i]), float(std_adj[i]), float(ev[i])
-                c.passes_floor = bool(p_adj[i] >= floor)
+                c.passes_floor = bool(scores.p[i] >= floor)
                 c.rank = rank
                 c.layer_delta = float(deltas[i])
             std_chosen = float(std_adj[chosen_idx]) if chosen_idx is not None else 0.0
@@ -342,6 +346,9 @@ class Engine:
             n_eligible=len(eligible),
         )
 
+        if not commit:
+            return d
+
         # 7. side effects: order + exposure + pending feedback + log
         self.state.record_order(ctx.shopper_id, ctx.vertical)
         if offer is not None and chosen_idx is not None and scores is not None:
@@ -360,6 +367,7 @@ class Engine:
                     x=X[chosen_idx].copy(),
                     policy=pname,
                     p_policy=float(scores.p[chosen_idx]),
+                    p_shown=float(p_adj[chosen_idx]),
                     std_policy=float(scores.std[chosen_idx]),
                     ranking_before=ranking,
                 )
@@ -471,7 +479,9 @@ class Engine:
         if pend.policy != "popularity" and "popularity" in self.policies:
             self.policies["popularity"].update(pend.x, offer, accepted)
         # per-shopper learning
-        self.state.add_affinity(ctx.shopper_id, ShopperLayer.update_deltas(offer, outcome))
+        self.state.add_affinity(
+            ctx.shopper_id, ShopperLayer.update_deltas(offer, outcome, pend.p_shown)
+        )
         if accepted:
             self.state.record_accept(ctx.shopper_id, offer.id, offer.tags, ts)
             self.ledger.book(offer.advertiser, ctx.day, offer.payout)

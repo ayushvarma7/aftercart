@@ -49,7 +49,7 @@ def test_common_random_numbers_across_policies(synth_env: Path) -> None:
 
 
 def test_regret_is_nonnegative_and_random_is_worse(synth_env: Path) -> None:
-    rnd, pop = run("random", 2, 600), run("popularity", 2, 600)
+    rnd = run("random", 2, 600)
     assert (rnd["regret"] >= -1e-9).all()
     assert rnd["regret"].mean() > 0
     assert summarize(rnd)["n"] == 600
@@ -71,3 +71,27 @@ def test_budget_exhaustion_filters_offers(synth_env: Path) -> None:
         eng.ledger.set_spent(adv, day, 10_000.0)
     out = runner.run(df, "random")
     assert out["advertiser"].dropna().ne(adv).all()
+
+
+def test_what_if_decide_has_no_side_effects(synth_env: Path) -> None:
+    eng = make_engine(load_world(), seed=1)
+    runner = CrowdRunner(eng, HiddenRule("rule_v1"), seed=1)
+    row = next(load_crowd(5).itertuples())
+    ctx = runner.context_for(row)
+    before = (
+        len(eng.pending),
+        eng.state.history(ctx.shopper_id, ctx.ts, ctx.vertical).exposures_7d,
+    )
+    d = eng.decide(ctx, "popularity", explain=False, commit=False)
+    after = (len(eng.pending), eng.state.history(ctx.shopper_id, ctx.ts, ctx.vertical).exposures_7d)
+    assert d.candidates and before == after
+
+
+def test_ope_estimators_cover_truth_in_the_simulator(synth_env: Path) -> None:
+    from tme_sim.ope_synth import run_validation
+
+    out = run_validation(load_crowd(900), ["popularity"], seed=2, n_boot=100)
+    est, truth = out["estimates"]["popularity"], out["truth"]["popularity"]
+    assert set(est) == {"ips", "snips", "dr"}
+    assert est["dr"]["lo"] <= truth * 1.5 and est["dr"]["hi"] >= truth * 0.5  # smoke, small n
+    assert out["ess"]["popularity"] > 10
