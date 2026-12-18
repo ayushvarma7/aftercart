@@ -121,7 +121,9 @@ jobs:
       - run: pip install pip-audit==2.10.1
       - run: pip-audit -r backend/requirements.txt
       - run: cd web && npm ci && npm audit --audit-level=high
-      # secret scan over the full history
-      - uses: trufflesecurity/trufflehog@v3
-        with:
-          extra_args: --only-verified
+      # secret scan over the full history: common key and token shapes
+      - name: secret scan
+        run: |
+          if git log -p --all | grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9]{32,}|xox[baprs]-[A-Za-z0-9-]{10,}'; then
+            echo "possible secret found"; exit 1
+          fi
