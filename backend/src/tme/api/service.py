@@ -1,0 +1,310 @@
+"""Service layer: engine + SQLite persistence + shoppers. Routes stay thin."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import time
+import uuid
+from pathlib import Path
+from typing import Any, Protocol
+
+import numpy as np
+import pandas as pd
+
+from tme.api import schemas as S
+from tme.config import Offer, World, data_dir, load_world
+from tme.core.engine import Decision, Engine
+from tme.core.features import FeatureSpace
+from tme.policies.registry import build_policies
+from tme.storage.db import Database, SqliteSink
+from tme.storage.hydrate import hydrate, offer_spec
+from tme.storage.modelstore import save_policy
+
+CHECKPOINT_EVERY = 25
+
+
+class SimController(Protocol):
+    """Implemented outside the service package (composition root) so ``tme`` never imports
+    the simulator or its hidden rule."""
+
+    def start_crowd(self, n: int, policy: str, rule_version: str | None) -> dict[str, Any]: ...
+    def job(self, job_id: str) -> dict[str, Any] | None: ...
+    def set_rule(self, rule_version: str) -> dict[str, Any]: ...
+    def launch_offer(self, req: dict[str, Any]) -> dict[str, Any]: ...
+    def reset(self) -> dict[str, Any]: ...
+    def status(self) -> dict[str, Any]: ...
+
+
+def utc_day(ts: float) -> str:
+    return dt.datetime.fromtimestamp(ts, dt.UTC).strftime("%Y-%m-%d")
+
+
+class Service:
+    def __init__(self, db_path: str = ":memory:", world: World | None = None) -> None:
+        self.world = world or load_world()
+        self.db = Database(db_path)
+        self.sink = SqliteSink(self.db)
+        fs = FeatureSpace(self.world)
+        policies = build_policies(self.world, fs.dim)
+        self.engine = Engine(self.world, policies, features=fs, sink=self.sink)
+        self.hydrated = hydrate(self.engine, self.db)
+        self.catalog = self._load_catalog()
+        self.personas = self._load_personas()
+        self._seed_personas()
+        self.sim: SimController | None = None
+        self.started = time.time()
+        self._since_ckpt: dict[str, int] = {}
+
+    # ------------------------------------------------------------ catalog / personas
+    def _load_catalog(self) -> dict[str, list[dict[str, Any]]]:
+        out: dict[str, list[dict[str, Any]]] = {}
+        for rid in self.world.retailers:
+            p = data_dir() / "processed" / f"catalog_{rid}.parquet"
+            out[rid] = (
+                [{str(k): v for k, v in r.items()} for r in pd.read_parquet(p).to_dict("records")]
+                if p.exists()
+                else []
+            )
+        return out
+
+    def _load_personas(self) -> list[dict[str, Any]]:
+        p = data_dir() / "processed" / "personas.json"
+        return json.loads(Path(p).read_text()) if p.exists() else []
+
+    def _seed_personas(self) -> None:
+        for p in self.personas:
+            if self.db.one("SELECT 1 FROM shoppers WHERE shopper_id=?", (p["shopper_id"],)):
+                continue
+            self._create_persona(p)
+
+    def _create_persona(self, p: dict[str, Any]) -> None:
+        now = time.time()
+        self.db.exec(
+            "INSERT OR REPLACE INTO shoppers(shopper_id, name, persona, segment, is_demo_user,"
+            " created_at, device_pref, persona_key) VALUES(?,?,?,?,1,?,?,?)",
+            (p["shopper_id"], p["name"], p["persona"], p["segment"], now, p["device"], p["id"]),
+        )
+        for i, h in enumerate(p["history"]):
+            ts = now - h["days_ago"] * 86400.0
+            r = self.world.retailer_for_vertical(h["vertical"])
+            self.sink.log_order(
+                {
+                    "order_id": f"ord_seed_{p['id']}_{i}",
+                    "shopper_id": p["shopper_id"],
+                    "retailer_id": r.id,
+                    "vertical": h["vertical"],
+                    "basket_value": h["basket_value"],
+                    "n_items": 2,
+                    "item_categories": [],
+                    "device": h["device"],
+                    "local_hour": h["local_hour"],
+                    "weekday": h["weekday"],
+                    "ts": ts,
+                    "segment": "returning",
+                    "source": "seed",
+                }
+            )
+            self.engine.state.record_order(p["shopper_id"], h["vertical"])
+
+    # ------------------------------------------------------------ shoppers
+    def shopper_row(self, shopper_id: str) -> dict[str, Any] | None:
+        return self.db.one("SELECT * FROM shoppers WHERE shopper_id=?", (shopper_id,))
+
+    def shopper_out(self, row: dict[str, Any]) -> S.ShopperOut:
+        sid = row["shopper_id"]
+        hist = self.engine.state.history(sid, time.time(), "ticketing")
+        sig = [
+            f"{hist.n_orders} order(s) on file",
+            "new shopper" if hist.n_orders == 0 else "returning shopper",
+        ]
+        if row["persona"]:
+            sig.append(f"persona: {row['persona'].replace('_', ' ')}")
+        if hist.total_exposures_7d:
+            sig.append(f"{hist.total_exposures_7d} offer(s) shown this week")
+        return S.ShopperOut(
+            shopper_id=sid,
+            name=row["name"],
+            persona=row["persona"],
+            segment="new" if hist.n_orders == 0 else "returning",
+            n_orders=hist.n_orders,
+            device_pref=row["device_pref"],
+            is_persona=bool(row["persona_key"]),
+            signals=sig,
+            affinity={k: round(v, 3) for k, v in hist.affinity.items()},
+        )
+
+    def create_shopper(self, req: S.ShopperCreate) -> S.ShopperOut:
+        sid = f"shp_{uuid.uuid4().hex[:10]}"
+        self.db.exec(
+            "INSERT INTO shoppers(shopper_id, name, persona, segment, is_demo_user, created_at,"
+            " device_pref) VALUES(?,?,?,?,1,?,?)",
+            (sid, req.name, None, "new", time.time(), req.device),
+        )
+        row = self.shopper_row(sid)
+        assert row
+        return self.shopper_out(row)
+
+    def reset_shopper(self, shopper_id: str, restore_persona: bool = True) -> None:
+        row = self.shopper_row(shopper_id)
+        if not row:
+            raise KeyError(shopper_id)
+        self.db.execmany(
+            [
+                (
+                    "DELETE FROM feedback WHERE decision_id IN (SELECT decision_id FROM decisions"
+                    " WHERE shopper_id=?)",
+                    (shopper_id,),
+                ),
+                ("DELETE FROM decisions WHERE shopper_id=?", (shopper_id,)),
+                ("DELETE FROM orders WHERE shopper_id=?", (shopper_id,)),
+                ("DELETE FROM exposures WHERE shopper_id=?", (shopper_id,)),
+                ("DELETE FROM shopper_affinity WHERE shopper_id=?", (shopper_id,)),
+            ]
+        )
+        self.engine.state.reset(shopper_id)
+        if restore_persona and row["persona_key"]:
+            p = next((x for x in self.personas if x["id"] == row["persona_key"]), None)
+            if p:
+                self._create_persona(p)
+
+    # ------------------------------------------------------------ decide / feedback
+    def offer_card(self, o: Offer) -> S.OfferCard:
+        adv = self.world.advertisers[o.advertiser]
+        return S.OfferCard(
+            offer_id=o.id,
+            title=o.title,
+            body=o.body,
+            cta=f"{o.cta}",
+            advertiser=f"{adv.name} (fictional)",
+            icon=o.icon,
+            payout=o.payout,
+            retailer_share=o.retailer_share,
+            category=o.category,
+            premium=o.premium,
+        )
+
+    def decide(self, req: S.DecideRequest) -> S.DecideResponse:
+        row = self.shopper_row(req.shopper_id)
+        if not row:
+            raise KeyError(req.shopper_id)
+        if req.retailer_id not in self.world.retailers:
+            raise ValueError(f"unknown retailer {req.retailer_id}")
+        policy = req.policy or self.world.default_policy
+        if policy not in self.engine.policies:
+            raise ValueError(f"unknown policy {policy}")
+        now = time.time()
+        basket = sum(i.price * i.qty for i in req.items)
+        ctx = self.engine.build_context(
+            shopper_id=req.shopper_id,
+            retailer_id=req.retailer_id,
+            basket_value=basket,
+            n_items=sum(i.qty for i in req.items),
+            categories=tuple(sorted({i.category for i in req.items})),
+            device=req.device,
+            local_hour=req.client_time.local_hour,
+            weekday=req.client_time.weekday,
+            ts=now,
+            day=utc_day(now),
+            persona=row["persona"],
+        )
+        d = self.engine.decide(
+            ctx, policy, timeout_ms=self.world.decision_timeout_ms, rng=np.random.default_rng()
+        )
+        return self.to_response(d)
+
+    def to_response(self, d: Decision) -> S.DecideResponse:
+        cands: list[S.CandidateOut] = []
+        for c in d.candidates:
+            o = self.engine.offers[c.offer_id]
+            dd = c.to_dict()
+            cands.append(
+                S.CandidateOut(
+                    offer_id=c.offer_id,
+                    title=o.title,
+                    payout=o.payout,
+                    eligible=c.eligible,
+                    filter_reason=dd.get("filter_reason"),
+                    filter_code=dd.get("filter_code"),
+                    p=dd.get("p"),
+                    std=dd.get("std"),
+                    ev=dd.get("ev"),
+                    passes_floor=dd.get("passes_floor"),
+                    rank=dd.get("rank"),
+                    layer_delta=dd.get("layer_delta"),
+                )
+            )
+        cands.sort(key=lambda c: (not c.eligible, c.rank or 999))
+        return S.DecideResponse(
+            decision_id=d.decision_id,
+            order_id=d.order_id,
+            offer=self.offer_card(d.offer) if d.offer else None,
+            p_accept=round(d.p_accept, 4),
+            p_std=round(d.p_std, 4),
+            expected_value=round(d.expected_value, 4),
+            propensity=round(d.propensity, 4),
+            explore=d.explore,
+            fallback_used=d.fallback_used,
+            policy=d.policy,
+            policy_version=d.policy_version,
+            latency_ms=round(d.latency_ms, 3),
+            explanation=S.Explanation(
+                candidates=cands,
+                contributions=[
+                    S.Contribution(feature=str(c["feature"]), value=float(c["value"]))
+                    for c in d.contributions
+                ],
+                signals_used=d.signals,
+                relevance_floor=self.world.relevance_floor,
+                mode=("fallback" if d.fallback_used else ("explore" if d.explore else "exploit")),
+            ),
+        )
+
+    def feedback(self, req: S.FeedbackRequest) -> S.FeedbackResponse:
+        dec = self.db.one(
+            "SELECT shopper_id, policy, chosen_offer_id, created_at FROM decisions WHERE decision_id=?",
+            (req.decision_id,),
+        )
+        if not dec:
+            raise KeyError(req.decision_id)
+        if self.db.one("SELECT 1 FROM feedback WHERE decision_id=?", (req.decision_id,)):
+            return S.FeedbackResponse(recorded=False, duplicate=True)
+        if not dec["chosen_offer_id"]:
+            raise ValueError("no offer was shown for this decision")
+        diff = self.engine.feedback(req.decision_id, req.outcome, ts=time.time())
+        self.persist_after_feedback(
+            dec["shopper_id"], dec["policy"], req.outcome, dec["chosen_offer_id"]
+        )
+        return S.FeedbackResponse(recorded=True, diff=diff)
+
+    def persist_after_feedback(
+        self, shopper_id: str, policy: str, outcome: str, offer_id: str
+    ) -> None:
+        st = self.engine.state.history(shopper_id, time.time(), "ticketing")
+        self.sink.save_affinity(shopper_id, st.affinity)
+        if outcome == "accept":
+            o = self.engine.offers[offer_id]
+            day = utc_day(time.time())
+            adv = self.world.advertisers[o.advertiser]
+            self.sink.book_spend(
+                adv.id, day, adv.daily_budget, self.engine.ledger.spent(adv.id, day)
+            )
+        for name in {policy, "popularity"}:
+            n = self._since_ckpt.get(name, 0) + 1
+            if n >= CHECKPOINT_EVERY:
+                save_policy(self.db, self.engine.policies[name])
+                n = 0
+            self._since_ckpt[name] = n
+
+    def checkpoint_all(self) -> None:
+        for p in self.engine.policies.values():
+            if p.learns:
+                save_policy(self.db, p)
+
+    # ------------------------------------------------------------ cold start
+    def launch_offer(self, offer: Offer) -> None:
+        self.engine.add_offer(offer)
+        self.db.exec(
+            "INSERT OR REPLACE INTO offers(offer_id, spec, launched_at, active) VALUES(?,?,?,1)",
+            (offer.id, offer_spec(offer), offer.launched_at),
+        )

@@ -17,6 +17,7 @@ pythonpath = ["src", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["gate: slow quality-gate tests"]
+filterwarnings = ["ignore::DeprecationWarning:starlette.*", "ignore:Using `httpx` with:DeprecationWarning"]
 
 [tool.ruff]
 line-length = 100
@@ -25,7 +26,7 @@ src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-ignore = ["B008"]
+ignore = ["B008", "E501"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -47,7 +48,7 @@ fail_under = 85
 show_missing = true
 
 [tool.importlinter]
-root_packages = ["tme", "tme_sim", "tme_data"]
+root_packages = ["tme", "tme_sim", "tme_data", "tme_server"]
 
 [[tool.importlinter.contracts]]
 name = "service never imports the simulator hidden rule"

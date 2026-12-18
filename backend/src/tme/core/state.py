@@ -88,6 +88,10 @@ class ShopperState:
             ):
                 store.pop(shopper_id, None)
 
+    def shopper_ids(self) -> set[str]:
+        with self._lock:
+            return set(self._orders) | set(self._exposures) | set(self._affinity)
+
     def n_shoppers(self) -> int:
         with self._lock:
             return len(set(self._orders) | set(self._exposures))

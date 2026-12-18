@@ -61,6 +61,7 @@ class CrowdRunner:
         self.engine = engine
         self.rule = rule
         self.seed = seed
+        self.rng = np.random.default_rng(seed)
         self._truth_sink: Callable[[dict[str, Any]], None] | None = None
 
     def set_truth_sink(self, fn: Callable[[dict[str, Any]], None]) -> None:
