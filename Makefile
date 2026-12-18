@@ -1,7 +1,12 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
+BIN := ../.venv/bin
+API_PORT ?= 8000
+LOAD_PORT ?= 8010
+LOAD_DB := /tmp/tme-load-$(shell date +%s).db
 
-.PHONY: setup data train test gates lint typecheck
+.PHONY: setup data train test gates lint typecheck imports gate-model gate-perf gate-web \
+        experiments ope openapi serve web web-install load e2e docker
 
 setup:
 	test -d .venv || python3.12 -m venv .venv || python3 -m venv .venv
@@ -10,16 +15,67 @@ setup:
 	$(PIP) install -q -e backend --no-deps
 
 data:
-	cd backend && ../$(PY) -m tme_data.build --datacard ../docs/DATA_CARD.md
+	cd backend && $(BIN)/python -m tme_data.build --datacard ../docs/DATA_CARD.md
 
 train:
-	cd backend && ../$(PY) scripts/train_lr.py --seed 21 --n-train 60000
+	cd backend && $(BIN)/python scripts/train_lr.py --seed 21 --n-train 60000
 
 lint:
-	cd backend && ../.venv/bin/ruff check . && ../.venv/bin/ruff format --check .
+	cd backend && $(BIN)/ruff check . && $(BIN)/ruff format --check .
 
 typecheck:
-	cd backend && ../.venv/bin/mypy src
+	cd backend && $(BIN)/mypy src
+
+imports:
+	cd backend && $(BIN)/lint-imports
 
 test:
-	cd backend && ../.venv/bin/pytest -q -m "not gate"
+	cd backend && $(BIN)/pytest -q -m "not gate" --cov
+
+# Fixed-seed 20k crowd sim: learned policies must beat random and popularity (non-overlapping CIs)
+gate-model:
+	cd backend && $(BIN)/pytest -q -m gate tests/gates
+
+# 200 RPS x 30 s against a throwaway server; p95 /v1/decide must be <= 50 ms
+gate-perf:
+	@TME_DB=$(LOAD_DB) $(PY) -m uvicorn tme_server.main:build_app --factory \
+	  --port $(LOAD_PORT) --app-dir backend/src > /tmp/tme-load-server.log 2>&1 & echo $$! > /tmp/tme-load.pid
+	@for i in $$(seq 1 40); do curl -sf http://127.0.0.1:$(LOAD_PORT)/v1/health >/dev/null && break; sleep 0.5; done
+	@$(PY) load/loadtest.py --url http://127.0.0.1:$(LOAD_PORT) --rps 200 --seconds 30 --p95-ms 50 \
+	  --out reports/load.json; s=$$?; kill $$(cat /tmp/tme-load.pid) 2>/dev/null; exit $$s
+
+load: gate-perf
+
+web-install:
+	cd web && npm ci
+
+gate-web:
+	cd web && npm run typecheck && npm run lint && npm run format:check && npm test
+
+e2e:
+	cd web && npx playwright install chromium && npm run e2e
+
+gates: lint typecheck imports test gate-model gate-perf gate-web
+
+experiments:
+	cd backend && $(BIN)/python scripts/run_comparison.py --policies random popularity logistic eps_greedy lin_ts lin_ts_cold lin_ts_discounted --n 40000 --offset 60000 --seed 31
+	cd backend && $(BIN)/python scripts/run_experiments.py --seed 41 --n 40000 --offset 60000 --out ../reports/experiments.json
+
+ope:
+	cd backend && $(BIN)/python scripts/run_ope.py --n 40000 --offset 60000 --seed 51 --out ../reports/ope.json
+	@echo "Optional Open Bandit validation (own venv, pulls in torch):"
+	@echo "  python3.12 -m venv .venv-ope && .venv-ope/bin/pip install -r backend/requirements-ope.txt"
+	@echo "  cd backend && PYTHONPATH=src ../.venv-ope/bin/python scripts/ope_obd.py --out ../reports/ope.json"
+
+openapi:
+	cd backend && $(BIN)/python scripts/export_openapi.py
+	cd web && npm run gen:api
+
+serve:
+	$(PY) -m uvicorn tme_server.main:build_app --factory --port $(API_PORT) --app-dir backend/src
+
+web:
+	cd web && npm run dev
+
+docker:
+	docker compose build

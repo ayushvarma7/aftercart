@@ -1,0 +1,19 @@
+{
+  "args": {
+    "url": "http://127.0.0.1:8010",
+    "rps": 200,
+    "seconds": 30,
+    "p95_ms": 50.0,
+    "policy": null,
+    "seed": 1,
+    "out": "reports/load.json"
+  },
+  "sent": 6000,
+  "ok": 6000,
+  "errors": 0,
+  "achieved_rps": 200.0,
+  "p50_ms": 2.35,
+  "p95_ms": 3.57,
+  "p99_ms": 6.79,
+  "max_ms": 13.62
+}
