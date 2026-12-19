@@ -3,6 +3,8 @@ import { ADDRESS_SUGGESTIONS } from '../config/commerce'
 
 export interface CheckoutForm {
   step: number
+  /** the shopper these defaults were filled in for */
+  forShopper: string
   email: string
   phone: string
   updates: boolean
@@ -25,12 +27,25 @@ export interface CheckoutForm {
 
 const demoAddress = ADDRESS_SUGGESTIONS[0]!
 
+/** Prefill for a shopper: their own name everywhere, with a full cardholder name for Ayush. */
+export function seedFor(shopperId: string, name: string): Partial<CheckoutForm> {
+  const first = name.trim() || 'Ayush'
+  const card = first === 'Ayush' ? 'Ayush Sharma' : first
+  return {
+    forShopper: shopperId,
+    name: first,
+    email: `${first.toLowerCase().replace(/[^a-z]/g, '')}@example.test`,
+    cardName: card,
+  }
+}
+
 export const defaultForm = (): CheckoutForm => ({
   step: 0,
-  email: 'demo.shopper@example.test',
-  phone: '555 0100',
+  forShopper: '',
+  email: 'ayush@example.test',
+  phone: '(415) 555-0134',
   updates: false,
-  name: 'Demo Shopper',
+  name: 'Ayush',
   line1: demoAddress.line1,
   city: demoAddress.city,
   region: demoAddress.region,
@@ -40,13 +55,13 @@ export const defaultForm = (): CheckoutForm => ({
   billingSame: true,
   billLine1: '',
   billZip: '',
-  cardName: 'Demo Shopper',
-  cardNumber: '4242 4242 4242 4242',
-  cardExpiry: '12 / 34',
-  cardCvc: '123',
+  cardName: 'Ayush Sharma',
+  cardNumber: '4380 2442 4647 9535',
+  cardExpiry: '09 / 29',
+  cardCvc: '418',
 })
 
-const key = (store: string) => `tme:checkout:${store}`
+const key = (store: string) => `tme:checkout:v2:${store}`
 
 /** Form state that survives a refresh (sessionStorage, per store). Card details are excluded. */
 export function useCheckoutForm(storeId: string) {

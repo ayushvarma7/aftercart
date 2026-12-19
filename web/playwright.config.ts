@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PY = process.env.TME_PY ?? '../.venv/bin/python'
+const API_PORT = process.env.TME_API_PORT ?? '8000'
 
 export default defineConfig({
   testDir: './e2e',
@@ -16,8 +17,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `${PY} -m uvicorn tme_server.main:build_app --factory --port 8000 --app-dir ../backend/src`,
-      url: 'http://127.0.0.1:8000/v1/health',
+      command: `${PY} -m uvicorn tme_server.main:build_app --factory --port ${API_PORT} --app-dir ../backend/src`,
+      url: `http://127.0.0.1:${API_PORT}/v1/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
       env: { TME_DB: process.env.TME_E2E_DB ?? '/tmp/tme-e2e.db' },
@@ -29,6 +30,7 @@ export default defineConfig({
     },
     {
       command: 'npm run build && npm run preview',
+      env: { TME_API: `http://127.0.0.1:${API_PORT}` },
       url: 'http://127.0.0.1:4173',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

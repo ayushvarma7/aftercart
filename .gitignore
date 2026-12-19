@@ -18,3 +18,5 @@ web/test-results/
 *.egg-info/
 .claude/
 *.tsbuildinfo
+video/work/
+video/*.mp4

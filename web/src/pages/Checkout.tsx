@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LatencyBar } from '../components/offer/LatencyBar'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -26,7 +26,7 @@ import {
 import { computeTotals } from '../checkout/totals'
 import { Summary } from '../checkout/Summary'
 import { Field, accentBg, buttonPrimary } from '../checkout/Field'
-import { useCheckoutForm, validateStep } from '../checkout/form'
+import { seedFor, useCheckoutForm, validateStep } from '../checkout/form'
 import type { Errors } from '../checkout/form'
 import {
   CHALLENGE_CARD,
@@ -89,6 +89,17 @@ export function Checkout() {
   const items = state.carts[storeId] ?? []
   const sid = getSessionId(storeId)
   const { form, patch, reset } = useCheckoutForm(storeId)
+  const shoppers = useQuery({ queryKey: ['shoppers'], queryFn: api.shoppers })
+  const shopperName =
+    shoppers.data?.find((s) => s.shopper_id === state.shopperId)?.name ??
+    (state.shopperId.startsWith('shp_demo_')
+      ? state.shopperId.slice(9).replace(/^./, (c) => c.toUpperCase())
+      : '')
+  useEffect(() => {
+    // fill the form with the current shopper's own name until they start the checkout
+    if (shopperName && form.forShopper !== state.shopperId && form.step === 0)
+      patch(seedFor(state.shopperId, shopperName))
+  }, [shopperName, state.shopperId, form.forShopper, form.step, patch])
   const [errors, setErrors] = useState<Errors>({})
   const [cardErrors, setCardErrors] = useState<CardErrors>({})
   const [perkTaken, setPerkTaken] = useState(false)
@@ -144,7 +155,7 @@ export function Checkout() {
 
   async function run(express: boolean) {
     setError(null)
-    const number = express ? '4242424242424242' : digits(form.cardNumber)
+    const number = digits(form.cardNumber)
     if (!express) {
       const ce = validateCard(
         {
