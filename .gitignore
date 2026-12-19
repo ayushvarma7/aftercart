@@ -20,3 +20,4 @@ web/test-results/
 *.tsbuildinfo
 video/work/
 video/*.mp4
+data/tme.db*
