@@ -19,7 +19,7 @@ export function Home() {
           <p className="mb-3 inline-block rounded-full border border-brand/30 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-brand">
             Post-purchase offers
           </p>
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          <h1 className="hero-title max-w-3xl">
             Every checkout is a <span className="text-brand">moment</span>.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">
@@ -70,7 +70,7 @@ export function Home() {
 
       <section className="px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <h2 className="mb-1 text-2xl font-semibold">Pick a store</h2>
+          <h2 className="section-title mb-1">Pick a store</h2>
           <p className="mb-6 text-muted">
             Five retailers, each with its own look and its own offer exclusions.
           </p>

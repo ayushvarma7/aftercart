@@ -27,7 +27,7 @@ export function Cart() {
         <Link to={`/s/${storeId}`} className="text-sm opacity-90 hover:opacity-100">
           ← Keep shopping
         </Link>
-        <h1 className="mb-6 mt-2 text-3xl font-extrabold">
+        <h1 className="page-title mb-6 mt-2">
           Your cart <span className="text-xl font-semibold opacity-90">({cartCount(items)})</span>
         </h1>
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">

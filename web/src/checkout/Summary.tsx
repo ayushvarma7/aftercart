@@ -44,7 +44,7 @@ export function Summary({
       style={{ background: 'var(--surface)' }}
       aria-label="Order summary"
     >
-      <h2 className="mb-3 font-semibold">Order summary</h2>
+      <h2 className="section-title mb-3">Order summary</h2>
       {showItems && (
         <ul className="mb-3 divide-y divide-current/10">
           {items.map((i) => (

@@ -34,7 +34,7 @@ export function Switches() {
   })
   return (
     <Card aria-label="Platform switches" data-testid="switches">
-      <h2 className="mb-3 font-semibold">Platform switches</h2>
+      <h2 className="section-title mb-3">Platform switches</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {ROWS.map((r) => (
           <li key={r.key} className="rounded-xl p-3 ring-1 ring-line">

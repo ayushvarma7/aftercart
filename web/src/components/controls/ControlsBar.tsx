@@ -17,7 +17,7 @@ export const POLICIES: { id: string; label: string }[] = [
 ]
 
 const selectCls =
-  'rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:bg-white [&>option]:text-slate-900'
+  'h-9 rounded-lg border border-line bg-white px-2.5 text-sm text-ink [&>option]:text-slate-900'
 
 export function ShopperSwitcher() {
   const { state, dispatch } = useSession()
@@ -56,7 +56,7 @@ export function ShopperSwitcher() {
       </label>
       <button
         type="button"
-        className="rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink hover:bg-sunken"
+        className="h-9 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-sunken"
         onClick={() => create.mutate()}
       >
         New guest
@@ -64,7 +64,7 @@ export function ShopperSwitcher() {
       <button
         type="button"
         title="Erase this shopper's orders, responses and learned preferences"
-        className="rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink hover:bg-sunken"
+        className="h-9 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-sunken"
         onClick={() => {
           if (window.confirm(`Reset all data for ${current?.name ?? 'this shopper'}?`))
             reset.mutate()
@@ -87,7 +87,7 @@ export function ClockControl() {
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm tnum ${
+        className={`flex h-9 items-center gap-2 rounded-lg border bg-white px-2.5 text-sm tnum ${
           travel
             ? 'border-amber-500 bg-amber-100 text-amber-900'
             : 'border-line text-ink hover:bg-sunken'
@@ -189,7 +189,7 @@ export function DeviceToggle() {
     <div
       role="group"
       aria-label="Device"
-      className="flex overflow-hidden rounded-lg border border-white/15"
+      className="flex h-9 overflow-hidden rounded-lg border border-line bg-white"
     >
       {devices.map((d) => (
         <button
@@ -197,7 +197,7 @@ export function DeviceToggle() {
           type="button"
           aria-pressed={state.device === d}
           onClick={() => dispatch({ type: 'device', device: d })}
-          className={`px-2.5 py-1.5 text-sm capitalize ${
+          className={`px-3 text-sm capitalize ${
             state.device === d ? 'bg-brand text-white' : 'text-muted hover:bg-sunken'
           }`}
         >
@@ -253,7 +253,7 @@ export function ConsentToggle() {
 
 export function ControlsBar() {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 px-4 py-2.5 sm:px-6">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
       <ShopperSwitcher />
       <ClockControl />
       <DeviceToggle />

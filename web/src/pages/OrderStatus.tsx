@@ -80,7 +80,7 @@ export function OrderStatus() {
           className="rounded-2xl p-6 shadow-sm ring-1 ring-black/10"
           style={{ background: 'var(--surface)' }}
         >
-          <h1 className="text-2xl font-extrabold">Order status</h1>
+          <h1 className="page-title">Order status</h1>
           <p className="mt-1 text-sm opacity-90 tnum">
             Order {orderId} · {snap.items.map((i) => `${i.qty} × ${i.name}`).join(', ')} ·{' '}
             {money(snap.total)}

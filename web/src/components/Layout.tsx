@@ -4,10 +4,17 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { DemoPanel } from './controls/DemoPanel'
 import { ControlsBar } from './controls/ControlsBar'
 import { Logo } from './Logo'
+import { Chrome, navLinkCls } from './Chrome'
 import { useTheme } from '../lib/useTheme'
 
-const link = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-sunken text-ink' : 'text-muted hover:bg-sunken hover:text-ink'}`
+const NAV: [string, string][] = [
+  ['/', 'Stores'],
+  ['/journey', 'Journey'],
+  ['/studio', 'Studio'],
+  ['/partner', 'Partners'],
+  ['/experiments', 'Experiments'],
+  ['/insights', 'Insights'],
+]
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -22,34 +29,49 @@ export function Layout() {
         Skip to content
       </a>
       {!isStore && (
-        <header className="relative z-20 border-b border-line bg-white text-ink">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
+        <Chrome
+          brand={
             <NavLink to="/" aria-label="Transaction Moment home">
               <Logo />
             </NavLink>
-            <nav aria-label="Primary" className="flex flex-wrap items-center gap-1">
-              <NavLink to="/" end className={link}>
-                Stores
-              </NavLink>
-              <NavLink to="/journey" className={link}>
-                Journey
-              </NavLink>
-              <NavLink to="/studio" className={link}>
-                Studio
-              </NavLink>
-              <NavLink to="/partner" className={link}>
-                Partners
-              </NavLink>
-              <NavLink to="/experiments" className={link}>
-                Experiments
-              </NavLink>
-              <NavLink to="/insights" className={link}>
-                Insights
-              </NavLink>
+          }
+          nav={
+            <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+              {NAV.map(([to, label]) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  className={({ isActive }) => navLinkCls(isActive)}
+                >
+                  {label}
+                </NavLink>
+              ))}
             </nav>
-          </div>
-          <ControlsBar />
-        </header>
+          }
+          strip={
+            <div className="border-t border-line bg-bg">
+              <nav
+                aria-label="Primary mobile"
+                className="flex gap-1 overflow-x-auto px-4 pt-2 sm:px-6 lg:hidden"
+              >
+                {NAV.map(([to, label]) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === '/'}
+                    className={({ isActive }) => navLinkCls(isActive)}
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
+              <div className="mx-auto max-w-6xl">
+                <ControlsBar />
+              </div>
+            </div>
+          }
+        />
       )}
       <OfflineBanner />
       <main id="main" className="flex-1">

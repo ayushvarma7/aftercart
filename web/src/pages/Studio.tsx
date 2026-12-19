@@ -56,7 +56,7 @@ export function Studio() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <header>
-        <h1 className="text-3xl font-bold">Campaign Studio</h1>
+        <h1 className="page-title">Campaign Studio</h1>
         <p className="mt-1 text-muted">
           Launch an offer as an advertiser. It is live for shoppers within a second. The ranking
           value is P(accept) × bid × quality, so a higher bid helps but cannot buy its way past an
@@ -221,7 +221,7 @@ export function Studio() {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Preview · {where}
           </p>
-          <h2 className="mt-2 text-lg font-bold">{f.title || 'Your headline'}</h2>
+          <h2 className="section-title mt-2">{f.title || 'Your headline'}</h2>
           <p className="text-sm text-muted">{f.body || 'Your body text appears here.'}</p>
           <p className="mt-3 inline-block rounded-lg bg-brand px-3 py-1.5 text-sm font-bold text-white">
             {f.cta || 'Button'}
@@ -236,7 +236,7 @@ export function Studio() {
       </div>
 
       <Card aria-label="Your campaigns">
-        <h2 className="mb-3 text-lg font-semibold">Campaigns you launched</h2>
+        <h2 className="section-title mb-3">Campaigns you launched</h2>
         {launched.length === 0 ? (
           <p className="text-sm text-muted">None yet. Launch one above.</p>
         ) : (
@@ -300,7 +300,7 @@ export function Studio() {
         )}
       </Card>
       <Card aria-label="Money flow">
-        <h2 className="mb-3 text-lg font-semibold">Where the money goes</h2>
+        <h2 className="section-title mb-3">Where the money goes</h2>
         <MoneyFlow />
       </Card>
     </div>

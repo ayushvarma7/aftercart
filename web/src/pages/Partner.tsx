@@ -64,7 +64,7 @@ export function Partner() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Partner Console</h1>
+          <h1 className="page-title">Partner Console</h1>
           <p className="mt-1 text-muted">
             Retailer view. Change a guardrail and shoppers see the difference on their next order.
           </p>
@@ -88,7 +88,7 @@ export function Partner() {
 
       <Card aria-label="Performance by placement">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold">Performance by placement</h2>
+          <h2 className="section-title">Performance by placement</h2>
           <span className="text-sm text-muted tnum">Your share so far: {money(total)}</span>
         </div>
         <div
@@ -135,7 +135,7 @@ export function Partner() {
       </Card>
 
       <Card aria-label="Guardrails">
-        <h2 className="mb-3 text-lg font-semibold">Guardrails</h2>
+        <h2 className="section-title mb-3">Guardrails</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium">
             Most offers one shopper sees per checkout
@@ -206,9 +206,7 @@ export function Partner() {
       </Card>
 
       <Card aria-label="Money flow">
-        <h2 className="mb-3 text-lg font-semibold">
-          Where {titleCase(retailerId)}’s money comes from
-        </h2>
+        <h2 className="section-title mb-3">Where {titleCase(retailerId)}’s money comes from</h2>
         <MoneyFlow retailerId={retailerId} />
       </Card>
     </div>

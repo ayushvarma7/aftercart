@@ -48,7 +48,7 @@ export function Store() {
           <p className="text-sm font-semibold uppercase tracking-widest">
             {titleCase(store.vertical)}
           </p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-6xl">{store.name}</h1>
+          <h1 className="hero-title mt-2">{store.name}</h1>
           <p className="mt-3 max-w-xl text-lg sm:text-xl">{store.tagline}</p>
         </div>
       </div>
@@ -88,7 +88,7 @@ export function Store() {
                 </span>
               </div>
               <div className="p-4">
-                <h2 className="text-base font-semibold leading-snug">{p.name}</h2>
+                <h2 className="section-title">{p.name}</h2>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-lg font-bold tnum">{money(p.price)}</span>
                   <button

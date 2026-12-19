@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
     if (this.props.fallback !== undefined) return this.props.fallback
     return (
       <div role="alert" className="mx-auto max-w-xl p-8 text-center text-ink">
-        <h2 className="text-lg font-semibold">Something went wrong on this page</h2>
+        <h2 className="section-title">Something went wrong on this page</h2>
         <p className="mt-2 text-ink-muted">Your cart and order are safe.</p>
         <button
           type="button"

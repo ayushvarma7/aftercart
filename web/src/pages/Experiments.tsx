@@ -80,7 +80,7 @@ export function Experiments() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <header>
-        <h1 className="text-2xl font-semibold text-ink">Experiments</h1>
+        <h1 className="page-title">Experiments</h1>
         <p className="mt-1 max-w-3xl text-ink-muted">
           Two engines see the same shoppers; each learns from its own traffic. An always-valid
           sequential test (mSPRT) lets you check results at any time without inflating false
@@ -100,7 +100,7 @@ export function Experiments() {
       {q.data && (
         <>
           <Card>
-            <h2 className="text-lg font-semibold text-ink">Scenarios</h2>
+            <h2 className="section-title">Scenarios</h2>
             <div className="mt-3 overflow-x-auto" role="region" aria-label="Scenarios" tabIndex={0}>
               <table className="w-full text-left text-sm">
                 <thead className="text-ink-muted">
@@ -156,7 +156,7 @@ export function Experiments() {
           {run && (
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-ink">{name}</h2>
+                <h2 className="section-title">{name}</h2>
                 <label className="text-sm text-ink-muted">
                   Seed{' '}
                   <select

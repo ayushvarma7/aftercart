@@ -35,7 +35,7 @@ export function CartDrawer({
         style={{ background: 'var(--surface)', color: 'var(--ink)' }}
       >
         <div className="flex items-center justify-between border-b border-current/10 p-4">
-          <h2 className="text-lg font-semibold">Your cart ({cartCount(items)})</h2>
+          <h2 className="section-title">Your cart ({cartCount(items)})</h2>
           <button
             type="button"
             onClick={onClose}

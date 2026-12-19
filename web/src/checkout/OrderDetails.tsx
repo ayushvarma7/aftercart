@@ -12,7 +12,7 @@ export function OrderSummaryCard({ snap, orderId }: { snap: OrderSnapshot; order
   const digital = c.vertical === 'ticketing' || c.vertical === 'travel'
   return (
     <section aria-label="Order details" className={card} style={{ background: 'var(--surface)' }}>
-      <h2 className="mb-3 font-semibold">Order summary</h2>
+      <h2 className="section-title mb-3">Order summary</h2>
       <ul className="mb-3 divide-y divide-current/10">
         {snap.items.map((i) => (
           <li key={i.product_id} className="flex justify-between gap-3 py-2 text-sm">
@@ -121,7 +121,7 @@ export function DeliveryTimeline({ snap }: { snap: OrderSnapshot }) {
       className={card}
       style={{ background: 'var(--surface)' }}
     >
-      <h2 className="mb-3 font-semibold">Estimated delivery</h2>
+      <h2 className="section-title mb-3">Estimated delivery</h2>
       <ol className="grid gap-3 sm:grid-cols-3" data-testid="delivery-timeline">
         {stages.map(([a, b], i) => (
           <li key={a} className="text-sm">
@@ -155,7 +155,7 @@ export function GuestPrompt({ email }: { email: string }) {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold">Save your details for next time</h2>
+            <h2 className="section-title">Save your details for next time</h2>
             <p className="text-sm opacity-90">
               Create an account with {email} to track orders and check out faster.
             </p>
@@ -217,9 +217,7 @@ export function ReceiptButton({
             <p className="text-xs text-slate-600">
               To: {c.email} · Subject: Your {storeName} receipt
             </p>
-            <h2 className="mt-3 text-xl font-bold">
-              Thanks for your order, {c.name.split(' ')[0]}
-            </h2>
+            <h2 className="section-title mt-3">Thanks for your order, {c.name.split(' ')[0]}</h2>
             <p className="text-sm text-slate-600 tnum">Order {orderId}</p>
             <ul className="mt-3 divide-y divide-slate-200 text-sm">
               {snap.items.map((i) => (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Chrome, wordmarkCls } from './Chrome'
 
 /** Storefront top bar: the shopper-facing chrome, themed by the store's CSS variables. */
 export function StoreBar({
@@ -13,29 +14,25 @@ export function StoreBar({
   step?: string
 }) {
   return (
-    <div
-      className="sticky top-0 z-30 border-b backdrop-blur"
-      style={{
-        background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
-        borderColor: 'color-mix(in srgb, var(--ink) 12%, transparent)',
-        color: 'var(--ink)',
-      }}
-    >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          to={`/s/${storeId}`}
-          className="flex items-center gap-2 text-lg font-extrabold tracking-tight"
-        >
+    <Chrome
+      tone="store"
+      brand={
+        <Link to={`/s/${storeId}`} className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="inline-block h-6 w-6 rounded-md"
+            className="inline-block h-7 w-7 rounded-lg"
             style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent2))' }}
           />
-          {name}
+          <span className={wordmarkCls}>{name}</span>
         </Link>
-        <div className="flex items-center gap-4 text-sm">
-          {step && <span className="hidden opacity-90 sm:inline">{step}</span>}
-          <Link to="/" className="hidden opacity-90 hover:opacity-100 sm:inline">
+      }
+      actions={
+        <>
+          {step && <span className="hidden text-sm text-muted sm:inline">{step}</span>}
+          <Link
+            to="/"
+            className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-muted transition hover:bg-sunken hover:text-ink sm:inline-flex"
+          >
             All stores
           </Link>
           {cart && (
@@ -43,8 +40,8 @@ export function StoreBar({
               type="button"
               data-testid="open-cart"
               onClick={cart.onOpen}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold"
-              style={{ background: 'var(--ink)', color: 'var(--bg)' }}
+              className="inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold"
+              style={{ background: 'var(--accent)', color: '#fff' }}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
@@ -60,8 +57,8 @@ export function StoreBar({
               Cart · <span className="tnum">{cart.count}</span>
             </button>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   )
 }

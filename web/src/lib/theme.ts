@@ -1,14 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Store } from '../api/types'
 
-const FONTS: Record<string, string> = {
-  display: '"Avenir Next", "Century Gothic", "Trebuchet MS", system-ui, sans-serif',
-  serif: 'Georgia, "Iowan Old Style", "Palatino Linotype", serif',
-  sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
-  rounded: 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif',
-}
-
 export function storeStyle(store: Pick<Store, 'theme'> | undefined): CSSProperties {
   const t = store?.theme ?? {}
   return {
@@ -19,7 +11,6 @@ export function storeStyle(store: Pick<Store, 'theme'> | undefined): CSSProperti
     '--accent2': t.accent2 ?? '#7b2cbf',
     '--good': dark(t.bg) ? '#86efac' : '#15803d',
     '--bad': dark(t.bg) ? '#fca5a5' : '#b91c1c',
-    fontFamily: FONTS[t.font ?? 'sans'],
     background: 'var(--bg)',
     color: 'var(--ink)',
   } as CSSProperties

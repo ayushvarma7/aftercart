@@ -274,7 +274,7 @@ export function Checkout() {
         >
           ← Back to cart
         </Link>
-        <h1 className="mb-4 mt-2 text-3xl font-extrabold">Checkout</h1>
+        <h1 className="page-title mb-4 mt-2">Checkout</h1>
         <nav aria-label="Checkout progress" className="mb-6">
           <ol className="flex flex-wrap gap-x-2 gap-y-2 text-sm">
             {stepNames.map((n, i) => (
@@ -688,7 +688,7 @@ export function Checkout() {
                     } else setCodeError('That code is not right. Please try again.')
                   }}
                 >
-                  <h2 className="text-lg font-bold">Verify your payment</h2>
+                  <h2 className="section-title">Verify your payment</h2>
                   <p className="mt-1 text-sm text-slate-600">
                     Your bank sent a code to your phone. Code:{' '}
                     <strong className="tnum">{CHALLENGE_CODE}</strong>

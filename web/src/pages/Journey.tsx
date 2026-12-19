@@ -33,7 +33,7 @@ export function Journey() {
   const mix = Object.entries(j.data?.offer_mix ?? {}).map(([id, n]) => ({ name: title(id), n }))
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold">{shopper.data?.name ?? 'Shopper'}’s journey</h1>
+      <h1 className="page-title">{shopper.data?.name ?? 'Shopper'}’s journey</h1>
       <p className="mt-1 text-muted">
         {shopper.data?.signals.join(' · ')}. Everything below is saved to this shopper’s history and
         used as a targeting signal on the next order.
@@ -89,7 +89,7 @@ export function Journey() {
         </ol>
         <aside className="space-y-6">
           <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
-            <h2 className="mb-2 font-semibold">What we have learned about {shopper.data?.name}</h2>
+            <h2 className="section-title mb-2">What we have learned about {shopper.data?.name}</h2>
             {aff.length === 0 ? (
               <p className="text-sm text-muted">
                 Nothing yet. Respond to an offer to teach the system.
@@ -109,7 +109,7 @@ export function Journey() {
             )}
           </section>
           <section className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line">
-            <h2 className="mb-2 font-semibold">Offer mix shown</h2>
+            <h2 className="section-title mb-2">Offer mix shown</h2>
             {mix.length === 0 ? (
               <p className="text-sm text-muted">No offers yet.</p>
             ) : (

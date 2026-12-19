@@ -84,7 +84,7 @@ export function CrowdPanel() {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Simulated crowd</h2>
+          <h2 className="section-title">Simulated crowd</h2>
           <p className="text-sm text-muted">
             Background shoppers replayed from real order histories. Their accept/ignore choices come
             from a hidden rule the service never sees. They teach the same models you are using.

@@ -102,7 +102,7 @@ export function Insights() {
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Insights</h1>
+          <h1 className="page-title">Insights</h1>
           <p className="text-muted">
             Live metrics from the decision log (last 10 minutes), plus offline experiment results.
           </p>
@@ -161,7 +161,7 @@ export function Insights() {
         aria-label="Live policy comparison"
         className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line"
       >
-        <h2 className="font-semibold">Policy comparison (live crowd runs)</h2>
+        <h2 className="section-title">Policy comparison (live crowd runs)</h2>
         <p className="mb-3 text-xs text-muted">
           Each row is every crowd decision served by that policy since the last reset. CIs are
           normal approximations. The shared model keeps learning, so order of runs matters; the

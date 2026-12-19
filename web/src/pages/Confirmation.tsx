@@ -123,7 +123,7 @@ export function Confirmation() {
               ✓
             </span>
             <div>
-              <h1 className="text-2xl font-extrabold">Order confirmed</h1>
+              <h1 className="page-title">Order confirmed</h1>
               <p className="opacity-90">
                 {store?.name ?? storeId} ·{' '}
                 {snap.items.map((i) => `${i.qty} × ${i.name}`).join(', ')} ·{' '}
