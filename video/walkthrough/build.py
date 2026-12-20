@@ -164,16 +164,20 @@ def browser(a, b, x=60, y=76, w=1240, url="app.local"):
 
 
 # ---------------------------------------------------------------- chapter cover
-def chapter(t: float, title: str, big: bool = False) -> float:
-    """Purple wipe with a plain title. Returns the time content may start."""
+def chapter(t: float, title: str, big: bool = False, sub: str = "") -> float:
+    """Purple wipe with a title and, when given, one explaining line. Returns the time content may start."""
     hold = 2.6 if big else 0.95
+    if sub:
+        hold = max(hold, 0.3 * len(sub.split()) + 1.1)
     TICKS.append(t + 0.38)
     dur = 0.38 + hold + 0.4
     frames = [(0, "transform:translateX(-101%)"), (0.38, "transform:translateX(0)"),
               (0.38 + hold, "transform:translateX(0)"), (dur, "transform:translateX(101%)")]
-    size = 118 if big else 150
-    inner = (f'<div class="abs" style="left:170px;top:{360 if big else 430}px;width:1580px;{p.anim(t + 0.3, t + 0.38 + hold + 0.05, "rise", 0.45, 0.25)}">'
-             f'<div style="font:800 {size}px/1.04 \'Jakarta V\';letter-spacing:-.04em;color:#fff">{esc(title)}</div></div>')
+    size = 118 if big else (112 if sub else 150)
+    top = 360 if big else (330 if sub else 430)
+    subhtml = (f'<div style="font:500 50px/1.3 \'Inter V\';color:#e6d3fa;margin-top:34px;max-width:1400px">{esc(sub)}</div>' if sub else "")
+    inner = (f'<div class="abs" style="left:170px;top:{top}px;width:1580px;{p.anim(t + 0.3, t + 0.38 + hold + 0.05, "rise", 0.45, 0.25)}">'
+             f'<div style="font:800 {size}px/1.04 \'Jakarta V\';letter-spacing:-.04em;color:#fff">{esc(title)}</div>{subhtml}</div>')
     add(f'<div class="abs" style="left:0;top:0;width:1920px;height:1080px;background:linear-gradient(120deg,#3c0768,#5b0e9e 55%,#7b2cbf);'
         f'z-index:50;{p.custom(t, dur, frames)}">{inner}</div>')
     return t + 0.38 + hold + 0.05
@@ -229,7 +233,7 @@ beat(760, 300, 1020, "Placement 1 · Cart Boost", "A small add-on, picked for th
 t = s + 15
 
 # ---- 2 Checkout (phone)
-s = chapter(t, "Checkout")
+s = chapter(t, "A deal at the payment step", sub="While he enters his card, one more offer appears.")
 perk = offer(f"{AY}:payment")
 ph = phone(s, s + 14)
 ph.show("p-checkout", s + 0.2, s + 5.2)
@@ -240,7 +244,7 @@ beat(760, 300, 1020, "Placement 2 · Pay Perk", f"Save ${perk['discount']:.0f} i
 t = s + 14
 
 # ---- 3 Offer (phone)
-s = chapter(t, "The offer")
+s = chapter(t, "The moment after paying", sub="The page says it is choosing one offer. Here is what he sees.")
 conf = dec(f"{AY}:confirmation")["res"]
 ph = phone(s, s + 15)
 ph.show("p-processing", s + 0.2, s + 4.8)
@@ -251,7 +255,7 @@ beat(760, 300, 1020, "Placement 3 · Confirmation", "One offer, chosen for this 
 t = s + 15
 
 # ---- 4 Everywhere
-s = chapter(t, "Everywhere")
+s = chapter(t, "The same engine, in four places", sub="Cart, payment, confirmation and order status, for every kind of shopper.")
 a0 = s
 add(p.box(0, 24, 1920, 0, '<div class="h1" style="text-align:center;font-size:56px">Four moments. Same engine.</div>',
           anim=p.anim(a0 + 0.2, a0 + 9.4, "rise", 0.6, 0.5)))
@@ -318,19 +322,6 @@ br.show("d-jess2-learn", g0 + 7.6, g0 + 14.0, rings=[("diff", 1.5, 5.4, False)])
 beat(1360, 260, 520, "She accepted", "Her profile moves right away.",
      f"For this offer, her score goes from {gfb['shopper']['before']:.2f} to {gfb['shopper']['after']:.2f}.", g0 + 7.8, g0 + 13.7, cls="h2")
 t = g0 + 14.4
-
-# other shoppers
-d0 = t
-add(p.box(0, 120, 1920, 0, '<div class="h1" style="text-align:center;font-size:58px">Different shoppers. Different stores. Offers that fit.</div>',
-          anim=p.anim(d0, d0 + 6.6, "rise", 0.6, 0.5)))
-persona = [("sam", "Sam", "Threadline · phone · Sat 11 PM"), ("lena", "Lena", "Pantry Now · laptop · Sun 10 AM"),
-           ("jo", "Jo", "Voltcart · tablet · Wed 2 PM"), ("dev", "Dev", "Stagepass · phone · Fri 8 PM")]
-for i, (lab, name, sub) in enumerate(persona):
-    d = dec(f"{lab}:confirmation")["res"]
-    ot = esc(d["offer"]["title"]) if d.get("offer") else "No offer"
-    crop_card(70 + i * 450, 300, 420, f"d-{lab}", "offer", f"{name}: {pct(d['p_accept'])}", f"{ot}<br><span style='font-size:22px'>{sub}</span>",
-              d0 + 0.9 + i * 1.0, d0 + 6.6, big=False)
-t = d0 + 7.0
 
 # ---- 5 Signals
 s = chapter(t, "Now, how it happens behind the offer", big=True)
@@ -505,7 +496,7 @@ add(p.box(160, 150, 1600, 0, pk, anim=p.anim(d2, d2 + 5.8, "rise", 0.6, 0.5)))
 t = d2 + 6.2
 
 # ---- 7 Milliseconds
-s = chapter(t, "The clock")
+s = chapter(t, "How long does the decision take?", sub="Four stages, timed on a real decision, against a 50 ms budget.")
 tm = conf["timings_ms"]
 tot = sum(tm.get(k, 0) for k, _, _ in STAGE)
 BUDGET = 50.0
@@ -554,7 +545,7 @@ for i, (big, small) in enumerate(stats):
 t = END7 + 0.2
 
 # ---- 8 Learning
-s = chapter(t, "It learns")
+s = chapter(t, "What happens after he answers", sub="Every accept or ignore updates the model right away.")
 ph = phone(s, s + 7)
 ph.show("p-learn", s + 0.2, s + 7, zoom=(1.3, 195, 300, 1.5, 2.0), rings=[("diff", 2.5, 6.5, True)])
 beat(760, 300, 1020, "He accepts", "The model moves, right away.", "This offer, its tags, and the next ranking all update.", s + 0.6, s + 6.8)
@@ -564,7 +555,7 @@ beat(1360, 300, 520, "Every order adds up", "His Journey keeps score.", "What he
 t = s + 13.6
 
 # ---- 9 Audiences
-s = chapter(t, "Who it is for")
+s = chapter(t, "Who is this for?", sub="Retailers, advertisers, and the team that runs the experiments.")
 SEQ = [
     ("d-partner", "app.local/partner", "For retailers", "Set the guardrails.", "Which placements, how many offers, when to pause.", ("save", 2.5, 5.2), 5.8),
     ("d-studio-form", "app.local/studio", "For advertisers", "Launch a campaign.", "Write the offer. Set a bid per accepted offer.", ("launch", 2.5, 5.0), 5.7),
