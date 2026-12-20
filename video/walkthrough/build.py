@@ -547,7 +547,7 @@ t = END7 + 0.2
 # ---- 8 Learning
 s = chapter(t, "What happens after he answers", sub="Every accept or ignore updates the model right away.")
 ph = phone(s, s + 7)
-ph.show("p-learn", s + 0.2, s + 7, zoom=(1.3, 195, 300, 1.5, 2.0), rings=[("diff", 2.5, 6.5, True)])
+ph.show("p-learn", s + 0.2, s + 7)
 beat(760, 300, 1020, "He accepts", "The model moves, right away.", "This offer, its tags, and the next ranking all update.", s + 0.6, s + 6.8)
 br = browser(s + 7.2, s + 13.6, url="app.local/journey")
 br.show("d-journey-2", s + 7.4, s + 13.6, zoom=(1.45, 640, 330, 1.2, 2.5))
@@ -632,10 +632,11 @@ for tk in TICKS:
     if m > 0:
         x = np.arange(m) / SR
         ticks[a:a + m] += 0.10 * np.sin(2 * np.pi * 1318.5 * x) * np.exp(-x / 0.03)
-mix = bed + ticks
+MUSIC = False  # the generated pad was dropped; only the soft ticks remain
+mix = (bed if MUSIC else 0) + ticks
 fade = np.minimum(1, tt / 2.0) * np.minimum(1, (END - tt) / 2.5)
 mix = mix * fade
-mix = 0.30 * mix / max(1e-9, np.abs(mix).max())
+mix = (0.30 * mix / max(1e-9, np.abs(mix).max())) if MUSIC else mix
 with wave.open(str(WALK / "bed.wav"), "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix * 32767).astype("<i2").tobytes())
