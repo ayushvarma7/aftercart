@@ -5,7 +5,7 @@ description = "Aftercart: fictional real-time post-purchase offer platform"
 requires-python = ">=3.11"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
