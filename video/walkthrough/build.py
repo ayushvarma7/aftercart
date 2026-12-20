@@ -633,7 +633,7 @@ for tk in TICKS:
         x = np.arange(m) / SR
         ticks[a:a + m] += 0.10 * np.sin(2 * np.pi * 1318.5 * x) * np.exp(-x / 0.03)
 MUSIC = False  # the generated pad was dropped; only the soft ticks remain
-mix = (bed if MUSIC else 0) + ticks
+mix = (bed if MUSIC else 0) + 0 * ticks  # no ticks, silent track
 fade = np.minimum(1, tt / 2.0) * np.minimum(1, (END - tt) / 2.5)
 mix = mix * fade
 mix = (0.30 * mix / max(1e-9, np.abs(mix).max())) if MUSIC else mix
