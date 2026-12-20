@@ -19,8 +19,9 @@ const data: {
   decisions: Decision[]
   rects: Record<string, Record<string, Rect>>
   variants: Record<string, Decision>
+  feedback: Decision[]
   viewport: Record<string, { w: number; h: number }>
-} = { decisions: [], rects: {}, variants: {}, viewport: {} }
+} = { decisions: [], rects: {}, variants: {}, feedback: [], viewport: {} }
 
 const session = (shopperId: string, device: string, hour: number, wd: number, consent = 'full') =>
   JSON.stringify({
@@ -69,6 +70,18 @@ async function open(
   page.setDefaultTimeout(20_000)
   data.viewport[label] = { w: vp.width, h: vp.height }
   page.on('response', async (r) => {
+    if (r.url().endsWith('/v1/feedback') && r.request().method() === 'POST') {
+      try {
+        data.feedback.push({
+          label,
+          req: r.request().postDataJSON(),
+          res: await r.json(),
+        })
+      } catch {
+        /* ignore */
+      }
+      return
+    }
     if (!r.url().endsWith('/v1/decide') || r.request().method() !== 'POST') return
     try {
       const res = await r.json()
@@ -314,6 +327,24 @@ test('walkthrough footage', async ({ browser }) => {
     2,
     true,
   )
+
+  // 5. A guest books two flights and takes the trip protection offer
+  {
+    const { context, page } = await open(browser, J, 'jessica-accept')
+    await page.goto('/s/farway')
+    await page.getByTestId('add-fw_100').click()
+    await page.getByRole('link', { name: 'View full cart' }).click()
+    await page.getByRole('button', { name: /Increase/ }).click()
+    await page.getByRole('link', { name: 'Go to checkout' }).click()
+    await pay(page)
+    await page.waitForTimeout(900)
+    await shot(page, 'd-jess2-confirm', { offer: '[data-testid="offer-card"]' })
+    await page.getByTestId('accept').click()
+    await expect(page.getByTestId('learn-diff')).toBeVisible({ timeout: 10_000 })
+    await page.getByTestId('learn-diff').scrollIntoViewIfNeeded()
+    await shot(page, 'd-jess2-learn', { diff: '[data-testid="learn-diff"]' })
+    await context.close()
+  }
 
   // 6. Platform pages
   {
