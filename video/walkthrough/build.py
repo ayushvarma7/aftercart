@@ -222,12 +222,12 @@ LOGO_FROM = t
 AY = "ayush"
 
 # ---- 1 Cart (phone)
-s = chapter(t, "Let's look at the shopper's side", big=True)
+s = t + 0.2
 cart_boost = offer(f"{AY}:cart")
 ph = phone(s, s + 15)
 ph.show("p-store", s + 0.2, s + 6.2, rings=[("add", 3.2, 5.6, True)])
 ph.show("p-cart", s + 5.8, s + 15, zoom=(1.35, 195, 430, 1.6, 2.5), rings=[("boost", 2.4, 8.6, True)])
-beat(760, 300, 1020, "A shopper", "Ayush opens Stagepass.", "Friday, 8 PM, on his phone. Two Arena Night Tour tickets.", s + 0.6, s + 6.2)
+beat(760, 300, 1020, "Let's look at the shopper's side", "Ayush opens Stagepass.", "Friday, 8 PM, on his phone. Two Arena Night Tour tickets.", s + 0.6, s + 6.2)
 beat(760, 300, 1020, "Placement 1 · Cart Boost", "A small add-on, picked for this cart.",
      f"{esc(cart_boost['title'])}. One tap to add it.", s + 6.6, s + 14.6)
 t = s + 15
