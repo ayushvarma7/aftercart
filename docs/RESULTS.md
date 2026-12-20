@@ -5,8 +5,7 @@
 > v2 are in `reports/funnel.md` (`backend/scripts/run_funnel.py`, 5 seeds).
 
 
-> **Disclaimer.** This is an independent learning project. It is inspired by the publicly described
-> "Transaction Moment" model of e-commerce offers (popularized by companies such as Rokt). It is a
+> **Disclaimer.** This is an independent learning project. It is an academic study of post-purchase offers at checkout. It is a
 > simplified simulation and is not affiliated with or endorsed by any company. It uses no
 > proprietary data, code, branding or internal details. All retailers, advertisers and offers are
 > fictional.

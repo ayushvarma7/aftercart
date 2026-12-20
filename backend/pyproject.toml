@@ -1,7 +1,7 @@
 [project]
 name = "tme"
 version = "0.1.0"
-description = "Transaction Moment Engine: fictional real-time post-purchase offer platform"
+description = "Aftercart: fictional real-time post-purchase offer platform"
 requires-python = ">=3.11"
 
 [build-system]

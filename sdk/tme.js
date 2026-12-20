@@ -1,5 +1,5 @@
 /*!
- * tme.js - drop-in checkout placements for the (fictional) Transaction Moment Engine.
+ * tme.js - drop-in checkout placements for the (fictional) Aftercart.
  *
  *   <script src="http://localhost:8000/sdk/tme.js"></script>
  *   TME.init({ retailerId: 'stagepass', apiBase: 'http://localhost:8000' })

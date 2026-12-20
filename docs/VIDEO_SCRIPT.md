@@ -1,4 +1,4 @@
-# Launch video script: Transaction Moment Engine
+# Launch video script: Aftercart
 
 Status: script only. Nothing here has been captured, rendered or edited yet.
 
@@ -38,7 +38,7 @@ Global setup for every store scene unless noted: Policy picker set to **Logistic
 | 12 | 1:16 to 1:22 | `/studio`, Campaign Studio: fill the New campaign form, pick **Show in**, set Bid, click **Launch campaign**; cut to a store confirmation where the new offer can now appear; the campaign shows in "Campaigns you launched". | "Advertisers launch an offer, set a bid and a budget, and it is live within a second. They pay only when someone says yes." | **Live within a second.** | Studio copy: "It is live for shoppers within a second." Ranking = P(accept) x bid x quality |
 | 13 | 1:22 to 1:27 | `/experiments`: pick a Scenario, click **Inspect**, the confidence sequence chart narrows and the verdict badge lands (Ship, Don't ship, No effect found or Keep running). | "Every change is tested on identical shoppers, with a test you can check as often as you like." | **Peek anytime. Still honest.** | Sequential test false-positive rate 0.014 over 1,000 simulated A/A streams |
 | 14 | 1:27 to 1:31 | `/insights`: Key metrics row (Revenue / checkout, Accept rate, p95 latency), Drift panel, Off-policy evaluation. Lower third fades in. | "Learned models beat plain popularity, and the dashboards show it." | **Results from a simulated shopper crowd, not real-world sales.** | Logistic +0.24 ± 0.10 revenue per checkout over popularity (1.34); p95 latency 3.3 ms at 200 requests per second |
-| 15 | 1:31 to 1:36 | White title card, purple wordmark, terminal strip below with three commands. | "The right offer, the second after you pay. Run it yourself." | **Transaction Moment Engine** / `make setup data train` · `make serve` · `make web` | None |
+| 15 | 1:31 to 1:36 | White title card, purple wordmark, terminal strip below with three commands. | "The right offer, the second after you pay. Run it yourself." | **Aftercart** / `make setup data train` · `make serve` · `make web` | None |
 
 Caption timing check (0.3 s per word): the longest caption is scene 14 (10 words, needs 3.0 s, has 4 s). Scene 7 captions are 4 to 5 words in 2 s slots (needs 1.2 to 1.5 s). Scene 15 commands stay on screen for the full 5 s.
 

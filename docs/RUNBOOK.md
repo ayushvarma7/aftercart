@@ -1,6 +1,6 @@
 # Runbook
 
-Operational notes for the Transaction Moment Engine (a fictional, educational project). Every number
+Operational notes for the Aftercart (a fictional, educational project). Every number
 below was measured by a command in this repository; nothing is estimated.
 
 ## Service level objectives

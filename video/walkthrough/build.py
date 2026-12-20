@@ -111,11 +111,14 @@ def logo():
     add(p.box(48, 26, 0, 0,
               '<svg width="34" height="34" viewBox="0 0 32 32" style="vertical-align:middle"><rect width="32" height="32" rx="8" fill="#8f27d4"/>'
               '<circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>'
-              f'<span style="margin-left:12px;font:800 26px \'Jakarta V\';letter-spacing:-.02em;vertical-align:middle">Transaction<span style="color:{PURPLE}"> Moment</span></span>',
+              f'<span style="margin-left:12px;font:800 26px \'Jakarta V\';letter-spacing:-.02em;vertical-align:middle">After<span style="color:{PURPLE}">cart</span></span>',
               anim=p.anim(0.2, 1e4, "fade", 0.6, 0.01)))
 
 
 # ---------------------------------------------------------------- screens
+OLD_LOGO = {'d-experiments', 'd-home', 'd-insights', 'd-journey', 'd-partner', 'd-studio-form'}
+
+
 class Screen:
     """A screenshot shown in a clipped area, with optional zoom and spotlight rings."""
 
@@ -129,6 +132,11 @@ class Screen:
         """zoom=(scale, focus_x, focus_y, t_start, t_len) with focus in screenshot px."""
         k = self.k
         inner = f'<img src="{name}.png" style="width:{self.w}px;height:{self.sh * k:.1f}px">'
+        if name in OLD_LOGO:  # captured before the rename: cover the old wordmark with the new one
+            inner += (f'<div class="abs" style="left:{122 * k:.1f}px;top:{14 * k:.1f}px;width:{186 * k:.1f}px;height:{36 * k:.1f}px;background:#fff;'
+                      f'display:flex;align-items:center;padding-left:{4 * k:.1f}px;box-sizing:border-box;'
+                      f'font:800 {18 * k:.2f}px \'Jakarta V\';letter-spacing:-.02em;color:#1d1b2e;white-space:nowrap">'
+                      f'After<span style="color:#5b0e9e">cart</span></div>')
         for key, ra, rb, spot in rings:
             r = RECT[name].get(key)
             if not r:
@@ -213,7 +221,7 @@ add(p.box(0, 270, 1920, 0,
           '<svg width="96" height="96" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8f27d4"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>',
           style="text-align:center", anim=p.anim(t, t + 5.0, "pop", 0.6, 0.5)))
 add(p.box(0, 410, 1920, 0,
-          f'<div style="font:800 118px/1 \'Jakarta V\';letter-spacing:-.04em">Transaction<span style="color:{PURPLE}"> Moment</span></div>'
+          f'<div style="font:800 118px/1 \'Jakarta V\';letter-spacing:-.04em">After<span style="color:{PURPLE}">cart</span></div>'
           f'<div class="body" style="margin-top:34px;font-size:44px">How a checkout becomes the right offer, in milliseconds.</div>',
           style="text-align:center", anim=p.anim(t + 0.5, t + 5.0, "rise", 0.7, 0.5)))
 t += 5.0
@@ -588,7 +596,7 @@ END = o + 6.2
 
 add(p.box(48, 26, 0, 0,
           '<svg width="34" height="34" viewBox="0 0 32 32" style="vertical-align:middle"><rect width="32" height="32" rx="8" fill="#8f27d4"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>'
-          f'<span style="margin-left:12px;font:800 26px \'Jakarta V\';letter-spacing:-.02em;vertical-align:middle">Transaction<span style="color:{PURPLE}"> Moment</span></span>',
+          f'<span style="margin-left:12px;font:800 26px \'Jakarta V\';letter-spacing:-.02em;vertical-align:middle">After<span style="color:{PURPLE}">cart</span></span>',
           style="z-index:10", anim=p.anim(LOGO_FROM, o, "fade", 0.6, 0.6)))
 (WALK / "scenes.html").write_text(p.render(END, FONTS, CSS))
 print("total seconds", round(END, 1))

@@ -1,10 +1,10 @@
-# Transaction Moment Engine v2: Roadmap
+# Aftercart v2: Roadmap
 
-Goal: turn v1 (one offer on the confirmation page) into an **end-to-end commerce-moment platform**. It should mirror, in simplified and fictional form, the product shape that transaction-moment companies describe publicly, and make every existing piece substantially better.
+Goal: turn v1 (one offer on the confirmation page) into an **end-to-end commerce-moment platform**. It should mirror, in simplified and fictional form, the general shape of post-purchase offer platforms, and make every existing piece substantially better.
 
 ## What the public material describes (and what we mirror)
 
-Public product pages from transaction-moment platforms (e.g. Rokt's site and docs; cite them in the README, vendor-stated) describe:
+Publicly discussed ideas about post-purchase offer platforms include:
 
 | Publicly described idea | What we build (fictional names, our own design) |
 |---|---|

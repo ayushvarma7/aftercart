@@ -26,7 +26,7 @@ def create_app(service: Service | None = None, db_path: str | None = None) -> Fa
         svc.checkpoint_all()
 
     app = FastAPI(
-        title="Transaction Moment Engine",
+        title="Aftercart",
         version="0.1.0",
         description="Fictional real-time post-purchase offer decisioning. Not affiliated with any company.",
         lifespan=lifespan,

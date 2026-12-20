@@ -1,22 +1,21 @@
-# Transaction Moment Engine: Project Spec
+# Aftercart: Project Spec
 
 A real-time, post-purchase offer platform with a working checkout website.
 This file is the source of truth for scope. `docs/PROPOSAL.md` turns it into a concrete design.
 
 ## 0. Disclaimer (README and website footer)
 
-This is an independent learning project. It is inspired by the publicly described
-"Transaction Moment" model of e-commerce offers (popularized by companies such as Rokt).
+This is an independent learning project. It is an academic study of post-purchase offers at checkout.
 It is a simplified simulation and is not affiliated with or endorsed by any company.
 It uses no proprietary data, code, branding or internal details. All retailers,
 advertisers and offers are fictional. Any fact about real companies in the README must
 cite a public source.
 
-## 1. Background: why the Transaction Moment matters
+## 1. Background: why the moment after paying matters
 
 When a shopper clicks "Pay", there is a short window before the confirmation page loads.
 Intent and trust are at their peak. Historically this page earned nothing. A
-transaction-moment platform uses it to show ONE highly relevant extra offer.
+post-purchase offer platform uses it to show ONE highly relevant extra offer.
 
 Three-sided marketplace:
 - **Retailer**: earns a revenue share; wants relevance, because a bad offer damages its brand at the worst moment.

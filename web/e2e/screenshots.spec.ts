@@ -72,7 +72,7 @@ test('readme screenshots', async ({ page }) => {
   await page.getByRole('button', { name: 'Inspect' }).first().click()
   await page.waitForTimeout(1200)
   await page.screenshot({ path: `${out}/experiments.png`, fullPage: true })
-  await page.goto('http://127.0.0.1:8090/index.html')
+  await page.goto(`http://127.0.0.1:8090/index.html?api=http://127.0.0.1:${process.env.TME_API_PORT ?? 8000}`)
   await page.getByTestId('add-tt_2').click()
   await page.locator('#slot-cart').getByTestId('tme-offer').waitFor({ timeout: 10_000 })
   await page.waitForTimeout(500)

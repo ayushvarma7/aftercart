@@ -1,8 +1,8 @@
-# Transaction Moment Engine
+# Aftercart
 
 A working, end-to-end version of a **post-purchase offer platform**: the moment after a shopper clicks "Pay", the system picks the one extra offer most likely to be useful (a free trial, parking near the venue, trip cover), learns from whether the shopper accepts, explains its choice, and never gets in the way of checkout.
 
-> Independent learning project. Inspired by the publicly described "Transaction Moment" model of e-commerce offers ([Rokt's site](https://www.rokt.com/), [overview](https://en.wikipedia.org/wiki/Rokt)). It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional, and no real payment or personal data is collected.
+> Independent academic learning project on post-purchase offers at checkout. It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional, and no real payment or personal data is collected.
 
 <p align="center"><img src="docs/img/carousel.gif" alt="Tour: store, cart, multi-step checkout, payment with Pay Perk, processing, confirmation, learning and insights" width="100%"></p>
 
@@ -92,8 +92,8 @@ Acceptance is simulated, so these numbers show how well the engine **learns a kn
 You need Python 3.12 and Node 22.
 
 ```bash
-git clone https://github.com/ayushvarma7/transaction-moment-engine.git
-cd transaction-moment-engine
+git clone https://github.com/ayushvarma7/aftercart.git
+cd aftercart
 make setup data train      # python env, download and clean the dataset, train the first model
 make serve                 # API on http://127.0.0.1:8000   (leave running)
 ```
@@ -101,7 +101,7 @@ make serve                 # API on http://127.0.0.1:8000   (leave running)
 In a second terminal:
 
 ```bash
-cd transaction-moment-engine/web && npm install && npm run dev    # website on http://127.0.0.1:5173
+cd aftercart/web && npm install && npm run dev    # website on http://127.0.0.1:5173
 ```
 
 Or with Docker (first start downloads the data and trains the model, a few minutes; the images run as a non-root user):

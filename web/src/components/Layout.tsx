@@ -31,7 +31,7 @@ export function Layout() {
       {!isStore && (
         <Chrome
           brand={
-            <NavLink to="/" aria-label="Transaction Moment home">
+            <NavLink to="/" aria-label="Aftercart home">
               <Logo />
             </NavLink>
           }

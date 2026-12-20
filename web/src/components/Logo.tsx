@@ -9,7 +9,7 @@ export function Logo({ className = '' }: { className?: string }) {
         <circle cx="16" cy="16" r="2.5" fill="#ffffff" />
       </svg>
       <span>
-        Transaction<span className="text-brand"> Moment</span>
+        After<span className="text-brand">cart</span>
       </span>
     </span>
   )

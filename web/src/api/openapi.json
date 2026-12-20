@@ -1084,7 +1084,7 @@
   },
   "info": {
     "description": "Fictional real-time post-purchase offer decisioning. Not affiliated with any company.",
-    "title": "Transaction Moment Engine",
+    "title": "Aftercart",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
