@@ -30,11 +30,14 @@ const demoAddress = ADDRESS_SUGGESTIONS[0]!
 /** Prefill for a shopper: their own name everywhere, with a full cardholder name for Ayush. */
 export function seedFor(shopperId: string, name: string): Partial<CheckoutForm> {
   const first = name.trim() || 'Ayush'
-  const card = first === 'Ayush' ? 'Ayush Sharma' : first
+  const card = first === 'Ayush' ? 'Ayush Varma' : first
   return {
     forShopper: shopperId,
     name: first,
-    email: `${first.toLowerCase().replace(/[^a-z]/g, '')}@example.test`,
+    email:
+      first === 'Ayush'
+        ? 'varma.ay@northeastern.edu'
+        : `${first.toLowerCase().replace(/[^a-z]/g, '')}@mailbox.test`,
     cardName: card,
   }
 }
@@ -42,7 +45,7 @@ export function seedFor(shopperId: string, name: string): Partial<CheckoutForm> 
 export const defaultForm = (): CheckoutForm => ({
   step: 0,
   forShopper: '',
-  email: 'ayush@example.test',
+  email: 'varma.ay@northeastern.edu',
   phone: '(415) 555-0134',
   updates: false,
   name: 'Ayush',
@@ -55,7 +58,7 @@ export const defaultForm = (): CheckoutForm => ({
   billingSame: true,
   billLine1: '',
   billZip: '',
-  cardName: 'Ayush Sharma',
+  cardName: 'Ayush Varma',
   cardNumber: '4380 2442 4647 9535',
   cardExpiry: '09 / 29',
   cardCvc: '418',

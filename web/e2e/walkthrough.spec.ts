@@ -204,6 +204,19 @@ test('walkthrough footage', async ({ browser }) => {
     await page.waitForTimeout(900)
     await page.getByTestId('candidate-table').scrollIntoViewIfNeeded()
     await shot(page, 'p-why', { table: '[data-testid="candidate-table"]' })
+    // the same explanation on a laptop-sized screen, for the behind-the-scenes chapter
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.waitForTimeout(700)
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="explain-panel"]') as HTMLElement
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90)
+    })
+    await shot(page, 'd-why', {
+      table: '[data-testid="candidate-table"]',
+      panel: '[data-testid="explain-panel"]',
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.waitForTimeout(500)
     await page.getByTestId('why-toggle').scrollIntoViewIfNeeded()
     await page.getByTestId('accept').click()
     await expect(page.getByTestId('learn-diff')).toBeVisible({ timeout: 10_000 })

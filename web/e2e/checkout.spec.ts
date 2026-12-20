@@ -64,7 +64,7 @@ test('multi-step checkout: validation, persistence, delivery, declined and verif
   await page.getByLabel('Email', { exact: true }).fill('nope')
   await page.getByTestId('continue').click()
   await expect(page.getByRole('alert').filter({ hasText: 'valid email' })).toBeVisible()
-  await page.getByLabel('Email', { exact: true }).fill('a@example.test')
+  await page.getByLabel('Email', { exact: true }).fill('a@mailbox.test')
   await page.getByTestId('continue').click()
   await expect(page.getByTestId('step-heading')).toHaveText('Shipping address')
   await expect(page.getByTestId('step-heading')).toBeFocused()
