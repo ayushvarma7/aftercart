@@ -206,9 +206,9 @@ def bar_row(label, frac, a, value_html, w=440, color=ACCENT, hl=False):
 
 t = 0.0
 # ---- cold open + title
-kinetic(380, [("You just paid.", INK)], 0.5, 0.32, 3.9)
-kinetic(560, [("Now what?", PURPLE)], 2.0, 0.34, 4.9)
-t = 5.4
+kinetic(250, [("You're about to place an order.", INK)], 0.5, 0.28, 6.0, size=108)
+kinetic(470, [("Suddenly, here's something you might like.", PURPLE)], 2.5, 0.3, 6.4, size=108)
+t = 6.8
 add(p.box(0, 270, 1920, 0,
           '<svg width="96" height="96" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#8f27d4"/><circle cx="16" cy="16" r="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="16" cy="16" r="2.5" fill="#fff"/></svg>',
           style="text-align:center", anim=p.anim(t, t + 5.0, "pop", 0.6, 0.5)))
