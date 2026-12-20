@@ -2,18 +2,14 @@
 
 A working, end-to-end version of a **post-purchase offer platform**: the moment after a shopper clicks "Pay", the system picks the one extra offer most likely to be useful (a free trial, parking near the venue, trip cover), learns from whether the shopper accepts, explains its choice, and never gets in the way of checkout.
 
-> Independent academic learning project on post-purchase offers at checkout. It is a simplified simulation, not affiliated with or endorsed by any company. All stores, advertisers and offers are fictional, and no real payment or personal data is collected.
 
-<p align="center"><img src="docs/img/carousel.gif" alt="Tour: store, cart, multi-step checkout, payment with Pay Perk, processing, confirmation, learning and insights" width="100%"></p>
+<p align="center">
+  <a href="https://youtu.be/3mPqLwP2Zt8"><img src="docs/img/video-thumb.png" alt="Watch the Aftercart walkthrough video" width="100%"></a>
+</p>
 
-<table>
-<tr><td align="center" width="50%"><a href="docs/img/slides/01-store.png"><img src="docs/img/slides/01-store.png" alt="A fictional store (light theme)" width="100%"></a><br><sub>A fictional store (light theme)</sub></td><td align="center" width="50%"><a href="docs/img/slides/02-cart.png"><img src="docs/img/slides/02-cart.png" alt="Cart with steppers, promo codes and Cart Boost" width="100%"></a><br><sub>Cart with steppers, promo codes and Cart Boost</sub></td></tr>
-<tr><td align="center" width="50%"><a href="docs/img/slides/03-checkout.png"><img src="docs/img/slides/03-checkout.png" alt="Multi-step checkout: delivery step" width="100%"></a><br><sub>Multi-step checkout: delivery step</sub></td><td align="center" width="50%"><a href="docs/img/slides/04-payment.png"><img src="docs/img/slides/04-payment.png" alt="Payment with a Pay Perk" width="100%"></a><br><sub>Payment with a Pay Perk</sub></td></tr>
-<tr><td align="center" width="50%"><a href="docs/img/slides/05-processing.png"><img src="docs/img/slides/05-processing.png" alt="Processing and the latency bar" width="100%"></a><br><sub>Processing and the latency bar</sub></td><td align="center" width="50%"><a href="docs/img/slides/06-confirmation.png"><img src="docs/img/slides/06-confirmation.png" alt="Confirmation, offer and Why this offer?" width="100%"></a><br><sub>Confirmation, offer and Why this offer?</sub></td></tr>
-<tr><td align="center" width="50%"><a href="docs/img/slides/07-learn.png"><img src="docs/img/slides/07-learn.png" alt="Watch it learn" width="100%"></a><br><sub>Watch it learn</sub></td><td align="center" width="50%"><a href="docs/img/slides/08-insights.png"><img src="docs/img/slides/08-insights.png" alt="Insights" width="100%"></a><br><sub>Insights (light theme)</sub></td></tr>
-</table>
-
-<sub>Regenerate the slideshow and screenshots with `make screenshots`.</sub>
+<p align="center">
+  <a href="https://youtu.be/3mPqLwP2Zt8"><img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20the%20walkthrough-5b0e9e?style=for-the-badge" alt="Watch the walkthrough"></a>
+</p>
 
 ## The idea
 
@@ -39,6 +35,19 @@ Choosing in milliseconds is a learning problem. For every placement the engine f
 | **Model health** | Score drift (PSI) and live calibration on the Insights page, with alert levels. |
 | **SDK** | `tme.js`, a drop-in script for any plain HTML store ([example](examples/static-store)). It renders nothing if the API is slow or down. |
 | **Reliability** | Tiered fallback (model, logistic, popularity, nothing), circuit breaker, deferred log writes during database faults, rate limits, strict validation, health and Prometheus endpoints. See the [runbook](docs/RUNBOOK.md). |
+
+
+
+<p align="center"><img src="docs/img/carousel.gif" alt="Tour: store, cart, multi-step checkout, payment with Pay Perk, processing, confirmation, learning and insights" width="100%"></p>
+
+<table>
+<tr><td align="center" width="50%"><a href="docs/img/slides/01-store.png"><img src="docs/img/slides/01-store.png" alt="A fictional store (light theme)" width="100%"></a><br><sub>A fictional store (light theme)</sub></td><td align="center" width="50%"><a href="docs/img/slides/02-cart.png"><img src="docs/img/slides/02-cart.png" alt="Cart with steppers, promo codes and Cart Boost" width="100%"></a><br><sub>Cart with steppers, promo codes and Cart Boost</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/03-checkout.png"><img src="docs/img/slides/03-checkout.png" alt="Multi-step checkout: delivery step" width="100%"></a><br><sub>Multi-step checkout: delivery step</sub></td><td align="center" width="50%"><a href="docs/img/slides/04-payment.png"><img src="docs/img/slides/04-payment.png" alt="Payment with a Pay Perk" width="100%"></a><br><sub>Payment with a Pay Perk</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/05-processing.png"><img src="docs/img/slides/05-processing.png" alt="Processing and the latency bar" width="100%"></a><br><sub>Processing and the latency bar</sub></td><td align="center" width="50%"><a href="docs/img/slides/06-confirmation.png"><img src="docs/img/slides/06-confirmation.png" alt="Confirmation, offer and Why this offer?" width="100%"></a><br><sub>Confirmation, offer and Why this offer?</sub></td></tr>
+<tr><td align="center" width="50%"><a href="docs/img/slides/07-learn.png"><img src="docs/img/slides/07-learn.png" alt="Watch it learn" width="100%"></a><br><sub>Watch it learn</sub></td><td align="center" width="50%"><a href="docs/img/slides/08-insights.png"><img src="docs/img/slides/08-insights.png" alt="Insights" width="100%"></a><br><sub>Insights (light theme)</sub></td></tr>
+</table>
+
+<sub>Regenerate the slideshow and screenshots with `make screenshots`.</sub>
 
 | Placements and sequencing | Campaign Studio | Experiments |
 |---|---|---|
@@ -67,25 +76,9 @@ flowchart LR
   SIM[Simulator and hidden rule] -.->|only for experiments| API
 ```
 
-`tme` (the service) never imports `tme_sim` (the simulator that holds the hidden acceptance rule); an import-linter contract enforces it.
+## Results
 
-## Results, measured
-
-Acceptance is simulated, so these numbers show how well the engine **learns a known hidden world**, not real-world lift. All tables below are the mean over 5 seeds with a 95% interval, regenerated by `make results`. Method and limits: [docs/RESULTS.md](docs/RESULTS.md).
-
-| Question | Measured (revenue per checkout unless stated) |
-|---|---|
-| Learned model vs popularity | logistic +0.24 ± 0.10, gradient boosting +0.27 ± 0.05, Thompson sampling +0.22 ± 0.13 (popularity 1.34) |
-| GBM vs logistic offline | no gain: AUC 0.771 vs 0.773 ([report](reports/gbm_vs_lr.md)) |
-| Creative and layout optimization | +0.20 ± 0.06 over a fixed plain card |
-| Network learning (shared model, cold start) | +0.04 ± 0.04 vs one model per retailer (not significant) |
-| Cost of privacy mode | -0.07 ± 0.06 when everyone is contextual (about 4% of revenue; borderline) |
-| Sequencing three offers on confirmation | 2.28 vs 1.54 per session (more offers, lower accept rate each) |
-| Abandonment guardrail | abandon rate 1.57% to 1.05%; net per session 4.14 to 4.09, so at a 12% margin the guardrail costs a little revenue |
-| Sequential test false positives | 0.014 over 1,000 simulated A/A streams peeking at every step (nominal 0.05) |
-| Decision latency | p95 3.3 ms at 200 requests per second (SLO 50 ms) |
-| Chaos drills | 0 failed checkouts in all 10 drills; fallback tier recorded per decision |
-| 10 minute soak | 51,782 requests, 0 failures, memory flat, p95 5.6 ms to 7.4 ms |
+Measured results (all simulated, mean over 5 seeds with 95% intervals) are in [docs/RESULTS_SUMMARY.md](docs/RESULTS_SUMMARY.md), with method and limits in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Install and run
 
@@ -147,4 +140,4 @@ Industry context is from public material only: the company site and overview lin
 
 ## Data and license
 
-Shopper histories: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), CC BY 4.0 (Chen, D., 2012). No license file is included yet; the code is shared for learning.
+Shopper histories: [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), CC BY 4.0 (Chen, D., 2012). 
