@@ -29,7 +29,7 @@ jobs:
       - run: make test            # unit + integration + contract, coverage >= 85% on core
       - run: make gate-model
       - run: make gate-perf       # 200 RPS x 30 s, p95 <= 50 ms
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports
@@ -69,7 +69,7 @@ jobs:
         env:
           CI: "true"
           TME_PY: ${{ github.workspace }}/.venv/bin/python
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-traces
